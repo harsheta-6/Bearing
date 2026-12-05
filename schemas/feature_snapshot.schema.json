@@ -1,0 +1,64 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+    },
+    "computed_at": {
+      "format": "date-time",
+      "title": "Computed At",
+      "type": "string"
+    },
+    "as_of_date": {
+      "format": "date",
+      "title": "As Of Date",
+      "type": "string"
+    },
+    "window_cycles": {
+      "minimum": 0,
+      "title": "Window Cycles",
+      "type": "integer"
+    },
+    "features_json": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Features Json",
+      "type": "object"
+    },
+    "input_event_ids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Input Event Ids",
+      "type": "array"
+    },
+    "config_version": {
+      "title": "Config Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "computed_at",
+    "as_of_date",
+    "window_cycles",
+    "features_json",
+    "input_event_ids",
+    "config_version"
+  ],
+  "title": "FeatureSnapshot",
+  "type": "object"
+}

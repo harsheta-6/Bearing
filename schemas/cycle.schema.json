@@ -1,0 +1,81 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+    },
+    "start_event_id": {
+      "format": "uuid",
+      "title": "Start Event Id",
+      "type": "string"
+    },
+    "next_start_event_id": {
+      "format": "uuid",
+      "title": "Next Start Event Id",
+      "type": "string"
+    },
+    "start_date": {
+      "format": "date",
+      "title": "Start Date",
+      "type": "string"
+    },
+    "next_start_date": {
+      "format": "date",
+      "title": "Next Start Date",
+      "type": "string"
+    },
+    "length_days": {
+      "exclusiveMinimum": 0,
+      "title": "Length Days",
+      "type": "integer"
+    },
+    "period_days": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Period Days"
+    },
+    "quality_weight": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Quality Weight",
+      "type": "number"
+    },
+    "gap_status": {
+      "enum": [
+        "confirmed",
+        "unconfirmed",
+        "skipped_confirmed"
+      ],
+      "title": "Gap Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "start_event_id",
+    "next_start_event_id",
+    "start_date",
+    "next_start_date",
+    "length_days",
+    "quality_weight",
+    "gap_status"
+  ],
+  "title": "Cycle",
+  "type": "object"
+}

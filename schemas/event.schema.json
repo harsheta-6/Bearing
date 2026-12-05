@@ -1,0 +1,110 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "Source": {
+      "enum": [
+        "logged_same_day",
+        "logged_late",
+        "imported",
+        "extracted_text",
+        "recalled"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "period_start",
+        "period_end",
+        "flow",
+        "symptom",
+        "checkin",
+        "note"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "event_date": {
+      "format": "date",
+      "title": "Event Date",
+      "type": "string"
+    },
+    "date_uncertainty_days": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Date Uncertainty Days",
+      "type": "integer"
+    },
+    "payload_json": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Payload Json",
+      "type": "object"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "quality_weight": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Quality Weight",
+      "type": "number"
+    },
+    "batch_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Batch Id"
+    },
+    "supersedes_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes Id"
+    },
+    "recorded_at": {
+      "format": "date-time",
+      "title": "Recorded At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "type",
+    "event_date",
+    "source",
+    "quality_weight",
+    "recorded_at"
+  ],
+  "title": "Event",
+  "type": "object"
+}

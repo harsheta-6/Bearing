@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "QualityReport": {
+      "additionalProperties": false,
+      "properties": {
+        "rows_read": {
+          "minimum": 0,
+          "title": "Rows Read",
+          "type": "integer"
+        },
+        "rows_ok": {
+          "minimum": 0,
+          "title": "Rows Ok",
+          "type": "integer"
+        },
+        "dupes_removed": {
+          "minimum": 0,
+          "title": "Dupes Removed",
+          "type": "integer"
+        },
+        "flagged": {
+          "minimum": 0,
+          "title": "Flagged",
+          "type": "integer"
+        },
+        "rejected": {
+          "minimum": 0,
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "issues": {
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/$defs/JsonValue"
+            },
+            "type": "object"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows_read",
+        "rows_ok",
+        "dupes_removed",
+        "flagged",
+        "rejected"
+      ],
+      "title": "QualityReport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+    },
+    "filename": {
+      "title": "Filename",
+      "type": "string"
+    },
+    "mapping_json": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Mapping Json",
+      "type": "object"
+    },
+    "quality_report_json": {
+      "$ref": "#/$defs/QualityReport"
+    },
+    "imported_at": {
+      "format": "date-time",
+      "title": "Imported At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "filename",
+    "mapping_json",
+    "quality_report_json",
+    "imported_at"
+  ],
+  "title": "ImportBatch",
+  "type": "object"
+}

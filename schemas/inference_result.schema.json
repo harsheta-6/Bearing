@@ -1,0 +1,205 @@
+{
+  "$defs": {
+    "Contribution": {
+      "additionalProperties": false,
+      "properties": {
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "effect": {
+          "title": "Effect",
+          "type": "number"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "feature",
+        "value",
+        "effect",
+        "text"
+      ],
+      "title": "Contribution",
+      "type": "object"
+    },
+    "InferenceOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0",
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "estimated",
+            "insufficient_data",
+            "out_of_scope",
+            "urgent_interrupt"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "stage_probs": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "adolescent",
+              "reproductive",
+              "perimenopause"
+            ]
+          },
+          "title": "Stage Probs",
+          "type": "object"
+        },
+        "top_stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "adolescent",
+                "reproductive",
+                "perimenopause"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Top Stage"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "maturity": {
+          "enum": [
+            "L0",
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "title": "Maturity",
+          "type": "string"
+        },
+        "contributions": {
+          "items": {
+            "$ref": "#/$defs/Contribution"
+          },
+          "title": "Contributions",
+          "type": "array"
+        },
+        "confounders_applied": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Confounders Applied",
+          "type": "array"
+        },
+        "what_would_help": {
+          "items": {
+            "type": "string"
+          },
+          "title": "What Would Help",
+          "type": "array"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "gate_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gate Reason"
+        }
+      },
+      "required": [
+        "status",
+        "stage_probs",
+        "top_stage",
+        "confidence",
+        "maturity",
+        "contributions",
+        "confounders_applied",
+        "what_would_help",
+        "model_version",
+        "limitations"
+      ],
+      "title": "InferenceOutput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+    },
+    "snapshot_id": {
+      "format": "uuid",
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "result_json": {
+      "$ref": "#/$defs/InferenceOutput"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "snapshot_id",
+    "created_at",
+    "result_json"
+  ],
+  "title": "InferenceResult",
+  "type": "object"
+}

@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+    },
+    "kb_entry_id": {
+      "title": "Kb Entry Id",
+      "type": "string"
+    },
+    "inference_result_id": {
+      "format": "uuid",
+      "title": "Inference Result Id",
+      "type": "string"
+    },
+    "shown_at": {
+      "format": "date-time",
+      "title": "Shown At",
+      "type": "string"
+    },
+    "feedback": {
+      "anyOf": [
+        {
+          "enum": [
+            "helpful",
+            "not_for_me"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Feedback"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "kb_entry_id",
+    "inference_result_id",
+    "shown_at"
+  ],
+  "title": "RecommendationLog",
+  "type": "object"
+}

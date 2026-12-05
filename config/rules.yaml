@@ -1,0 +1,8 @@
+version: "0.1.0"
+review_status: pending
+source: "Blueprint sections 7.6 and Appendix A; candidate list only, not clinical verification."
+# Add rules only after source verification and qualified review.
+# Each future rule needs id, stage, structured conditions, level, message,
+# source_citation, review_status, reviewer, reviewed_at and enabled.
+# Do not execute arbitrary expressions from YAML.
+rules: []

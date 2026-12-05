@@ -1,0 +1,16 @@
+version: "0.1.0"
+source: "Blueprint sections 7.5 and 8.2; engineering assumptions, not validated clinical parameters."
+quality_weights:
+  logged_same_day: 1.0
+  logged_late: 0.9
+  imported: 0.8
+  extracted_text: 0.7
+  recalled: 0.5
+maturity:
+  recalled_cycle_weight: 0.5
+  L1: 2
+  L2: 3
+  L3: 6
+gap_review:
+  threshold_days: 45
+  source: "Conservative missing-log review trigger from the blueprint's 45-60 day range; not a clinical threshold."

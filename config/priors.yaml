@@ -1,0 +1,7 @@
+version: "0.1.0"
+age_prior_perimenopause:
+  enabled: false
+  review_status: pending
+  source: "TODO: verify and calibrate against an appropriate published cohort."
+  points: []
+# No illustrative probabilities from the blueprint are used as model parameters.

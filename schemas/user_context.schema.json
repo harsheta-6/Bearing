@@ -1,0 +1,80 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "contraception",
+        "hormone_therapy",
+        "condition",
+        "family_history",
+        "medication",
+        "supplement",
+        "diet",
+        "activity_level",
+        "pregnancy_status",
+        "period_status",
+        "surgical_history",
+        "menarche_age",
+        "usual_cycle_length",
+        "goals",
+        "lifestyle"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "value_json": {
+      "$ref": "#/$defs/JsonValue"
+    },
+    "valid_from": {
+      "format": "date",
+      "title": "Valid From",
+      "type": "string"
+    },
+    "valid_to": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Valid To"
+    },
+    "source": {
+      "enum": [
+        "onboarding",
+        "profile_update",
+        "checkin",
+        "imported"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "kind",
+    "value_json",
+    "valid_from",
+    "source"
+  ],
+  "title": "UserContext",
+  "type": "object"
+}

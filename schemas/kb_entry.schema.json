@@ -1,0 +1,129 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "food",
+        "movement",
+        "watch"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "body": {
+      "title": "Body",
+      "type": "string"
+    },
+    "rationale": {
+      "title": "Rationale",
+      "type": "string"
+    },
+    "stage_tags": {
+      "items": {
+        "enum": [
+          "adolescent",
+          "reproductive",
+          "perimenopause"
+        ],
+        "type": "string"
+      },
+      "title": "Stage Tags",
+      "type": "array"
+    },
+    "symptom_triggers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Symptom Triggers",
+      "type": "array"
+    },
+    "evidence_level": {
+      "enum": [
+        "guideline_backed",
+        "emerging_evidence",
+        "general_wellness"
+      ],
+      "title": "Evidence Level",
+      "type": "string"
+    },
+    "source_citation": {
+      "title": "Source Citation",
+      "type": "string"
+    },
+    "cautions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Cautions",
+      "type": "array"
+    },
+    "dietary_tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Dietary Tags",
+      "type": "array"
+    },
+    "min_age": {
+      "minimum": 0,
+      "title": "Min Age",
+      "type": "integer"
+    },
+    "max_age": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Age"
+    },
+    "adolescent_safe": {
+      "title": "Adolescent Safe",
+      "type": "boolean"
+    },
+    "review_status": {
+      "enum": [
+        "pending",
+        "reviewed"
+      ],
+      "title": "Review Status",
+      "type": "string"
+    },
+    "enabled": {
+      "default": false,
+      "title": "Enabled",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "category",
+    "title",
+    "body",
+    "rationale",
+    "stage_tags",
+    "symptom_triggers",
+    "evidence_level",
+    "source_citation",
+    "cautions",
+    "dietary_tags",
+    "min_age",
+    "adolescent_safe",
+    "review_status"
+  ],
+  "title": "KnowledgeBaseEntry",
+  "type": "object"
+}

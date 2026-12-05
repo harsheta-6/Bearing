@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "nickname": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Nickname",
+      "type": "string"
+    },
+    "dob": {
+      "format": "date",
+      "title": "Dob",
+      "type": "string"
+    },
+    "adolescent_mode": {
+      "title": "Adolescent Mode",
+      "type": "boolean"
+    },
+    "consent_version": {
+      "title": "Consent Version",
+      "type": "string"
+    },
+    "consent_at": {
+      "format": "date-time",
+      "title": "Consent At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "nickname",
+    "dob",
+    "adolescent_mode",
+    "consent_version",
+    "consent_at"
+  ],
+  "title": "User",
+  "type": "object"
+}

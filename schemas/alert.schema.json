@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "user_id": {
+      "format": "uuid",
+      "title": "User Id",
+      "type": "string"
+    },
+    "rule_id": {
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "seek_care_now",
+        "see_doctor_soon",
+        "mention_at_checkup",
+        "none"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "evidence_json": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Evidence Json",
+      "type": "object"
+    },
+    "shown_at": {
+      "format": "date-time",
+      "title": "Shown At",
+      "type": "string"
+    },
+    "acknowledged_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Acknowledged At"
+    }
+  },
+  "required": [
+    "id",
+    "user_id",
+    "rule_id",
+    "level",
+    "evidence_json",
+    "shown_at"
+  ],
+  "title": "Alert",
+  "type": "object"
+}
