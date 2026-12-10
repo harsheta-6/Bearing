@@ -4,9 +4,9 @@ A life-stage-aware women's health companion that turns scattered cycle and sympt
 
 **Triage support and education only. Not a medical device. Bearing does not diagnose or give medication advice.**
 
-## Current checkpoint: Phase 0
+## Current checkpoint · Phase 2
 
-The foundations include a runnable, read-only API shell, versioned data contracts, inactive clinical configuration skeletons, a synthetic-data specification and a review register. Data ingestion, persistence, inference and the product interface are planned for subsequent phases.
+The local API supports onboarding, import preview and confirmation, uncertain recall, append-only corrections, and cycle-gap review. Phase 2 adds saved feature snapshots and a closed synthetic simulation of stage scoring, eligibility, plans and alerts. Local profile assessments abstain while a reviewed stage model is unavailable. [Phase 2 evaluation guide](docs/phase-2-review.md)
 
 ## Run locally
 
@@ -18,7 +18,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m app
 ```
 
-Open [Bearing](http://127.0.0.1:8000), [interactive API docs](http://127.0.0.1:8000/docs), or the [contract index](http://127.0.0.1:8000/api/contracts). Stop the server with Ctrl+C. No API key, account or database service is needed for Phase 0. Bind remains local to your computer.
+Open the interactive API docs to create a profile and review an import. The app binds to your computer and keeps confirmed records in the Git-ignored SQLite file `data/local/bearing.db`. Stop the server with Ctrl+C. [Local app](http://127.0.0.1:8000) · [Interactive API docs](http://127.0.0.1:8000/docs) · [Contract index](http://127.0.0.1:8000/api/contracts)
 
 On macOS/Linux use `python3` and `.venv/bin/python` in place of the Windows executable paths.
 
@@ -27,28 +27,30 @@ On macOS/Linux use `python3` and `.venv/bin/python` in place of the Windows exec
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m scripts.export_schemas
+.\.venv\Scripts\python.exe -m scripts.generate_synthetic
+.\.venv\Scripts\python.exe -m scripts.train_demo_model
 git diff --check
 ```
 
-The tests check the API shell, generated schema consistency, output guardrails and inactive clinical configs. Export regenerates `schemas/*.schema.json` from `app/contracts.py`; review and version both when contracts change.
+The 47 tests use temporary databases for API scenarios. They cover ingestion and confirmation, feature provenance, maturity, synthetic scoring, rule isolation, model reproduction, schema consistency and immutable decision replay. [Phase 1 evaluation guide](docs/phase-1-review.md) · [Phase 2 evaluation guide](docs/phase-2-review.md)
 
 ## Structure
 
 | Path | Purpose |
 | --- | --- |
-| `app/` | FastAPI shell and Pydantic contracts |
+| `app/` | FastAPI, Pydantic contracts, SQLite storage, ingestion and intelligence |
 | `schemas/` | Exported JSON Schema contracts |
 | `config/` | Rules, priors and engineering quality settings |
 | `docs/` | Scope, architecture, data specification, review list and checkpoints |
-| `scripts/` | Reproducible schema export |
-| `tests/` | Foundation checks |
-| `data/synthetic/` | Future generated, explicitly synthetic demo inputs |
-| `data/local/` | Future local health records; ignored by Git |
+| `scripts/` | Reproducible schema, fixture and synthetic model generation |
+| `tests/` | Foundation, ingestion and intelligence acceptance checks |
+| `data/synthetic/` | Generated synthetic truth, noisy inputs and manifest |
+| `data/local/` | Git-ignored local SQLite records |
 
 ## Scope and workflow
 
 The target personas are adolescent, reproductive-age and perimenopause. Stage will be inferred from data, rather than chosen by the user. Pregnancy, postpartum, breastfeeding, pre-menarche and post-menopause are outside this build's inference scope. The full boundaries and decisions are in [scope](docs/scope.md).
 
-Work stops at each phase for owner evaluation. The repository owner makes all commits and pushes. See the [phase checklist](docs/phases.md) and the [Phase 0 evaluation guide](docs/phase-0-review.md).
+Work stops at each phase for owner evaluation. The repository owner makes all commits and pushes. [Phase checklist](docs/phases.md) · [Phase 2 evaluation guide](docs/phase-2-review.md)
 
-Clinical thresholds, priors and recommendation content are **not verified yet**. Phase 0 contains no active clinical rules, age-prior probabilities or medical recommendations. See the [clinical review register](docs/clinical-review.md).
+Clinical thresholds, priors and recommendation content are pending verification. [Clinical review register](docs/clinical-review.md)

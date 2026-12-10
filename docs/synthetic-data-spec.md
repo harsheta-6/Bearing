@@ -1,10 +1,10 @@
 # Synthetic data specification
 
-Status: specification only; generator is Phase 1. All records must be invented and clearly labelled synthetic. They are demonstration fixtures, not clinical evidence or patient data.
+Phase 1 implements the three reproducible synthetic ingestion scenarios in `data/synthetic/`. Their provisional parameters are for engineering evaluation. Any later use for modelling requires parameter verification.
 
 ## Reproducibility
 
-Use a fixed random seed and an explicit `as_of_date`, never the system clock. Start with seed 42 and date 2026-12-01. Keep a clean ground-truth fixture, a separate noisy input and a manifest linking transformations. Every output identifies persona, seed, date range, generator version and parameter review state.
+Run `python -m scripts.generate_synthetic` from the repository root. The default seed is 42 and the default as-of date is 2026-12-01. Each persona has clean start dates, noisy CSV inputs and a manifest linking transformed rows to truth. See the fixture README for the filenames and generator options. [Fixture README](../data/synthetic/README.md)
 
 ## Personas and provisional parameters
 
@@ -18,20 +18,16 @@ These values come from the supplied blueprint, not independently verified popula
 
 For ingestion fixtures, author explicit intervals instead of pretending to sample validated populations. Baseline regular intervals may use 28-30 days; a transition-shaped fixture may include differences of 7+ days and 40-90 day intervals, all marked blueprint-derived and unverified. Do not treat those fixture patterns as clinical labels. Use a separate generating specification for fitting after parameter sources are reviewed.
 
-## Noise matrix
+## Noise and import verification
 
-- Missing starts: 0%, 30% and 50%. Preserve deleted-start truth for evaluation; never pass it to inference.
-- Duplicate rows: 10% added duplicates, with original row IDs retained in the manifest.
-- Recall: perturb dates by up to 7 days and store the uncertainty window with source `recalled`.
-- Date formats: ISO, day-first, month-first and deliberately ambiguous dates; an ambiguous import requires confirmation.
-- Encodings/delimiters: UTF-8, UTF-8 BOM and Windows-1252; comma, semicolon and tab.
-- Flow: text aliases and numeric scales, spotting-only runs, short gaps between bleeding days.
-- Validation: future dates, invalid dates, outliers, empty rows, shuffled order and conflicting same-day entries.
-- Input shapes: start-date list, daily flow log and wide symptom log. Provide fallback-parser notes separately.
+- Noisy starts omit 0%, 30% or 50% of starts before adding duplicate and invalid rows. Small cohorts use integer removal counts. The manifest records omitted truth rows, duplicate links, row order and date shifts.
+- Recall-style date jitter is recorded in the manifest. CSV imports retain `imported` provenance. Use the recall API to exercise an actual uncertain date range.
+- Start imports mix ISO and day-first dates, including ambiguous dates. Tests also cover explicit month/day resolution, UTF-8 with a BOM, Windows-1252, and comma, semicolon and tab delimiters.
+- Separate daily flow and wide symptom files exercise flow aliases/scales, spotting, short gaps, same-day conflicts and multiple symptoms per day. The acceptance suite covers explicit-date fallback text.
 
 ## Additional cases
 
-Include hormonal medication, unknown medication status, recent medication stop, PCOS/thyroid context, confirmed long intervals, unconfirmed missing starts, pregnancy declarations, under-13 and post-menopause gates. Verify that age alone does not override a gate. Early and late transition fixtures are not separate model classes.
+The API accepts declared medication, recent hormonal stop, and PCOS or thyroid context. Tests exercise declared scope, adolescent age boundaries, unconfirmed missing starts and confirmed long intervals. The three fixture archetypes exercise ingestion under different data patterns.
 
 ## Source work before modelling
 

@@ -1,0 +1,64 @@
+"""Separate interfaces for stored assessments and closed synthetic scenarios."""
+
+from uuid import UUID
+
+from fastapi import APIRouter, HTTPException, Request
+
+from app.contracts import FeatureSnapshot
+from app.intelligence.engine import evaluate, evaluate_demo
+from app.intelligence.models import CurrentInferenceRequest, DemoInferenceRequest, InferenceRun
+from app.intelligence.persistence import get_run, get_snapshot, save_run
+from app.storage import get_contexts, get_events, get_gap_resolutions, get_user
+
+router = APIRouter(prefix="/api", tags=["Inference"])
+
+
+@router.post("/demo/inference")
+def demo(body: DemoInferenceRequest, request: Request) -> InferenceRun:
+    """Run one built-in invented scenario without accessing local profiles."""
+    _validate_query(request)
+    return evaluate_demo(body.scenario, request.app.state.intelligence)
+
+
+@router.post("/users/{user_id}/inference", status_code=201)
+def infer(
+    user_id: UUID, request: Request, body: CurrentInferenceRequest | None = None,
+) -> InferenceRun:
+    """Store a current feature snapshot and decision for a local profile."""
+    _validate_query(request)
+    state = request.app.state
+    with state.store.transaction(write=True) as connection:
+        user = get_user(connection, user_id)
+        if user is None:
+            raise HTTPException(status_code=404, detail="unknown profile")
+        run = evaluate(
+            user, get_contexts(connection, user_id), get_events(connection, user_id),
+            get_gap_resolutions(connection, user_id), state.today(), state.intelligence,
+        )
+        save_run(connection, run)
+        return run
+
+
+@router.get("/users/{user_id}/inference/{run_id}")
+def inference(user_id: UUID, run_id: UUID, request: Request) -> InferenceRun:
+    """Retrieve the stored decision without recomputing it."""
+    with request.app.state.store.transaction() as connection:
+        run = get_run(connection, user_id, run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail="unknown inference run")
+        return run
+
+
+@router.get("/users/{user_id}/feature-snapshots/{snapshot_id}")
+def snapshot(user_id: UUID, snapshot_id: UUID, request: Request) -> FeatureSnapshot:
+    """Retrieve the immutable feature snapshot used for a decision."""
+    with request.app.state.store.transaction() as connection:
+        data = get_snapshot(connection, user_id, snapshot_id)
+        if data is None:
+            raise HTTPException(status_code=404, detail="unknown feature snapshot")
+        return data
+
+
+def _validate_query(request: Request) -> None:
+    if request.query_params:
+        raise HTTPException(status_code=422, detail="this endpoint does not accept query parameters")

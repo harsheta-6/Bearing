@@ -7,11 +7,11 @@ from pydantic import ValidationError
 
 from app.config import load_foundation_config
 from app.contracts import CONTRACTS, InferenceOutput
-from app.main import app
+from app.main import create_app
 
 
-def test_read_only_shell_and_schema_routes():
-    with TestClient(app) as client:
+def test_shell_and_schema_routes(tmp_path):
+    with TestClient(create_app(tmp_path / "bearing.db")) as client:
         assert client.get("/health").json()["project"] == "Bearing"
         assert "Not a medical device" in client.get("/").text
         index = client.get("/api/contracts").json()

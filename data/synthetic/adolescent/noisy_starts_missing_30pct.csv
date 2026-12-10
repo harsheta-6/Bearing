@@ -1,0 +1,8 @@
+﻿date,row_id
+2026-09-02,adolescent-start-02
+2026-12-05,adolescent-start-04
+,adolescent-empty-row
+31/02/2026,adolescent-invalid-date
+2026-12-08,adolescent-future-date
+27/07/2026,adolescent-duplicate-01
+27/07/2026,adolescent-start-01

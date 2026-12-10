@@ -1,0 +1,315 @@
+"""CSV and explicit-date text proposals, with input-row accounting."""
+
+import base64
+import binascii
+import codecs
+import csv
+import io
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from typing import Literal
+
+from app.ingestion.models import CandidateEvent, CsvPreviewRequest
+from app.ingestion.validation import IDENTIFIER, flow_level, identifier
+
+CsvKind = Literal["starts", "daily", "wide"]
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+ISO_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}.*")
+NUMERIC_DATE = re.compile(r"(\d{1,2})([/.-])(\d{1,2})\2(\d{4})")
+DELIMITERS = ",;\t"
+SYMPTOMS = {
+    "acne", "bloating", "cramps", "fatigue", "headache", "mood_changes", "night_sweats",
+    "pain", "poor_sleep", "sleep_disruption", "tiredness", "hot_flashes",
+}
+ALIASES = {
+    "date": ("date", "event_date", "period_start", "period_start_date", "start_date", "day", "log_date", "timestamp"),
+    "flow": ("flow", "flow_level", "bleeding", "bleeding_level", "intensity", "flow_intensity"),
+    "period_start": ("period_start", "started", "start", "is_period_start"),
+    "period_end": ("period_end", "ended", "end", "is_period_end"),
+    "notes": ("notes", "note", "comment", "comments"),
+    "symptom": ("symptom", "symptom_name"),
+    "severity": ("severity", "symptom_severity"),
+    "tags": ("symptoms", "tags", "symptom_tags"),
+    "sleep_hours": ("sleep_hours", "sleep"),
+}
+YES = {"1", "y", "yes", "true", "x"}
+NO = {"", "0", "n", "no", "false"}
+
+
+@dataclass
+class ParsedRow:
+    number: int
+    events: list[CandidateEvent] = field(default_factory=list)
+    issues: list[dict] = field(default_factory=list)
+
+    def issue(self, code: str, message: str, **context):
+        self.issues.append({"row": self.number, "code": code, "message": message} | context)
+
+
+@dataclass
+class CsvInput:
+    rows: list[ParsedRow]
+    filename: str
+    shape: CsvKind
+    encoding: str
+    delimiter: str
+    headers: list[str]
+    mapping: dict[str, str]
+
+
+def parse_date(value: str, date_order: str) -> date:
+    value = value.strip()
+    if ISO_DATE.fullmatch(value):
+        return date.fromisoformat(value)
+    if ISO_TIMESTAMP.fullmatch(value):
+        return datetime.fromisoformat(value).date()
+    match = NUMERIC_DATE.fullmatch(value)
+    if not match:
+        raise ValueError("expected an ISO date or a numeric day/month date with a four-digit year")
+    first, second, year = [int(match[index]) for index in (1, 3, 4)]
+    if date_order == "day_first":
+        return date(year, second, first)
+    if date_order == "month_first":
+        return date(year, first, second)
+    if first <= 12 and second <= 12 and first != second and first > 0 and second > 0:
+        raise ValueError("ambiguous date, choose day_first or month_first")
+    if first > 12:
+        return date(year, second, first)
+    return date(year, first, second)
+
+
+def parse_csv(request: CsvPreviewRequest) -> CsvInput:
+    content, encoding = _decode(request)
+    if not content.strip():
+        raise ValueError("CSV is empty")
+    if "\x00" in content:
+        raise ValueError("CSV contains NUL characters")
+    delimiter = _delimiter(content)
+    try:
+        reader = csv.reader(io.StringIO(content, newline=""), delimiter=delimiter, strict=True)
+        raw_rows = [row for row in reader]
+    except csv.Error as error:
+        raise ValueError(f"malformed CSV: {error}") from None
+    while raw_rows and not raw_rows[0]:
+        raw_rows.pop(0)
+    if not raw_rows:
+        raise ValueError("CSV needs a header or a single column of dates")
+    headers = [name.strip() for name in raw_rows[0]]
+    headerless = len(headers) == 1 and bool(
+        ISO_DATE.fullmatch(headers[0]) or NUMERIC_DATE.fullmatch(headers[0]),
+    )
+    if headerless:
+        headers = ["date"]
+    if not all(headers) or len(headers) != len(set(headers)) or len(headers) > 80:
+        raise ValueError("CSV needs 1–80 unique, nonblank column names")
+    data_rows = raw_rows if headerless else raw_rows[1:]
+    if not data_rows:
+        raise ValueError("CSV contains no data rows")
+    if len(data_rows) > 5000:
+        raise ValueError("CSV accepts at most 5000 data rows")
+    mapping = _mapping(headers) if request.mapping is None else request.mapping
+    shape = _shape(request.shape, mapping, headers)
+    rows = [
+        _parse_csv_row(number, fields, headers, mapping, shape, request)
+        for number, fields in enumerate(data_rows, start=1 if headerless else 2)
+    ]
+    return CsvInput(rows, request.filename, shape, encoding, delimiter, headers, mapping)
+
+
+def _decode(request: CsvPreviewRequest) -> tuple[str, str]:
+    if request.text is not None:
+        return request.text.removeprefix("\ufeff"), "text"
+    try:
+        data = base64.b64decode(request.base64_data, validate=True)
+    except (binascii.Error, ValueError):
+        raise ValueError("base64_data must contain valid base64") from None
+    if len(data) > 1_000_000:
+        raise ValueError("decoded CSV must be at most 1000000 bytes")
+    if data.startswith(codecs.BOM_UTF8):
+        encodings = ("utf-8-sig",)
+    elif data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        encodings = ("utf-16",)
+    else:
+        encodings = ("utf-8", "cp1252")
+    for encoding in encodings:
+        try:
+            return data.decode(encoding), encoding
+        except UnicodeDecodeError:
+            continue
+    raise ValueError("CSV encoding is unsupported or malformed")
+
+
+def _delimiter(content: str) -> str:
+    header = next(line for line in content.splitlines() if line.strip())
+    # Only sniff the header so irregular data rows cannot hide a recoverable delimiter.
+    try:
+        return csv.Sniffer().sniff(header, delimiters=DELIMITERS).delimiter
+    except csv.Error:
+        return ","
+
+
+def _mapping(headers: list[str]) -> dict[str, str]:
+    by_slug = {identifier(header): header for header in headers}
+    result = {}
+    for field_name, aliases in ALIASES.items():
+        for alias in aliases:
+            if alias in by_slug and by_slug[alias] not in result.values():
+                result[field_name] = by_slug[alias]
+                break
+    for slug, header in by_slug.items():
+        name = slug.removeprefix("symptom_")
+        if header not in result.values() and (name in SYMPTOMS or slug.startswith("symptom_")):
+            if IDENTIFIER.fullmatch(name):
+                result[f"symptom.{name}"] = header
+    return result
+
+
+def _shape(requested: str, mapping: dict[str, str], headers: list[str]) -> CsvKind:
+    symptom_fields = {key for key in mapping if _is_wide_symptom(key)}
+    if mapping.keys() - (ALIASES.keys() | symptom_fields):
+        raise ValueError("mapping contains an unsupported field")
+    if "date" not in mapping:
+        raise ValueError(f"map the date field to a CSV column; available columns: {', '.join(headers)}")
+    if set(mapping.values()) - set(headers) or len(set(mapping.values())) != len(mapping):
+        raise ValueError("map fields to distinct existing CSV column names")
+    found_symptoms = bool(symptom_fields or mapping.keys() & {"symptom", "tags", "sleep_hours"})
+    if requested == "auto":
+        return "wide" if found_symptoms else ("daily" if "flow" in mapping else "starts")
+    if requested == "daily" and "flow" not in mapping:
+        raise ValueError("daily flow CSV requires a mapped flow column")
+    if requested == "wide" and not found_symptoms:
+        raise ValueError("wide CSV requires a mapped symptom, tag or sleep column")
+    if requested == "starts" and ("flow" in mapping or found_symptoms):
+        raise ValueError("starts CSV mapping must omit flow and symptom fields")
+    return requested
+
+
+def _is_wide_symptom(key: str) -> bool:
+    return key.startswith("symptom.") and bool(IDENTIFIER.fullmatch(key.removeprefix("symptom.")))
+
+
+def _parse_csv_row(
+    number: int, fields: list[str], headers: list[str], mapping: dict[str, str],
+    shape: CsvKind, request: CsvPreviewRequest,
+) -> ParsedRow:
+    row = ParsedRow(number)
+    if not any(field.strip() for field in fields):
+        row.issue("empty_row", "row is empty")
+        return row
+    if len(fields) != len(headers):
+        row.issue("column_count", "row has a different number of fields from the header")
+        return row
+    by_header = dict(zip(headers, fields))
+    values = {key: by_header[header].strip() for key, header in mapping.items()}
+    try:
+        event_date = parse_date(values["date"], request.date_order)
+    except ValueError as error:
+        code = "ambiguous_date" if str(error).startswith("ambiguous") else "invalid_date"
+        row.issue(code, str(error))
+        return row
+    start_payload = {"notes": values["notes"]} if values.get("notes") else {}
+    for kind in ("period_start", "period_end"):
+        marker = values.get(kind, "").casefold()
+        if marker not in YES | NO:
+            row.issue("invalid_marker", "expected yes/no or 1/0", field=kind)
+        elif marker in YES or (shape == "starts" and kind == "period_start" and kind not in values):
+            row.events.append(CandidateEvent(type=kind, event_date=event_date, payload_json=start_payload))
+    if values.get("flow"):
+        try:
+            level = flow_level(values["flow"], request.flow_scale)
+        except ValueError as error:
+            row.issue("invalid_flow", str(error), field="flow")
+        else:
+            row.events.append(CandidateEvent(type="flow", event_date=event_date, payload_json={"level": level}))
+    if values.get("symptom"):
+        _add_symptom(row, event_date, values["symptom"], values.get("severity") or "yes")
+    for tag in re.split(r"[;,]", values.get("tags", "")):
+        if tag.strip():
+            _add_symptom(row, event_date, tag.strip(), "yes")
+    for key, value in values.items():
+        if _is_wide_symptom(key) and value.casefold() not in NO:
+            _add_symptom(row, event_date, key.removeprefix("symptom."), value)
+    if values.get("sleep_hours"):
+        value = values["sleep_hours"]
+        if re.fullmatch(r"\d{1,2}(?:\.\d+)?", value) and 0 <= float(value) <= 24:
+            row.events.append(CandidateEvent(
+                type="checkin", event_date=event_date,
+                payload_json={"answers": {"sleep_hours": float(value)}},
+            ))
+        else:
+            row.issue("invalid_sleep_hours", "expected sleep duration from 0 to 24 hours", field="sleep_hours")
+    if values.get("notes") and not any(event.type in {"period_start", "period_end"} for event in row.events):
+        row.events.append(CandidateEvent(type="note", event_date=event_date, payload_json={"text": values["notes"]}))
+    if not row.events and not row.issues:
+        row.issue("no_events", "row does not contain a supported observation")
+    return row
+
+
+def _add_symptom(row: ParsedRow, day: date, name: str, value: str) -> None:
+    payload = {"name": name}
+    value = value.casefold()
+    if value in {"1", "2", "3", "4", "5"}:
+        payload["severity"] = int(value)
+    elif value not in YES:
+        row.issue("invalid_symptom_severity", "expected yes or a severity from 1 to 5", field=name)
+        return
+    row.events.append(CandidateEvent(type="symptom", event_date=day, payload_json=payload))
+
+
+def parse_text(note: str) -> list[ParsedRow]:
+    rows = []
+    for line_number, line in enumerate(note.splitlines(), start=1):
+        day = None
+        clauses = line.split(";")
+        for clause_number, clause in enumerate(clauses, start=1):
+            clause = clause.strip()
+            if not clause:
+                continue
+            row = ParsedRow(len(rows) + 1)
+            position = {"line": line_number, "clause": clause_number}
+            dates = list(ISO_DATE.finditer(clause))
+            if len(dates) > 1:
+                row.issue("multiple_dates", "use one explicit date per clause", **position)
+                day = None
+            elif dates:
+                match = dates[0]
+                try:
+                    day = date.fromisoformat(match.group())
+                except ValueError:
+                    row.issue("invalid_date", "invalid ISO date", **position)
+                    day = None
+                clause = re.sub(r"\bon\s*$", "", clause[:match.start()]).strip(" ,:-") + clause[match.end():]
+                clause = clause.strip(" ,:-")
+                if not clause and not row.issues and clause_number < len(clauses):
+                    continue
+            if not row.issues:
+                try:
+                    if day is None:
+                        raise ValueError("clause needs an explicit YYYY-MM-DD date on the same line")
+                    row.events.append(_text_event(clause, day))
+                except ValueError as error:
+                    row.issue("unsupported_text", str(error), **position)
+            rows.append(row)
+    return rows
+
+
+def _text_event(clause: str, day: date) -> CandidateEvent:
+    clause = clause.casefold().strip().rstrip(".")
+    if re.search(r"\b(?:no|not|never|without|denies|denied)\b", clause):
+        raise ValueError("negated clause was not extracted")
+    if clause in {"period started", "my period started", "period start", "period began", "started my period"}:
+        return CandidateEvent(type="period_start", event_date=day)
+    if clause in {"period ended", "my period ended", "period end", "period stopped", "ended my period"}:
+        return CandidateEvent(type="period_end", event_date=day)
+    match = re.fullmatch(r"(.+) (?:flow|bleeding)|(?:flow|bleeding)(?: was)?\s*:?\s+(.+)", clause)
+    if match or clause in {"spotting", "spotted"}:
+        level = flow_level((match[1] or match[2]) if match else "spotting")
+        return CandidateEvent(type="flow", event_date=day, payload_json={"level": level})
+    match = re.fullmatch(r"([a-z_ ]+?)(?: (?:severity )?([1-5])(?:/5)?)?", clause)
+    if match and identifier(match[1]) in SYMPTOMS:
+        payload = {"name": identifier(match[1])}
+        if match[2]:
+            payload["severity"] = int(match[2])
+        return CandidateEvent(type="symptom", event_date=day, payload_json=payload)
+    raise ValueError("clause is outside the supported explicit-date vocabulary")

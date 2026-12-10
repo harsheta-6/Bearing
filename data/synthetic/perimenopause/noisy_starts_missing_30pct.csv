@@ -1,0 +1,13 @@
+﻿date,row_id
+2026-02-18,perimenopause-start-04
+2026-07-28,perimenopause-start-08
+06/01/2026,perimenopause-start-03
+2025-12-14,perimenopause-duplicate-01
+31/05/2026,perimenopause-start-07
+16/08/2026,perimenopause-start-09
+,perimenopause-empty-row
+2026-10-22,perimenopause-start-10
+2026-12-08,perimenopause-future-date
+2025-12-14,perimenopause-start-02
+31/02/2026,perimenopause-invalid-date
+2026-04-25,perimenopause-start-06

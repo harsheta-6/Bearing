@@ -1,0 +1,50 @@
+version: 0.1.0
+sources:
+  - id: nhs_menopause_lifestyle
+    title: Things you can do to help menopause and perimenopause symptoms
+    url: https://www.nhs.uk/conditions/menopause-and-perimenopause/things-you-can-do/
+    checked_at: '2026-12-10'
+    review_status: pending
+    qualified_reviewer: null
+  - id: nhs_menopause_symptoms
+    title: Symptoms of menopause and perimenopause
+    url: https://www.nhs.uk/conditions/menopause-and-perimenopause/symptoms/
+    checked_at: '2026-12-10'
+    review_status: pending
+    qualified_reviewer: null
+  - id: nhs_heavy_periods
+    title: Heavy periods
+    url: https://www.nhs.uk/conditions/heavy-periods/
+    checked_at: '2026-12-10'
+    review_status: pending
+    qualified_reviewer: null
+  - id: nhs_period_pain
+    title: Period pain
+    url: https://www.nhs.uk/symptoms/period-pain/
+    checked_at: '2026-12-10'
+    review_status: pending
+    qualified_reviewer: null
+  - id: nhs_postmenopausal_bleeding
+    title: Postmenopausal bleeding
+    url: https://www.nhs.uk/symptoms/post-menopausal-bleeding/
+    checked_at: '2026-12-10'
+    review_status: pending
+    qualified_reviewer: null
+  - id: who_anaemia
+    title: Anaemia
+    url: https://www.who.int/news-room/fact-sheets/detail/anaemia
+    checked_at: '2026-12-10'
+    review_status: pending
+    qualified_reviewer: null
+  - id: who_activity
+    title: Physical activity
+    url: https://www.who.int/initiatives/behealthy/physical-activity/
+    checked_at: '2026-12-10'
+    review_status: pending
+    qualified_reviewer: null
+  - id: straw10
+    title: Executive summary of the Stages of Reproductive Aging Workshop + 10
+    url: https://integration.sart.org/globalassets/_asrm/practice-guidance/practice-guidelines/pdf/executive-summary-of-the-straw.pdf
+    checked_at: '2026-12-10'
+    review_status: pending
+    qualified_reviewer: null

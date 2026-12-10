@@ -1,0 +1,11 @@
+date,row_id
+2026-11-06,reproductive-start-10
+2026-12-08,reproductive-future-date
+27/07/2026,reproductive-start-07
+27/01/2026,reproductive-start-01
+2026-07-02,reproductive-start-06
+,reproductive-empty-row
+01/10/2026,reproductive-start-09
+31/02/2026,reproductive-invalid-date
+2026-02-10,reproductive-start-02
+27/01/2026,reproductive-duplicate-01

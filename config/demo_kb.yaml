@@ -1,0 +1,226 @@
+version: "demo-kb-1"
+entries:
+  - id: beans_for_iron
+    category: food
+    title: Add beans or lentils
+    body: Try lentils, chickpeas or beans in a meal you already enjoy.
+    rationale: Legumes can contribute dietary iron.
+    stage_tags: [adolescent, reproductive, perimenopause]
+    symptom_triggers: [tiredness]
+    evidence_level: general_wellness
+    source_id: who_anaemia
+    cautions: [Choose foods you tolerate.]
+    dietary_tags: [omnivore, vegetarian, vegan]
+    min_age: 13
+    adolescent_safe: true
+    priority: 90
+  - id: vitamin_c_produce
+    category: food
+    title: Pair plant iron with fruit or vegetables
+    body: Pair an iron-containing plant meal with citrus, tomatoes or peppers.
+    rationale: Vitamin C can help the body absorb iron from food.
+    stage_tags: [adolescent, reproductive, perimenopause]
+    symptom_triggers: [tiredness]
+    evidence_level: general_wellness
+    source_id: who_anaemia
+    cautions: []
+    dietary_tags: [omnivore, vegetarian, vegan]
+    min_age: 13
+    adolescent_safe: true
+    priority: 75
+  - id: yogurt_calcium
+    category: food
+    title: Choose a calcium-containing dairy food
+    body: Consider plain yogurt or another dairy food that fits your meals.
+    rationale: Calcium-containing foods support bone health.
+    stage_tags: [perimenopause]
+    symptom_triggers: []
+    evidence_level: guideline_backed
+    source_id: nhs_menopause_lifestyle
+    cautions: [Skip dairy if it conflicts with your preferences or tolerance.]
+    dietary_tags: [omnivore, vegetarian]
+    min_age: 18
+    adolescent_safe: false
+    priority: 95
+  - id: calcium_leafy_greens
+    category: food
+    title: Include calcium-containing greens
+    body: Try a plant-based option such as kale alongside a meal.
+    rationale: Leafy greens can contribute dietary calcium.
+    stage_tags: [perimenopause]
+    symptom_triggers: []
+    evidence_level: general_wellness
+    source_id: nhs_menopause_lifestyle
+    cautions: []
+    dietary_tags: [omnivore, vegetarian, vegan]
+    min_age: 18
+    adolescent_safe: false
+    priority: 80
+  - id: iron_food_variety_omnivore
+    category: food
+    title: Consider fish among iron-containing foods
+    body: Include fish in a meal if you already eat it.
+    rationale: Fish is one of several food sources of iron.
+    stage_tags: [reproductive, perimenopause]
+    symptom_triggers: []
+    evidence_level: general_wellness
+    source_id: who_anaemia
+    cautions: [Keep to foods that suit your diet and allergies.]
+    dietary_tags: [omnivore]
+    min_age: 18
+    adolescent_safe: false
+    priority: 84
+  - id: dark_leafy_greens_iron
+    category: food
+    title: Try dark leafy greens
+    body: Add cooked greens as a side or stir them into a familiar dish.
+    rationale: Dark leafy vegetables are another way to vary iron-containing foods.
+    stage_tags: [adolescent, reproductive, perimenopause]
+    symptom_triggers: []
+    evidence_level: general_wellness
+    source_id: who_anaemia
+    cautions: []
+    dietary_tags: [omnivore, vegetarian, vegan]
+    min_age: 13
+    adolescent_safe: true
+    priority: 60
+  - id: gentle_walk
+    category: movement
+    title: Try a gentle walk
+    body: Choose an easy walk on a day when it feels comfortable.
+    rationale: Walking is one accessible way to move regularly.
+    stage_tags: [adolescent, reproductive, perimenopause]
+    symptom_triggers: []
+    evidence_level: general_wellness
+    source_id: who_activity
+    cautions: [Choose an activity and pace that suit you.]
+    dietary_tags: []
+    min_age: 13
+    adolescent_safe: true
+    priority: 82
+  - id: regular_strength
+    category: movement
+    title: Make room for strength activity
+    body: If you are comfortable with it, include a familiar strengthening activity this week.
+    rationale: Muscle-strengthening activity is part of general physical activity guidance.
+    stage_tags: [reproductive, perimenopause]
+    symptom_triggers: []
+    evidence_level: guideline_backed
+    source_id: who_activity
+    cautions: [Start at an intensity that suits your abilities.]
+    dietary_tags: []
+    min_age: 18
+    adolescent_safe: false
+    priority: 90
+  - id: gentle_period_movement
+    category: movement
+    title: Choose comfortable movement with cramps
+    body: Try light stretching or an easy walk if it feels comfortable.
+    rationale: Gentle activity may help with period pain.
+    stage_tags: [adolescent, reproductive, perimenopause]
+    symptom_triggers: [cramps, pain]
+    evidence_level: guideline_backed
+    source_id: nhs_period_pain
+    cautions: [Stop or change the activity if it worsens discomfort.]
+    dietary_tags: []
+    min_age: 13
+    adolescent_safe: true
+    priority: 92
+  - id: move_in_a_way_you_like
+    category: movement
+    title: Pick an activity you look forward to
+    body: Try dancing, cycling or an activity you can enjoy with someone else.
+    rationale: Enjoyable movement can fit into everyday life in different ways.
+    stage_tags: [adolescent, reproductive, perimenopause]
+    symptom_triggers: []
+    evidence_level: general_wellness
+    source_id: who_activity
+    cautions: []
+    dietary_tags: []
+    min_age: 13
+    adolescent_safe: true
+    priority: 72
+  - id: relaxation_routine
+    category: movement
+    title: Try a short relaxation routine
+    body: Set aside a quiet moment for a gentle activity you find relaxing.
+    rationale: Relaxing activities can be part of a wind-down routine.
+    stage_tags: [perimenopause]
+    symptom_triggers: [poor_sleep]
+    evidence_level: general_wellness
+    source_id: nhs_menopause_lifestyle
+    cautions: []
+    dietary_tags: []
+    min_age: 18
+    adolescent_safe: false
+    priority: 76
+  - id: keep_sleep_routine
+    category: watch
+    title: Notice changes in sleep
+    body: Try a consistent sleep schedule and note how your sleep feels.
+    rationale: A regular sleep routine is one general self-care option.
+    stage_tags: [perimenopause]
+    symptom_triggers: [poor_sleep]
+    evidence_level: guideline_backed
+    source_id: nhs_menopause_lifestyle
+    cautions: []
+    dietary_tags: []
+    min_age: 18
+    adolescent_safe: false
+    priority: 80
+  - id: cool_room_for_night_sweats
+    category: watch
+    title: Notice night sweats and sleep interruptions
+    body: Try a cooler bedroom if that feels comfortable, and note interrupted nights.
+    rationale: A cooler room is one suggested comfort measure for night sweats.
+    stage_tags: [perimenopause]
+    symptom_triggers: [night_sweats, hot_flashes]
+    evidence_level: guideline_backed
+    source_id: nhs_menopause_lifestyle
+    cautions: []
+    dietary_tags: []
+    min_age: 18
+    adolescent_safe: false
+    priority: 90
+  - id: notice_heavy_period_impact
+    category: watch
+    title: Notice when bleeding affects your usual activities
+    body: Note when periods disrupt school, work or usual activities.
+    rationale: The impact of bleeding on daily life can help guide a healthcare discussion.
+    stage_tags: [adolescent, reproductive, perimenopause]
+    symptom_triggers: [tiredness]
+    evidence_level: guideline_backed
+    source_id: nhs_heavy_periods
+    cautions: []
+    dietary_tags: []
+    min_age: 13
+    adolescent_safe: true
+    priority: 78
+  - id: note_period_pain_impact
+    category: watch
+    title: Note how period pain affects your day
+    body: Record when pain interrupts your usual activities.
+    rationale: The timing and impact of pain are helpful details in a healthcare discussion.
+    stage_tags: [adolescent, reproductive, perimenopause]
+    symptom_triggers: [pain, cramps]
+    evidence_level: general_wellness
+    source_id: nhs_period_pain
+    cautions: []
+    dietary_tags: []
+    min_age: 13
+    adolescent_safe: true
+    priority: 82
+  - id: observe_symptom_patterns
+    category: watch
+    title: Keep a dated note of changes
+    body: Note when sleep disruptions or temperature changes occur and whether they affect your routine.
+    rationale: Dated observations can make it easier to describe symptoms.
+    stage_tags: [perimenopause]
+    symptom_triggers: []
+    evidence_level: general_wellness
+    source_id: nhs_menopause_symptoms
+    cautions: []
+    dietary_tags: []
+    min_age: 18
+    adolescent_safe: false
+    priority: 58

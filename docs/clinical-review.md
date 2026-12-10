@@ -1,8 +1,8 @@
 # Clinical review register
 
-All entries below are **pending**. No qualified reviewer has been assigned. The project owner is the coordination owner for arranging review before clinical activation; this document does not imply the owner has clinical qualifications. No reviewer has been contacted.
+All qualified clinical reviews below are **pending**. No qualified reviewer has been assigned. The project owner is the coordination owner for arranging review before clinical activation; this document does not imply the owner has clinical qualifications. No reviewer has been contacted.
 
-The blueprint's examples are candidate content. This phase makes no clinical recommendations, implements no red-flag triggers and loads no stage priors. Source research and qualified review are distinct tasks; neither is marked complete.
+The blueprint's examples are candidate content. Phase 2 source checks are recorded in [the evidence review](evidence-review.md), including eight primary references. Source research and qualified review are distinct tasks: research has progressed, while clinical sign-off remains pending. Ordinary profiles must not receive an estimate or pending clinical rules/recommendations. Closed synthetic scenarios may demonstrate those code paths, explicitly labelled as simulations.
 
 | ID | Content to verify | Source lead from blueprint | Review requirement |
 | --- | --- | --- | --- |

@@ -1,0 +1,21 @@
+version: "demo-rules-1"
+rules:
+  - id: synthetic_precedence_interrupt
+    predicate: synthetic_urgent_cue
+    level: seek_care_now
+    message: The invented urgent cue interrupted this simulation before scope and scoring.
+  - id: bleeding_after_declared_stop
+    predicate: bleeding_after_declared_stop
+    level: see_doctor_soon
+    source_id: nhs_postmenopausal_bleeding
+    message: This candidate would prompt a GP appointment for bleeding after periods had stopped.
+  - id: heavy_flow_affects_daily_life
+    predicate: heavy_flow_affects_daily_life
+    level: see_doctor_soon
+    source_id: nhs_heavy_periods
+    message: This candidate would prompt a GP discussion when reported heavy periods disrupt daily life.
+  - id: unusually_severe_pain_unrelieved
+    predicate: unusually_severe_pain_unrelieved
+    level: see_doctor_soon
+    source_id: nhs_period_pain
+    message: This candidate models prompt clinical contact for unusually severe pain that has not improved.

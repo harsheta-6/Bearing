@@ -1,4 +1,4 @@
-"""Versioned wire contracts. Persistence and clinical logic arrive in later phases."""
+"""Versioned wire contracts shared across the application."""
 
 from datetime import date, datetime
 from enum import StrEnum

@@ -1,0 +1,1456 @@
+{
+  "as_of_date": "2026-12-01",
+  "date_range": {
+    "first": "2025-11-11",
+    "last": "2026-12-01"
+  },
+  "generator_version": "1.0",
+  "label": "SYNTHETIC - invented engineering fixtures; not patient data or clinical evidence",
+  "parameter_review_status": "pending; blueprint-derived illustrative values, not verified population estimates",
+  "personas": [
+    {
+      "additional_shapes": [
+        "daily_flow.csv",
+        "wide_symptoms.csv"
+      ],
+      "clean_truth_file": "clean_truth.csv",
+      "intervals_days": [
+        42,
+        35,
+        51
+      ],
+      "noise_fixtures": [
+        {
+          "actual_omitted_starts": 0,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_0pct.csv",
+          "requested_missing_percent": 0,
+          "rows": [
+            {
+              "clean_date": "2026-07-26",
+              "date_offset_days": 3,
+              "duplicate_of": null,
+              "noisy_date": "29/07/2026",
+              "omitted": false,
+              "output_row": 9,
+              "row_id": "adolescent-start-01",
+              "truth_index": 0,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-05",
+              "uncertainty_start": "2026-07-22"
+            },
+            {
+              "clean_date": "2026-09-06",
+              "date_offset_days": -4,
+              "duplicate_of": null,
+              "noisy_date": "2026-09-02",
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "adolescent-start-02",
+              "truth_index": 1,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-09-09",
+              "uncertainty_start": "2026-08-26"
+            },
+            {
+              "clean_date": "2026-10-11",
+              "date_offset_days": -5,
+              "duplicate_of": null,
+              "noisy_date": "06/10/2026",
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "adolescent-start-03",
+              "truth_index": 2,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-10-13",
+              "uncertainty_start": "2026-09-29"
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": -6,
+              "duplicate_of": null,
+              "noisy_date": "2026-11-25",
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "adolescent-start-04",
+              "truth_index": 3,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-12-02",
+              "uncertainty_start": "2026-11-18"
+            },
+            {
+              "clean_date": "2026-07-26",
+              "date_offset_days": 3,
+              "duplicate_of": "adolescent-start-01",
+              "noisy_date": "29/07/2026",
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "adolescent-duplicate-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "adolescent-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 8,
+              "row_id": "adolescent-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "adolescent-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 4
+        },
+        {
+          "actual_omitted_starts": 1,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_30pct.csv",
+          "requested_missing_percent": 30,
+          "rows": [
+            {
+              "clean_date": "2026-07-26",
+              "date_offset_days": 1,
+              "duplicate_of": null,
+              "noisy_date": "27/07/2026",
+              "omitted": false,
+              "output_row": 8,
+              "row_id": "adolescent-start-01",
+              "truth_index": 0,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-03",
+              "uncertainty_start": "2026-07-20"
+            },
+            {
+              "clean_date": "2026-09-06",
+              "date_offset_days": -4,
+              "duplicate_of": null,
+              "noisy_date": "2026-09-02",
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "adolescent-start-02",
+              "truth_index": 1,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-09-09",
+              "uncertainty_start": "2026-08-26"
+            },
+            {
+              "clean_date": "2026-10-11",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "adolescent-start-03",
+              "truth_index": 2
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": 4,
+              "duplicate_of": null,
+              "noisy_date": "2026-12-05",
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "adolescent-start-04",
+              "truth_index": 3,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-12-12",
+              "uncertainty_start": "2026-11-28"
+            },
+            {
+              "clean_date": "2026-07-26",
+              "date_offset_days": 1,
+              "duplicate_of": "adolescent-start-01",
+              "noisy_date": "27/07/2026",
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "adolescent-duplicate-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "adolescent-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "adolescent-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "adolescent-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 4
+        },
+        {
+          "actual_omitted_starts": 2,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_50pct.csv",
+          "requested_missing_percent": 50,
+          "rows": [
+            {
+              "clean_date": "2026-07-26",
+              "date_offset_days": -4,
+              "duplicate_of": null,
+              "noisy_date": "22/07/2026",
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "adolescent-start-01",
+              "truth_index": 0,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-07-29",
+              "uncertainty_start": "2026-07-15"
+            },
+            {
+              "clean_date": "2026-09-06",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "adolescent-start-02",
+              "truth_index": 1
+            },
+            {
+              "clean_date": "2026-10-11",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "adolescent-start-03",
+              "truth_index": 2
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": -6,
+              "duplicate_of": null,
+              "noisy_date": "2026-11-25",
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "adolescent-start-04",
+              "truth_index": 3,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-12-02",
+              "uncertainty_start": "2026-11-18"
+            },
+            {
+              "clean_date": "2026-07-26",
+              "date_offset_days": -4,
+              "duplicate_of": "adolescent-start-01",
+              "noisy_date": "22/07/2026",
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "adolescent-duplicate-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "adolescent-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "adolescent-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "adolescent-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 4
+        }
+      ],
+      "persona": "adolescent",
+      "start_dates": [
+        "2026-07-26",
+        "2026-09-06",
+        "2026-10-11",
+        "2026-12-01"
+      ]
+    },
+    {
+      "additional_shapes": [
+        "daily_flow.csv",
+        "wide_symptoms.csv"
+      ],
+      "clean_truth_file": "clean_truth.csv",
+      "intervals_days": [
+        27,
+        34,
+        29,
+        39,
+        26,
+        33,
+        28,
+        36,
+        30,
+        32
+      ],
+      "noise_fixtures": [
+        {
+          "actual_omitted_starts": 0,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_0pct.csv",
+          "requested_missing_percent": 0,
+          "rows": [
+            {
+              "clean_date": "2026-01-21",
+              "date_offset_days": -4,
+              "duplicate_of": null,
+              "noisy_date": "17/01/2026",
+              "omitted": false,
+              "output_row": 12,
+              "row_id": "reproductive-start-01",
+              "truth_index": 0,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-01-24",
+              "uncertainty_start": "2026-01-10"
+            },
+            {
+              "clean_date": "2026-02-17",
+              "date_offset_days": 6,
+              "duplicate_of": null,
+              "noisy_date": "2026-02-23",
+              "omitted": false,
+              "output_row": 11,
+              "row_id": "reproductive-start-02",
+              "truth_index": 1,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-03-02",
+              "uncertainty_start": "2026-02-16"
+            },
+            {
+              "clean_date": "2026-03-23",
+              "date_offset_days": -2,
+              "duplicate_of": null,
+              "noisy_date": "21/03/2026",
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "reproductive-start-03",
+              "truth_index": 2,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-03-28",
+              "uncertainty_start": "2026-03-14"
+            },
+            {
+              "clean_date": "2026-04-21",
+              "date_offset_days": 3,
+              "duplicate_of": null,
+              "noisy_date": "2026-04-24",
+              "omitted": false,
+              "output_row": 15,
+              "row_id": "reproductive-start-04",
+              "truth_index": 3,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-05-01",
+              "uncertainty_start": "2026-04-17"
+            },
+            {
+              "clean_date": "2026-05-30",
+              "date_offset_days": -4,
+              "duplicate_of": null,
+              "noisy_date": "26/05/2026",
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "reproductive-start-05",
+              "truth_index": 4,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-06-02",
+              "uncertainty_start": "2026-05-19"
+            },
+            {
+              "clean_date": "2026-06-25",
+              "date_offset_days": 6,
+              "duplicate_of": null,
+              "noisy_date": "2026-07-01",
+              "omitted": false,
+              "output_row": 14,
+              "row_id": "reproductive-start-06",
+              "truth_index": 5,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-07-08",
+              "uncertainty_start": "2026-06-24"
+            },
+            {
+              "clean_date": "2026-07-28",
+              "date_offset_days": 3,
+              "duplicate_of": null,
+              "noisy_date": "31/07/2026",
+              "omitted": false,
+              "output_row": 13,
+              "row_id": "reproductive-start-07",
+              "truth_index": 6,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-07",
+              "uncertainty_start": "2026-07-24"
+            },
+            {
+              "clean_date": "2026-08-25",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "noisy_date": "2026-08-25",
+              "omitted": false,
+              "output_row": 16,
+              "row_id": "reproductive-start-08",
+              "truth_index": 7,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-09-01",
+              "uncertainty_start": "2026-08-18"
+            },
+            {
+              "clean_date": "2026-09-30",
+              "date_offset_days": 2,
+              "duplicate_of": null,
+              "noisy_date": "02/10/2026",
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "reproductive-start-09",
+              "truth_index": 8,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-10-09",
+              "uncertainty_start": "2026-09-25"
+            },
+            {
+              "clean_date": "2026-10-30",
+              "date_offset_days": -4,
+              "duplicate_of": null,
+              "noisy_date": "2026-10-26",
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "reproductive-start-10",
+              "truth_index": 9,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-11-02",
+              "uncertainty_start": "2026-10-19"
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": 6,
+              "duplicate_of": null,
+              "noisy_date": "07/12/2026",
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "reproductive-start-11",
+              "truth_index": 10,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-12-14",
+              "uncertainty_start": "2026-11-30"
+            },
+            {
+              "clean_date": "2026-01-21",
+              "date_offset_days": -4,
+              "duplicate_of": "reproductive-start-01",
+              "noisy_date": "17/01/2026",
+              "omitted": false,
+              "output_row": 10,
+              "row_id": "reproductive-duplicate-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 9,
+              "row_id": "reproductive-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "reproductive-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 8,
+              "row_id": "reproductive-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 11
+        },
+        {
+          "actual_omitted_starts": 3,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_30pct.csv",
+          "requested_missing_percent": 30,
+          "rows": [
+            {
+              "clean_date": "2026-01-21",
+              "date_offset_days": -7,
+              "duplicate_of": null,
+              "noisy_date": "14/01/2026",
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "reproductive-start-01",
+              "truth_index": 0,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-01-21",
+              "uncertainty_start": "2026-01-07"
+            },
+            {
+              "clean_date": "2026-02-17",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "reproductive-start-02",
+              "truth_index": 1
+            },
+            {
+              "clean_date": "2026-03-23",
+              "date_offset_days": -5,
+              "duplicate_of": null,
+              "noisy_date": "18/03/2026",
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "reproductive-start-03",
+              "truth_index": 2,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-03-25",
+              "uncertainty_start": "2026-03-11"
+            },
+            {
+              "clean_date": "2026-04-21",
+              "date_offset_days": 1,
+              "duplicate_of": null,
+              "noisy_date": "2026-04-22",
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "reproductive-start-04",
+              "truth_index": 3,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-04-29",
+              "uncertainty_start": "2026-04-15"
+            },
+            {
+              "clean_date": "2026-05-30",
+              "date_offset_days": 5,
+              "duplicate_of": null,
+              "noisy_date": "04/06/2026",
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "reproductive-start-05",
+              "truth_index": 4,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-06-11",
+              "uncertainty_start": "2026-05-28"
+            },
+            {
+              "clean_date": "2026-06-25",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "reproductive-start-06",
+              "truth_index": 5
+            },
+            {
+              "clean_date": "2026-07-28",
+              "date_offset_days": 6,
+              "duplicate_of": null,
+              "noisy_date": "03/08/2026",
+              "omitted": false,
+              "output_row": 9,
+              "row_id": "reproductive-start-07",
+              "truth_index": 6,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-10",
+              "uncertainty_start": "2026-07-27"
+            },
+            {
+              "clean_date": "2026-08-25",
+              "date_offset_days": -4,
+              "duplicate_of": null,
+              "noisy_date": "2026-08-21",
+              "omitted": false,
+              "output_row": 13,
+              "row_id": "reproductive-start-08",
+              "truth_index": 7,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-28",
+              "uncertainty_start": "2026-08-14"
+            },
+            {
+              "clean_date": "2026-09-30",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "reproductive-start-09",
+              "truth_index": 8
+            },
+            {
+              "clean_date": "2026-10-30",
+              "date_offset_days": 2,
+              "duplicate_of": null,
+              "noisy_date": "2026-11-01",
+              "omitted": false,
+              "output_row": 8,
+              "row_id": "reproductive-start-10",
+              "truth_index": 9,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-11-08",
+              "uncertainty_start": "2026-10-25"
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": -7,
+              "duplicate_of": null,
+              "noisy_date": "24/11/2026",
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "reproductive-start-11",
+              "truth_index": 10,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-12-01",
+              "uncertainty_start": "2026-11-17"
+            },
+            {
+              "clean_date": "2026-01-21",
+              "date_offset_days": -7,
+              "duplicate_of": "reproductive-start-01",
+              "noisy_date": "14/01/2026",
+              "omitted": false,
+              "output_row": 11,
+              "row_id": "reproductive-duplicate-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "reproductive-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 10,
+              "row_id": "reproductive-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 12,
+              "row_id": "reproductive-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 11
+        },
+        {
+          "actual_omitted_starts": 5,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_50pct.csv",
+          "requested_missing_percent": 50,
+          "rows": [
+            {
+              "clean_date": "2026-01-21",
+              "date_offset_days": 6,
+              "duplicate_of": null,
+              "noisy_date": "27/01/2026",
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "reproductive-start-01",
+              "truth_index": 0,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-02-03",
+              "uncertainty_start": "2026-01-20"
+            },
+            {
+              "clean_date": "2026-02-17",
+              "date_offset_days": -7,
+              "duplicate_of": null,
+              "noisy_date": "2026-02-10",
+              "omitted": false,
+              "output_row": 10,
+              "row_id": "reproductive-start-02",
+              "truth_index": 1,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-02-17",
+              "uncertainty_start": "2026-02-03"
+            },
+            {
+              "clean_date": "2026-03-23",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "reproductive-start-03",
+              "truth_index": 2
+            },
+            {
+              "clean_date": "2026-04-21",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "reproductive-start-04",
+              "truth_index": 3
+            },
+            {
+              "clean_date": "2026-05-30",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "reproductive-start-05",
+              "truth_index": 4
+            },
+            {
+              "clean_date": "2026-06-25",
+              "date_offset_days": 7,
+              "duplicate_of": null,
+              "noisy_date": "2026-07-02",
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "reproductive-start-06",
+              "truth_index": 5,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-07-09",
+              "uncertainty_start": "2026-06-25"
+            },
+            {
+              "clean_date": "2026-07-28",
+              "date_offset_days": -1,
+              "duplicate_of": null,
+              "noisy_date": "27/07/2026",
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "reproductive-start-07",
+              "truth_index": 6,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-03",
+              "uncertainty_start": "2026-07-20"
+            },
+            {
+              "clean_date": "2026-08-25",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "reproductive-start-08",
+              "truth_index": 7
+            },
+            {
+              "clean_date": "2026-09-30",
+              "date_offset_days": 1,
+              "duplicate_of": null,
+              "noisy_date": "01/10/2026",
+              "omitted": false,
+              "output_row": 8,
+              "row_id": "reproductive-start-09",
+              "truth_index": 8,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-10-08",
+              "uncertainty_start": "2026-09-24"
+            },
+            {
+              "clean_date": "2026-10-30",
+              "date_offset_days": 7,
+              "duplicate_of": null,
+              "noisy_date": "2026-11-06",
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "reproductive-start-10",
+              "truth_index": 9,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-11-13",
+              "uncertainty_start": "2026-10-30"
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "reproductive-start-11",
+              "truth_index": 10
+            },
+            {
+              "clean_date": "2026-01-21",
+              "date_offset_days": 6,
+              "duplicate_of": "reproductive-start-01",
+              "noisy_date": "27/01/2026",
+              "omitted": false,
+              "output_row": 11,
+              "row_id": "reproductive-duplicate-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 9,
+              "row_id": "reproductive-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "reproductive-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "reproductive-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 11
+        }
+      ],
+      "persona": "reproductive",
+      "start_dates": [
+        "2026-01-21",
+        "2026-02-17",
+        "2026-03-23",
+        "2026-04-21",
+        "2026-05-30",
+        "2026-06-25",
+        "2026-07-28",
+        "2026-08-25",
+        "2026-09-30",
+        "2026-10-30",
+        "2026-12-01"
+      ]
+    },
+    {
+      "additional_shapes": [
+        "daily_flow.csv",
+        "wide_symptoms.csv"
+      ],
+      "clean_truth_file": "clean_truth.csv",
+      "intervals_days": [
+        28,
+        31,
+        37,
+        29,
+        43,
+        35,
+        52,
+        30,
+        61,
+        39
+      ],
+      "noise_fixtures": [
+        {
+          "actual_omitted_starts": 0,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_0pct.csv",
+          "requested_missing_percent": 0,
+          "rows": [
+            {
+              "clean_date": "2025-11-11",
+              "date_offset_days": 3,
+              "duplicate_of": null,
+              "noisy_date": "14/11/2025",
+              "omitted": false,
+              "output_row": 9,
+              "row_id": "perimenopause-start-01",
+              "truth_index": 0,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2025-11-21",
+              "uncertainty_start": "2025-11-07"
+            },
+            {
+              "clean_date": "2025-12-09",
+              "date_offset_days": -3,
+              "duplicate_of": null,
+              "noisy_date": "2025-12-06",
+              "omitted": false,
+              "output_row": 11,
+              "row_id": "perimenopause-start-02",
+              "truth_index": 1,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2025-12-13",
+              "uncertainty_start": "2025-11-29"
+            },
+            {
+              "clean_date": "2026-01-09",
+              "date_offset_days": -6,
+              "duplicate_of": null,
+              "noisy_date": "03/01/2026",
+              "omitted": false,
+              "output_row": 13,
+              "row_id": "perimenopause-start-03",
+              "truth_index": 2,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-01-10",
+              "uncertainty_start": "2025-12-27"
+            },
+            {
+              "clean_date": "2026-02-15",
+              "date_offset_days": 7,
+              "duplicate_of": null,
+              "noisy_date": "2026-02-22",
+              "omitted": false,
+              "output_row": 10,
+              "row_id": "perimenopause-start-04",
+              "truth_index": 3,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-03-01",
+              "uncertainty_start": "2026-02-15"
+            },
+            {
+              "clean_date": "2026-03-16",
+              "date_offset_days": -7,
+              "duplicate_of": null,
+              "noisy_date": "09/03/2026",
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "perimenopause-start-05",
+              "truth_index": 4,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-03-16",
+              "uncertainty_start": "2026-03-02"
+            },
+            {
+              "clean_date": "2026-04-28",
+              "date_offset_days": -5,
+              "duplicate_of": null,
+              "noisy_date": "2026-04-23",
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "perimenopause-start-06",
+              "truth_index": 5,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-04-30",
+              "uncertainty_start": "2026-04-16"
+            },
+            {
+              "clean_date": "2026-06-02",
+              "date_offset_days": -2,
+              "duplicate_of": null,
+              "noisy_date": "31/05/2026",
+              "omitted": false,
+              "output_row": 14,
+              "row_id": "perimenopause-start-07",
+              "truth_index": 6,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-06-07",
+              "uncertainty_start": "2026-05-24"
+            },
+            {
+              "clean_date": "2026-07-24",
+              "date_offset_days": -3,
+              "duplicate_of": null,
+              "noisy_date": "2026-07-21",
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "perimenopause-start-08",
+              "truth_index": 7,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-07-28",
+              "uncertainty_start": "2026-07-14"
+            },
+            {
+              "clean_date": "2026-08-23",
+              "date_offset_days": 4,
+              "duplicate_of": null,
+              "noisy_date": "27/08/2026",
+              "omitted": false,
+              "output_row": 16,
+              "row_id": "perimenopause-start-09",
+              "truth_index": 8,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-09-03",
+              "uncertainty_start": "2026-08-20"
+            },
+            {
+              "clean_date": "2026-10-23",
+              "date_offset_days": -6,
+              "duplicate_of": null,
+              "noisy_date": "2026-10-17",
+              "omitted": false,
+              "output_row": 8,
+              "row_id": "perimenopause-start-10",
+              "truth_index": 9,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-10-24",
+              "uncertainty_start": "2026-10-10"
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": -7,
+              "duplicate_of": null,
+              "noisy_date": "24/11/2026",
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "perimenopause-start-11",
+              "truth_index": 10,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-12-01",
+              "uncertainty_start": "2026-11-17"
+            },
+            {
+              "clean_date": "2025-11-11",
+              "date_offset_days": 3,
+              "duplicate_of": "perimenopause-start-01",
+              "noisy_date": "14/11/2025",
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "perimenopause-duplicate-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 12,
+              "row_id": "perimenopause-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "perimenopause-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 15,
+              "row_id": "perimenopause-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 11
+        },
+        {
+          "actual_omitted_starts": 3,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_30pct.csv",
+          "requested_missing_percent": 30,
+          "rows": [
+            {
+              "clean_date": "2025-11-11",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "perimenopause-start-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": "2025-12-09",
+              "date_offset_days": 5,
+              "duplicate_of": null,
+              "noisy_date": "2025-12-14",
+              "omitted": false,
+              "output_row": 11,
+              "row_id": "perimenopause-start-02",
+              "truth_index": 1,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2025-12-21",
+              "uncertainty_start": "2025-12-07"
+            },
+            {
+              "clean_date": "2026-01-09",
+              "date_offset_days": -3,
+              "duplicate_of": null,
+              "noisy_date": "06/01/2026",
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "perimenopause-start-03",
+              "truth_index": 2,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-01-13",
+              "uncertainty_start": "2025-12-30"
+            },
+            {
+              "clean_date": "2026-02-15",
+              "date_offset_days": 3,
+              "duplicate_of": null,
+              "noisy_date": "2026-02-18",
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "perimenopause-start-04",
+              "truth_index": 3,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-02-25",
+              "uncertainty_start": "2026-02-11"
+            },
+            {
+              "clean_date": "2026-03-16",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "perimenopause-start-05",
+              "truth_index": 4
+            },
+            {
+              "clean_date": "2026-04-28",
+              "date_offset_days": -3,
+              "duplicate_of": null,
+              "noisy_date": "2026-04-25",
+              "omitted": false,
+              "output_row": 13,
+              "row_id": "perimenopause-start-06",
+              "truth_index": 5,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-05-02",
+              "uncertainty_start": "2026-04-18"
+            },
+            {
+              "clean_date": "2026-06-02",
+              "date_offset_days": -2,
+              "duplicate_of": null,
+              "noisy_date": "31/05/2026",
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "perimenopause-start-07",
+              "truth_index": 6,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-06-07",
+              "uncertainty_start": "2026-05-24"
+            },
+            {
+              "clean_date": "2026-07-24",
+              "date_offset_days": 4,
+              "duplicate_of": null,
+              "noisy_date": "2026-07-28",
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "perimenopause-start-08",
+              "truth_index": 7,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-04",
+              "uncertainty_start": "2026-07-21"
+            },
+            {
+              "clean_date": "2026-08-23",
+              "date_offset_days": -7,
+              "duplicate_of": null,
+              "noisy_date": "16/08/2026",
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "perimenopause-start-09",
+              "truth_index": 8,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-23",
+              "uncertainty_start": "2026-08-09"
+            },
+            {
+              "clean_date": "2026-10-23",
+              "date_offset_days": -1,
+              "duplicate_of": null,
+              "noisy_date": "2026-10-22",
+              "omitted": false,
+              "output_row": 9,
+              "row_id": "perimenopause-start-10",
+              "truth_index": 9,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-10-29",
+              "uncertainty_start": "2026-10-15"
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "perimenopause-start-11",
+              "truth_index": 10
+            },
+            {
+              "clean_date": "2025-12-09",
+              "date_offset_days": 5,
+              "duplicate_of": "perimenopause-start-02",
+              "noisy_date": "2025-12-14",
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "perimenopause-duplicate-01",
+              "truth_index": 1
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 12,
+              "row_id": "perimenopause-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 10,
+              "row_id": "perimenopause-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 8,
+              "row_id": "perimenopause-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 11
+        },
+        {
+          "actual_omitted_starts": 5,
+          "date_order_recommendation": "day_first",
+          "file": "noisy_starts_missing_50pct.csv",
+          "requested_missing_percent": 50,
+          "rows": [
+            {
+              "clean_date": "2025-11-11",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "perimenopause-start-01",
+              "truth_index": 0
+            },
+            {
+              "clean_date": "2025-12-09",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "perimenopause-start-02",
+              "truth_index": 1
+            },
+            {
+              "clean_date": "2026-01-09",
+              "date_offset_days": 6,
+              "duplicate_of": null,
+              "noisy_date": "15/01/2026",
+              "omitted": false,
+              "output_row": 5,
+              "row_id": "perimenopause-start-03",
+              "truth_index": 2,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-01-22",
+              "uncertainty_start": "2026-01-08"
+            },
+            {
+              "clean_date": "2026-02-15",
+              "date_offset_days": 1,
+              "duplicate_of": null,
+              "noisy_date": "2026-02-16",
+              "omitted": false,
+              "output_row": 3,
+              "row_id": "perimenopause-start-04",
+              "truth_index": 3,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-02-23",
+              "uncertainty_start": "2026-02-09"
+            },
+            {
+              "clean_date": "2026-03-16",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "perimenopause-start-05",
+              "truth_index": 4
+            },
+            {
+              "clean_date": "2026-04-28",
+              "date_offset_days": 5,
+              "duplicate_of": null,
+              "noisy_date": "2026-05-03",
+              "omitted": false,
+              "output_row": 10,
+              "row_id": "perimenopause-start-06",
+              "truth_index": 5,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-05-10",
+              "uncertainty_start": "2026-04-26"
+            },
+            {
+              "clean_date": "2026-06-02",
+              "date_offset_days": -7,
+              "duplicate_of": null,
+              "noisy_date": "26/05/2026",
+              "omitted": false,
+              "output_row": 8,
+              "row_id": "perimenopause-start-07",
+              "truth_index": 6,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-06-02",
+              "uncertainty_start": "2026-05-19"
+            },
+            {
+              "clean_date": "2026-07-24",
+              "date_offset_days": 4,
+              "duplicate_of": null,
+              "noisy_date": "2026-07-28",
+              "omitted": false,
+              "output_row": 4,
+              "row_id": "perimenopause-start-08",
+              "truth_index": 7,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-08-04",
+              "uncertainty_start": "2026-07-21"
+            },
+            {
+              "clean_date": "2026-08-23",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "perimenopause-start-09",
+              "truth_index": 8
+            },
+            {
+              "clean_date": "2026-10-23",
+              "date_offset_days": -6,
+              "duplicate_of": null,
+              "noisy_date": "2026-10-17",
+              "omitted": false,
+              "output_row": 11,
+              "row_id": "perimenopause-start-10",
+              "truth_index": 9,
+              "uncertainty_days": 7,
+              "uncertainty_end": "2026-10-24",
+              "uncertainty_start": "2026-10-10"
+            },
+            {
+              "clean_date": "2026-12-01",
+              "date_offset_days": 0,
+              "duplicate_of": null,
+              "omitted": true,
+              "output_row": null,
+              "row_id": "perimenopause-start-11",
+              "truth_index": 10
+            },
+            {
+              "clean_date": "2026-01-09",
+              "date_offset_days": 6,
+              "duplicate_of": "perimenopause-start-03",
+              "noisy_date": "15/01/2026",
+              "omitted": false,
+              "output_row": 9,
+              "row_id": "perimenopause-duplicate-01",
+              "truth_index": 2
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 7,
+              "row_id": "perimenopause-invalid-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 6,
+              "row_id": "perimenopause-future-date",
+              "truth_index": null
+            },
+            {
+              "clean_date": null,
+              "date_offset_days": null,
+              "duplicate_of": null,
+              "omitted": false,
+              "output_row": 2,
+              "row_id": "perimenopause-empty-row",
+              "truth_index": null
+            }
+          ],
+          "total_truth_starts": 11
+        }
+      ],
+      "persona": "perimenopause",
+      "start_dates": [
+        "2025-11-11",
+        "2025-12-09",
+        "2026-01-09",
+        "2026-02-15",
+        "2026-03-16",
+        "2026-04-28",
+        "2026-06-02",
+        "2026-07-24",
+        "2026-08-23",
+        "2026-10-23",
+        "2026-12-01"
+      ]
+    }
+  ],
+  "seed": 42
+}
