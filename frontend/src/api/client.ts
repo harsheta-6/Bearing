@@ -1,0 +1,145 @@
+import type {
+  CandidateEvent,
+  Confirmation,
+  ConfirmationRequest,
+  CsvDateMappingRequired,
+  CsvPreviewRequest,
+  CycleView,
+  Event,
+  GapResolutionRequest,
+  InferenceRun,
+  OnboardingRequest,
+  Preview,
+  Profile,
+  RecallBounds,
+  Scenario,
+  Timeline,
+} from "./types";
+
+export type ApiErrorDetail = string | string[] | Record<string, unknown> | null;
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly detail: ApiErrorDetail;
+  readonly csvDateMappingRequired: CsvDateMappingRequired | null;
+
+  constructor(status: number, detail: ApiErrorDetail, fallbackMessage: string) {
+    const message = detailMessage(detail) ?? fallbackMessage;
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.detail = detail;
+    this.csvDateMappingRequired = isCsvDateMappingRequired(detail) ? detail : null;
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  if (init.body !== undefined) headers.set("Content-Type", "application/json");
+
+  let response: Response;
+  try {
+    response = await fetch(path, { ...init, headers, credentials: "same-origin" });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError(0, null, "Bearing could not reach the local service. Check that it is running and try again.");
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+  let payload: unknown = null;
+  if (contentType.includes("application/json")) {
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+  }
+
+  if (!response.ok) {
+    const detail = isRecord(payload) && "detail" in payload ? payload.detail : null;
+    throw new ApiError(response.status, asApiErrorDetail(detail), `The local service returned ${response.status}.`);
+  }
+
+  if (payload === null) {
+    throw new ApiError(response.status, null, "The local service returned an empty response.");
+  }
+  return payload as T;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function asApiErrorDetail(value: unknown): ApiErrorDetail {
+  if (typeof value === "string" || value === null) return value;
+  if (Array.isArray(value)) return value.slice(0, 4).map((item) => {
+    if (typeof item === "string") return item;
+    if (!isRecord(item) || typeof item.msg !== "string") return "Check the supplied fields.";
+    const field = Array.isArray(item.loc) ? item.loc.at(-1) : undefined;
+    const message = item.msg.replace(/^Value error, /, "");
+    return typeof field === "string" && field !== "body" ? `${field.replaceAll("_", " ")}: ${message}` : message;
+  });
+  return isRecord(value) ? value : null;
+}
+
+function detailMessage(detail: ApiErrorDetail): string | null {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) return detail.join(" ");
+  if (isRecord(detail) && typeof detail.message === "string") return detail.message;
+  return null;
+}
+
+function isCsvDateMappingRequired(detail: ApiErrorDetail): detail is CsvDateMappingRequired {
+  return isRecord(detail)
+    && detail.code === "csv_date_mapping_required"
+    && Array.isArray(detail.headers)
+    && detail.headers.every((header) => typeof header === "string")
+    && typeof detail.message === "string";
+}
+
+function json(method: string, body: unknown, signal?: AbortSignal): RequestInit {
+  return { method, body: JSON.stringify(body), signal };
+}
+
+export const api = {
+  demo(scenario: Scenario, signal?: AbortSignal): Promise<InferenceRun> {
+    return request("/api/demo/inference", json("POST", { scenario }, signal));
+  },
+  onboard(body: OnboardingRequest): Promise<Profile> {
+    return request("/api/users", json("POST", body));
+  },
+  profile(id: string, signal?: AbortSignal): Promise<Profile> {
+    return request(`/api/users/${encodeURIComponent(id)}`, { signal });
+  },
+  timeline(id: string, signal?: AbortSignal): Promise<Timeline> {
+    return request(`/api/users/${encodeURIComponent(id)}/timeline`, { signal });
+  },
+  cycles(id: string, signal?: AbortSignal): Promise<CycleView[]> {
+    return request(`/api/users/${encodeURIComponent(id)}/cycles`, { signal });
+  },
+  infer(id: string, signal?: AbortSignal): Promise<InferenceRun> {
+    return request(`/api/users/${encodeURIComponent(id)}/inference`, json("POST", {}, signal));
+  },
+  previewCsv(id: string, body: CsvPreviewRequest): Promise<Preview> {
+    return request(`/api/users/${encodeURIComponent(id)}/imports/csv/preview`, json("POST", body));
+  },
+  previewText(id: string, body: { text: string }): Promise<Preview> {
+    return request(`/api/users/${encodeURIComponent(id)}/imports/text/preview`, json("POST", body));
+  },
+  previewRecall(id: string, bounds: RecallBounds): Promise<Preview> {
+    return request(`/api/users/${encodeURIComponent(id)}/imports/recall/preview`, json("POST", bounds));
+  },
+  confirm(id: string, body: ConfirmationRequest): Promise<Confirmation> {
+    return request(`/api/users/${encodeURIComponent(id)}/imports/confirm`, json("POST", body));
+  },
+  logEvent(id: string, event: CandidateEvent): Promise<Event> {
+    return request(`/api/users/${encodeURIComponent(id)}/events`, json("POST", event));
+  },
+  resolveGap(id: string, cycleId: string, body: GapResolutionRequest): Promise<CycleView[]> {
+    return request(
+      `/api/users/${encodeURIComponent(id)}/cycles/${encodeURIComponent(cycleId)}/resolve`,
+      json("POST", body),
+    );
+  },
+};

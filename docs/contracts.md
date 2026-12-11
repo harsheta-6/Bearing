@@ -30,6 +30,8 @@ Quality report counters: `rows_ok` counts accepted unique rows, `dupes_removed` 
 
 A row with at least one accepted observation counts as `rows_ok` even if other fields fail validation or are duplicates. Such issues remain in the report and make the accepted row flagged. Review them before confirming; confirmation stores only the valid, non-omitted proposals. An all-invalid or all-duplicate confirmation returns a validation error and creates no batch.
 
+For Phase 3 mapping recovery, a CSV without a detected date column returns HTTP 422 with `detail: {code: "csv_date_mapping_required", headers: [...], message: ...}`. The exact header array preserves names containing commas. The interface can submit an explicit mapping on a new preview; the failed preview persists no observations. Other validation errors retain their existing forms.
+
 Cycle `length_days` must equal the difference between start dates. Inference probabilities must sum to 1 and the top stage must be a maximum. L0/L1 estimates must have low confidence. Abstentions have empty probabilities/contributions, null stage/confidence and an explanation. These relationships are enforced by Pydantic runtime validators; clients should not rely on JSON Schema alone.
 
 ## Phase 2 assessment boundary

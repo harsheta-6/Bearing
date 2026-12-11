@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bearing design guideline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--page:#FFE8D6;--ink:#2E1A2F;--fog:#F8D9C4;--mu:#66485E;--sun:#F2B134;--lag:#0E9AA7;--ber:#C2306B;--palm:#3C9A5F;--pet:#F7B6C8;--dk:#2E1A2F;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:light}
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.6 Figtree,"Trebuchet MS",system-ui,sans-serif}
+.w{max-width:900px;margin:0 auto;padding:0 20px 80px}
+h1,h2,h3,.f{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;font-optical-sizing:auto;font-weight:700;letter-spacing:-.01em;line-height:1.08;margin:0}
+h1{font-size:clamp(44px,8.5vw,76px);line-height:1.02}
+h2{font-size:clamp(28px,5vw,38px);margin:72px 0 12px;font-weight:650}
+h3{font-size:20px;margin:28px 0 8px;font-weight:650}
+p{margin:0 0 12px;max-width:62ch}
+.mu{color:var(--mu)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;padding:48px 0 8px}
+.hero svg{width:100%;height:auto}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.logo b{font-size:32px}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:20px 0}
+.sw div{border-radius:8px;padding:16px;color:var(--dk);min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;line-height:1.4}
+.sw b{font:700 22px Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1}
+.sw .a,.sw .b{grid-column:span 3;min-height:190px;border-radius:12px}
+.sw .c{grid-column:span 2}
+@media(max-width:700px){.sw .a,.sw .b,.sw .c{grid-column:span 6}}
+.bar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:4px;font-weight:700;font-size:14px;color:var(--dk)}
+.chip s{display:inline-block;width:10px;height:10px;background:currentColor;text-decoration:none}
+.chip .t{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.chip .o{border-radius:50%}
+.ev{border:2px solid var(--ink);background:transparent;color:var(--ink)}
+.btn{font:700 16px Figtree,sans-serif;padding:11px 20px;border:2px solid var(--ink);border-radius:6px;color:var(--page);background:var(--ink);box-shadow:3px 3px 0 var(--sun);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn.s{background:transparent;color:var(--ink)}
+.btn.q{border-color:transparent;box-shadow:none;background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--sun)}
+.btn.q:active{transform:none}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0}
+@media(max-width:700px){.split{grid-template-columns:1fr}}
+.plan{background:var(--ber);color:#fff;border-radius:12px;padding:22px}
+.plan h3{margin:0 0 10px;font-size:26px}
+.plan ul{padding:0;margin:0}
+.plan li{list-style:none;display:flex;gap:10px;margin:8px 0;font-weight:500}
+.plan li::before{content:"";flex:none;width:20px;height:20px;border:2px solid #fff;border-radius:4px;margin-top:2px}
+.al{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;margin:8px 0;font-size:15px;line-height:1.4}
+.al i{flex:none;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font:700 15px Figtree,sans-serif;font-style:normal}
+.dials{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.dials div{background:var(--fog);border-radius:8px;padding:12px 12px 14px;text-align:center;font-size:14px}
+.dials svg{width:100%;height:auto}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg i{flex:1;height:14px;border-radius:3px;background:var(--fog)}
+.seg i.f{background:var(--lag)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;font-size:15px}
+.pair div{border-radius:8px;padding:12px 16px}
+.yes{background:var(--lag);color:var(--dk)}
+.no{background:var(--fog)}
+.rad{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin:12px 0}
+.rad div{background:var(--sun);color:var(--dk);padding:14px;font-size:13px;font-weight:700;min-width:84px;text-align:center}
+.tp{margin:10px 0;padding:14px 0;border-top:2px solid var(--fog)}
+.tp small{color:var(--mu);font-size:13px;display:block;margin-top:4px}
+ul.pl{margin:8px 0;padding-left:20px}
+ul.pl li{margin:4px 0;max-width:62ch}
+.nd{transform-origin:120px 120px;transform:rotate(20deg)}
+@media(prefers-reduced-motion:no-preference){.nd{animation:sw 1.9s cubic-bezier(.3,.7,.4,1) 1 both}}
+@keyframes sw{0%{transform:rotate(-80deg)}35%{transform:rotate(44deg)}55%{transform:rotate(6deg)}78%{transform:rotate(25deg)}100%{transform:rotate(20deg)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="needle"><polygon points="120,22 129,120 111,120" fill="#C2306B" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="120" cy="120" r="10" fill="currentColor"/></g></defs></svg>
+<div class="w">
+
+<section class="hero">
+<div>
+<div class="logo"><svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#C2306B"/><line x1="28" y1="28" x2="41" y2="12" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="28" r="5" fill="#fff"/></svg><b class="f">bearing</b></div>
+<h1>Know where you are.</h1>
+<p class="mu" style="margin-top:20px;font-size:18px">Design guideline for the Bearing app: colour, type, shape, the signature dial, components and voice. It should all feel like one warm, quick-witted friend.</p>
+</div>
+<svg viewBox="0 0 240 140" role="img" aria-label="A dial with a needle that swings and settles, with a pink wedge showing the range of uncertainty"><path d="M120 120 L116.5 20.1 A100 100 0 0 1 186.9 45.7 Z" fill="#F7B6C8"/><path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><g class="nd"><use href="#needle"/></g></svg>
+</section>
+
+<h2>What Bearing looks like</h2>
+<p>Bearing is a compass for a woman’s changing body: it tells her where she is and which way to go next. It should feel like a sunlit room with good paint colours: lively, never loud, and neither a clinic nor a toy.</p>
+<ul class="pl">
+<li><b>Warm, not empty.</b> Big flat colour fields, lots of air, one idea per screen.</li>
+<li><b>Colour carries meaning.</b> Each life stage owns a colour. Colour is never decoration.</li>
+<li><b>Honest before clever.</b> Uncertainty is shown, not hidden. That is what the dial is for.</li>
+<li><b>Fun, never childish, never clinical.</b> Soft, slightly quirky letterforms and wry copy, with serious things said plainly.</li>
+</ul>
+
+<h2>Colour</h2>
+<p>Called Lagoon and berry. The page is always a soft peach, never white. Five colours sit in the middle of the brightness range, so big fields stay comfortable to look at, even at night. The page stays peach in every device setting; there is no dark page.</p>
+<div class="sw">
+<div class="a" style="background:var(--ber);color:#fff"><b>Berry</b>#C2306B<br>Perimenopause. White text, 5.3:1.</div>
+<div class="b" style="background:var(--lag)"><b>Lagoon</b>#0E9AA7<br>Reproductive years. Ink text, 4.8:1.</div>
+<div class="c" style="background:var(--sun)"><b>Sun</b>#F2B134<br>Adolescence. Ink text, 8.5:1.</div>
+<div class="c" style="background:var(--palm)"><b>Palm</b>#3C9A5F<br>Steady, all clear. Ink text, 4.6:1.</div>
+<div class="c" style="background:var(--pet)"><b>Petal</b>#F7B6C8<br>Uncertainty and softness. Ink text, 9.6:1.</div>
+</div>
+<div class="row"><span class="chip" style="background:var(--ink);color:var(--page)">Ink #2E1A2F</span><span class="chip" style="background:var(--fog);color:var(--ink)">Fog #F8D9C4</span><span class="chip ev">Page #FFE8D6</span></div>
+<h3>How much of each</h3>
+<div class="bar" role="img" aria-label="Roughly 70 percent page, 12 percent fog, 10 percent one stage colour, 6 percent ink, 2 percent accents"><i style="width:70%;background:var(--fog)"></i><i style="width:12%;background:var(--page);outline:1px solid var(--fog);outline-offset:-1px"></i><i style="width:10%;background:var(--lag)"></i><i style="width:6%;background:var(--ink)"></i><i style="width:2%;background:var(--sun)"></i></div>
+<p class="mu" style="font-size:14px">Mostly peach page, one stage colour per screen as a field, ink for text, and tiny accents. Never more than two brand colours in one view.</p>
+<h3>Rules</h3>
+<ul class="pl">
+<li>Text on Sun, Lagoon, Palm and Petal is ink. Text on Berry is white. Every pair passes 4.5:1.</li>
+<li>Never put white text on Sun or Petal, and never ink text on Berry.</li>
+<li>Never rely on colour alone. Stage chips also use a shape: circle, square, triangle.</li>
+<li>No coral, red-orange or neon. Berry is the hottest colour in the system.</li>
+<li>No gradients. Flat fills only.</li><li>Peach is the page. Ink is for text, outlines and small blocks, never a screen background.</li>
+</ul>
+
+<h2>Type</h2>
+<p>Fraunces for headlines and Figtree for everything else. Fraunces is a soft, slightly wobbly serif with real personality; we use its “soft” and “wonk” axes at full strength so the letters feel hand-shaped and friendly. Figtree is clean and calm, and keeps long text easy to read.</p>
+<div class="tp"><div class="f" style="font-size:52px;line-height:1.02">Know where you are.</div><small>Fraunces 700, soft 100, wonk on, 52/54. Screen titles and stage names.</small></div>
+<div class="tp"><div class="f" style="font-size:28px">This week</div><small>Fraunces 650, 28/30. Card titles. Sentence case.</small></div>
+<div class="tp"><div style="font-size:16px;max-width:52ch">Your last five cycles ranged from 24 to 41 days, which is more variable than before. That fits an early transition, but stress or thyroid changes can look similar.</div><small>Figtree 400, 16/26. Body text, under 65 characters a line.</small></div>
+<div class="tp"><div style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">Based on 4 logged cycles and 3 remembered ones</div><small>Figtree 700, 13/18, tabular numerals for data. Sentence case, no all caps, no monospace.</small></div>
+<ul class="pl">
+<li>Scale: 13, 16, 20, 28, 40, 60.</li>
+<li>Emphasis comes from weight, never italics or a single coloured word in a headline.</li>
+<li>Fallbacks: Georgia for Fraunces, Trebuchet MS for Figtree.</li>
+</ul>
+
+<h2>Shape and space</h2>
+<p>Corners are gently softened, not round: 12, 8, 6 and 4px, so they follow hierarchy. Circles are kept for the dial and the logo only. Spacing runs on a 4px grid: 4, 8, 12, 16, 24, 40, 64.</p>
+<div class="rad"><div style="border-radius:12px;padding:30px 36px">Fields<br>12</div><div style="border-radius:8px">Panels<br>8</div><div style="border-radius:6px">Controls<br>6</div><div style="border-radius:4px">Chips<br>4</div></div>
+<ul class="pl">
+<li>Surfaces are flat colour with no outline and no soft shadow.</li>
+<li>Only things you can press get a hard 3px Sun shadow. It flattens when pressed, like a real key.</li>
+<li>Left-align text. Centre only the dial and empty states.</li>
+<li>Touch targets are at least 44px.</li>
+</ul>
+
+<h2>The bearing dial</h2>
+<p>This is the one memorable thing in the product. It shows how sure Bearing is. The needle points to the best estimate and the petal wedge is the range it could be in. Less data means a wider wedge. As she adds data, the wedge narrows, so confidence becomes something she can watch grow.</p>
+<div class="dials">
+<div><svg viewBox="0 0 240 140" role="img" aria-label="Low confidence: wide wedge"><path d="M120 120 L77.7 29.4 A100 100 0 0 1 210.6 77.7 Z" fill="#F7B6C8"/><path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><use href="#needle" transform="rotate(20 120 120)"/></svg>Low. Early days.</div>
+<div><svg viewBox="0 0 240 140" role="img" aria-label="Medium confidence: medium wedge"><path d="M120 120 L116.5 20.1 A100 100 0 0 1 186.9 45.7 Z" fill="#F7B6C8"/><path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><use href="#needle" transform="rotate(20 120 120)"/></svg>Medium. Taking shape.</div>
+<div><svg viewBox="0 0 240 140" role="img" aria-label="High confidence: narrow wedge"><path d="M120 120 L140.8 22.2 A100 100 0 0 1 166.9 31.7 Z" fill="#F7B6C8"/><path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><use href="#needle" transform="rotate(20 120 120)"/></svg>High. Well supported.</div>
+</div>
+<ul class="pl">
+<li>Always pair the dial with a word: Low, Medium, High.</li>
+<li>On load the needle swings once and settles. It never loops.</li>
+<li>Use the needle on the logo mark and as the loading indicator. Nowhere else.</li>
+</ul>
+
+<h2>Components</h2>
+<h3>Stage chips</h3>
+<div class="row"><span class="chip" style="background:var(--sun)"><s class="o"></s>Adolescent</span><span class="chip" style="background:var(--lag)"><s></s>Reproductive years</span><span class="chip" style="background:var(--ber);color:#fff"><s class="t"></s>Perimenopause</span></div>
+<h3>Evidence tags</h3>
+<p>Every recommendation carries one. The fill style differs, so colour is not the only cue.</p>
+<div class="row"><span class="chip" style="background:var(--ink);color:var(--page)">✓ Guideline-backed</span><span class="chip ev" style="border-style:dashed">Emerging evidence</span><span class="chip" style="background:var(--fog);color:var(--ink)">General wellness</span></div>
+<h3>Buttons</h3>
+<div class="row"><button class="btn">Add today’s check-in</button><button class="btn s">Not for me</button><button class="btn q">Why this?</button></div>
+<p class="mu" style="font-size:14px">Button text says exactly what happens. Press one to feel it.</p>
+<h3>Weekly plan and data meter</h3>
+<div class="split">
+<div class="plan"><h3>This week</h3><ul><li>Beans or lentils with a squeeze of lemon at lunch</li><li>Two strength sessions, 20 minutes each</li><li>Watch: how many nights sleep gets broken</li></ul></div>
+<div><h3 style="margin-top:0">What I know</h3><div class="seg" role="img" aria-label="Level 2 of 4"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div><p style="font-size:15px">Level 2. Log one more period start and Bearing can say more about your pattern.</p><p class="mu" style="font-size:14px">The meter always ends with the single next step that helps most.</p></div>
+</div>
+<h3>Alert levels</h3>
+<p>Four levels, each with an icon and a plain label, so they work without colour.</p>
+<div class="al" style="background:var(--ink);color:var(--page)"><i style="background:var(--ber);color:#fff">!</i><div><b>Get care now.</b> Soaking a pad every hour for several hours needs urgent attention.</div></div>
+<div class="al" style="background:var(--sun);color:var(--dk)"><i style="background:var(--dk);color:var(--sun)">2</i><div><b>See a doctor soon.</b> Heavier bleeding than usual, two cycles in a row.</div></div>
+<div class="al" style="background:var(--pet);color:var(--dk)"><i style="background:var(--dk);color:var(--pet)">3</i><div><b>Mention it at your next check-up.</b> Worth a note, no rush.</div></div>
+<div class="al" style="background:var(--palm);color:var(--dk)"><i style="background:var(--dk);color:var(--palm)">✓</i><div><b>Nothing to flag.</b> Everything here is within the usual range.</div></div>
+
+<h2>Imagery and icons</h2>
+<ul class="pl">
+<li>Build illustration from plain geometry: circles, half-circles, wedges and needles in the five colours. No faces.</li>
+<li>No flowers, hearts, silhouettes of women or anatomy diagrams. No stock photos. Berry and Petal are used as blocks of colour, never as sentimental decoration.</li>
+<li>Icons: 2px stroke, round caps, 24px grid, drawn in ink. Never emoji as icons.</li>
+<li>Empty screens show the dial with a wide wedge and one clear action.</li>
+</ul>
+
+<h2>Motion</h2>
+<ul class="pl">
+<li>Move only to answer a touch: a button press, a card opening, a check-in saved.</li>
+<li>Short and springy, 80 to 250ms. The only unprompted motion is the needle swinging once on first load.</li>
+<li>Respect reduced-motion settings: show the final state instantly.</li>
+</ul>
+
+<h2>Voice</h2>
+<p>Warm, plain and a little wry. Speak like a knowledgeable friend, in sentence case, with active verbs. Say what is known and what is not. Never diagnose: use “consistent with” and “worth discussing”.</p>
+<div class="pair"><div class="yes"><b>Say</b><br>Your cycles have been getting less predictable. That fits an early transition, but it’s not the only explanation.</div><div class="no"><b>Don’t say</b><br>You have perimenopause!</div></div>
+<div class="pair"><div class="yes">Log your next period start. That’s the single most useful thing right now.</div><div class="no">Unlock deeper insights by completing your profile.</div></div>
+<div class="pair"><div class="yes">We’re not sure yet. Here’s what would help.</div><div class="no">Oops! Something went wrong.</div></div>
+<p class="mu" style="font-size:14px">Adolescent mode keeps the same palette and shapes but softer language, a trusted-adult nudge, and no weight, calorie or body imagery anywhere.</p>
+
+<h2>What to avoid</h2>
+<ul class="pl">
+<li>Neon or coral colour fields, purple-to-blue gradients, glass blur and sparkle icons.</li>
+<li>Rows of identical rounded cards with soft grey shadows.</li>
+<li>White, grey, lavender or dark page backgrounds.</li>
+<li>Tiny all-caps labels above every heading, and arrows on every link.</li>
+<li>Sentimental women’s-health clichés.</li>
+</ul>
+
+<h2>Accessibility</h2>
+<ul class="pl">
+<li>Body text at least 16px, with at least 4.5:1 contrast. Use the text pairings above.</li>
+<li>Every colour meaning has a second cue: shape, label or icon.</li>
+<li>Visible keyboard focus: a 3px ink ring with 3px offset.</li>
+<li>The peach page holds in every device setting. If a dark theme is ever added, it needs its own design review.</li>
+</ul>
+
+</div>
+</body>
+</html>

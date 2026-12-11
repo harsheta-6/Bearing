@@ -85,7 +85,9 @@ def test_starts_csv_mapping_encoding_dates_and_row_accounting(client):
     ).encode("cp1252")
     fields = {"filename": "starts.csv", "base64_data": b64encode(raw).decode()}
     missing_mapping = client.post(f"{user}/imports/csv/preview", json=fields)
-    assert missing_mapping.status_code == 422 and "When" in missing_mapping.json()["detail"]
+    assert missing_mapping.status_code == 422
+    assert missing_mapping.json()["detail"]["code"] == "csv_date_mapping_required"
+    assert missing_mapping.json()["detail"]["headers"] == ["When", "Remarks"]
     fields["mapping"] = {"date": "When", "notes": "Remarks"}
     proposed = preview(client, user, "csv", fields)
     assert proposed["encoding"] == "cp1252" and proposed["delimiter"] == ";"

@@ -109,6 +109,16 @@ def test_prior_only_sparse_and_posterior_margin_cap(client):
     assert run.result.result_json.confidence == "low"
 
 
+def test_condition_specific_plan_items_need_the_observed_symptom(client):
+    hero = _demo(client, "hero")
+    assert "cramps" not in hero["snapshot"]["features_json"]["observed_symptom_days"]
+    assert "gentle_period_movement" not in {item["id"] for item in hero["plan"]}
+    assert "regular_strength" in {item["id"] for item in hero["plan"]}
+    adolescent = _demo(client, "adolescent")
+    assert "cramps" in adolescent["snapshot"]["features_json"]["observed_symptom_days"]
+    assert "gentle_period_movement" in {item["id"] for item in adolescent["plan"]}
+
+
 def test_synthetic_plan_safety_diet_adolescent_and_urgent_precedence(client):
     vegan = _demo(client, "hero_vegan")
     assert all("vegan" in item["dietary_tags"] for item in vegan["plan"] if item["category"] == "food")

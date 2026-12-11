@@ -5,8 +5,9 @@ from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.api import router
@@ -18,11 +19,13 @@ from app.intelligence.config import load_intelligence_config
 from app.storage import DEFAULT_DATABASE, Store
 
 shell = APIRouter()
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 
 def create_app(
     db_path: Path | str = DEFAULT_DATABASE, *, today: Callable[[], date] = date.today,
     config_dir: Path | str = CONFIG_DIR,
+    frontend_dir: Path | str = FRONTEND_DIR,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -35,23 +38,37 @@ def create_app(
         yield
 
     application = FastAPI(title="Bearing", version=__version__, lifespan=lifespan)
+    application.state.frontend_dir = Path(frontend_dir)
     application.include_router(shell)
     application.include_router(router)
     application.include_router(inference_router)
+    assets = Path(frontend_dir) / "assets"
+    if assets.is_dir():
+        application.mount("/assets", StaticFiles(directory=assets), name="frontend-assets")
+    licenses = Path(frontend_dir) / "font-licenses"
+    if licenses.is_dir():
+        application.mount("/font-licenses", StaticFiles(directory=licenses), name="font-licenses")
     return application
 
 
 @shell.get("/", response_class=HTMLResponse, include_in_schema=False)
-def home():
+def home(request: Request):
+    index = request.app.state.frontend_dir / "index.html"
+    if index.is_file():
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
     return """<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bearing | Local Data Capture</title>
-<style>body{font:18px/1.6 system-ui,sans-serif;background:#f8f6f2;color:#243c38;
+<title>Bearing | Interface setup</title>
+<style>body{font:18px/1.6 'Trebuchet MS',system-ui,sans-serif;background:#FFE8D6;color:#2E1A2F;
 max-width:720px;margin:8vh auto;padding:24px}h1{font-size:48px;margin-bottom:0}
 a{color:#185f55}li{margin:12px 0}small{display:block;margin-top:40px}</style>
 <main><h1>Bearing</h1>
 <p>A life-stage-aware women's health companion.</p>
-<p>Create a local profile, review cycle data or explore a built-in synthetic inference scenario in the API docs.</p>
+<p>Build the interface once from the repository root, then restart Bearing:</p>
+<pre>cd frontend
+npm ci
+npm run build</pre>
+<p>The API is available while the interface is being prepared.</p>
 <ul><li><a href="/docs">Explore the API</a></li>
 <li><a href="/api/contracts">View the schema contracts</a></li>
 <li><a href="/health">Check app health</a></li></ul>
@@ -61,7 +78,7 @@ a{color:#185f55}li{margin:12px 0}small{display:block;margin-top:40px}</style>
 
 @shell.get("/health")
 def health():
-    return {"status": "ok", "project": "Bearing", "phase": 2, "version": __version__}
+    return {"status": "ok", "project": "Bearing", "phase": 3, "version": __version__}
 
 
 @shell.get("/api/contracts")

@@ -12,7 +12,7 @@ from app.ingestion.models import (
     CandidateEvent, Confirmation, ConfirmationRequest, CsvPreviewRequest, CycleView,
     GapResolutionRequest, OnboardingRequest, Preview, Profile, RecallRequest, TextRequest, Timeline,
 )
-from app.ingestion.parsing import parse_csv, parse_text
+from app.ingestion.parsing import CsvMappingRequired, parse_csv, parse_text
 from app.ingestion.quality import make_event
 from app.ingestion.validation import event_identity, validate_candidate
 from app.ingestion.workflows import recall_rows
@@ -67,6 +67,11 @@ def preview_csv(user_id: UUID, body: CsvPreviewRequest, request: Request) -> Pre
         user = _capture_user(connection, user_id, today)
         try:
             parsed = parse_csv(body)
+        except CsvMappingRequired as error:
+            raise HTTPException(status_code=422, detail={
+                "code": "csv_date_mapping_required", "headers": error.headers,
+                "message": str(error),
+            }) from None
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from None
         return state.ingestion.preview(

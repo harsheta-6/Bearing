@@ -4,41 +4,53 @@ A life-stage-aware women's health companion that turns scattered cycle and sympt
 
 **Triage support and education only. Not a medical device. Bearing does not diagnose or give medication advice.**
 
-## Current checkpoint · Phase 2
+## Current checkpoint · Phase 3
 
-The local API supports onboarding, import preview and confirmation, uncertain recall, append-only corrections, and cycle-gap review. Phase 2 adds saved feature snapshots and a closed synthetic simulation of stage scoring, eligibility, plans and alerts. Local profile assessments abstain while a reviewed stage model is unavailable. [Phase 2 evaluation guide](docs/phase-2-review.md)
+The mobile and desktop interface now supports onboarding, CSV/text/recall review and confirmation, timeline and gap review. A separate invented example demonstrates stage explanations and a sourced weekly plan. Local profile assessments abstain while a reviewed stage model is unavailable; personal plans and clinical alerts remain disabled. Phase 3 is ready for owner evaluation. [Phase 3 evaluation guide](docs/phase-3-review.md)
 
 ## Run locally
 
-Requires Python 3.11 or newer. Commands below use PowerShell from the repository root.
+Requires Python 3.11 or newer and Node.js 22.12 or newer. Commands below use PowerShell from the repository root. Installing dependencies requires internet access; the built interface bundles its fonts locally.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
 .\.venv\Scripts\python.exe -m app
 ```
 
-Open the interactive API docs to create a profile and review an import. The app binds to your computer and keeps confirmed records in the Git-ignored SQLite file `data/local/bearing.db`. Stop the server with Ctrl+C. [Local app](http://127.0.0.1:8000) · [Interactive API docs](http://127.0.0.1:8000/docs) · [Contract index](http://127.0.0.1:8000/api/contracts)
+Open the local app to explore the invented example or create a local profile. FastAPI serves the built interface and API together. The app binds to your computer and keeps confirmed records in the Git-ignored SQLite file `data/local/bearing.db`. Stop the server with Ctrl+C. Rebuild after frontend changes. [Local app](http://127.0.0.1:8000) · [Interactive API docs](http://127.0.0.1:8000/docs) · [Contract index](http://127.0.0.1:8000/api/contracts)
 
-On macOS/Linux use `python3` and `.venv/bin/python` in place of the Windows executable paths.
+For evaluation with a separate database:
+
+```powershell
+.\.venv\Scripts\python.exe -m app --database tmp/phase3-review.db --port 8001
+```
+
+Open [the evaluation app](http://127.0.0.1:8001). Use invented records. For frontend development, keep the backend on port 8000 and run `npm.cmd --prefix frontend run dev` in a second terminal; Vite proxies `/api` to it. Browser storage retains only the active profile UUID. Profile records stay in SQLite, and unsaved input stays in memory.
+
+On macOS/Linux use `python3`, `.venv/bin/python` and `npm` in place of the Windows executable paths.
 
 ## Verify
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
+npm.cmd --prefix frontend run build
 .\.venv\Scripts\python.exe -m scripts.export_schemas
 .\.venv\Scripts\python.exe -m scripts.generate_synthetic
 .\.venv\Scripts\python.exe -m scripts.train_demo_model
 git diff --check
 ```
 
-The 47 tests use temporary databases for API scenarios. They cover ingestion and confirmation, feature provenance, maturity, synthetic scoring, rule isolation, model reproduction, schema consistency and immutable decision replay. [Phase 1 evaluation guide](docs/phase-1-review.md) · [Phase 2 evaluation guide](docs/phase-2-review.md)
+The 51 tests use temporary databases for API scenarios. They cover ingestion and confirmation, feature provenance, maturity, synthetic scoring, rule isolation, symptom-specific plan eligibility, model reproduction, schema consistency, immutable decision replay, built-interface routing and CSV mapping recovery. Browser checks and their limits are recorded in the [Phase 3 evaluation guide](docs/phase-3-review.md).
 
 ## Structure
 
 | Path | Purpose |
 | --- | --- |
 | `app/` | FastAPI, Pydantic contracts, SQLite storage, ingestion and intelligence |
+| `frontend/` | React/TypeScript/Vite interface, shared tokens and bundled fonts |
 | `schemas/` | Exported JSON Schema contracts |
 | `config/` | Rules, priors and engineering quality settings |
 | `docs/` | Scope, architecture, data specification, review list and checkpoints |
@@ -51,6 +63,8 @@ The 47 tests use temporary databases for API scenarios. They cover ingestion and
 
 The target personas are adolescent, reproductive-age and perimenopause. Stage will be inferred from data, rather than chosen by the user. Pregnancy, postpartum, breastfeeding, pre-menarche and post-menopause are outside this build's inference scope. The full boundaries and decisions are in [scope](docs/scope.md).
 
-Work stops at each phase for owner evaluation. The repository owner makes all commits and pushes. [Phase checklist](docs/phases.md) · [Phase 2 evaluation guide](docs/phase-2-review.md)
+Work stops at each phase for owner evaluation. The repository owner stages, commits and pushes. [Phase checklist](docs/phases.md) · [Phase 3 evaluation guide](docs/phase-3-review.md)
+
+The [canonical design guideline](docs/design/bearing-design-guideline.html) and [implementation notes](docs/design/implementation.md) govern this interface and future phases.
 
 Clinical thresholds, priors and recommendation content are pending verification. [Clinical review register](docs/clinical-review.md)

@@ -37,6 +37,14 @@ YES = {"1", "y", "yes", "true", "x"}
 NO = {"", "0", "n", "no", "false"}
 
 
+class CsvMappingRequired(ValueError):
+    """Expose exact column names so the interface can recover without reparsing CSV."""
+
+    def __init__(self, headers: list[str]):
+        self.headers = headers
+        super().__init__("Choose the column that contains the date, then preview again.")
+
+
 @dataclass
 class ParsedRow:
     number: int
@@ -170,7 +178,7 @@ def _shape(requested: str, mapping: dict[str, str], headers: list[str]) -> CsvKi
     if mapping.keys() - (ALIASES.keys() | symptom_fields):
         raise ValueError("mapping contains an unsupported field")
     if "date" not in mapping:
-        raise ValueError(f"map the date field to a CSV column; available columns: {', '.join(headers)}")
+        raise CsvMappingRequired(headers)
     if set(mapping.values()) - set(headers) or len(set(mapping.values())) != len(mapping):
         raise ValueError("map fields to distinct existing CSV column names")
     found_symptoms = bool(symptom_fields or mapping.keys() & {"symptom", "tags", "sleep_hours"})

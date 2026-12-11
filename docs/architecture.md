@@ -1,6 +1,6 @@
 # Architecture
 
-Phases 0 and 1 implement the API shell, shared contracts, consented profiles, preview/confirmation ingestion and SQLite event storage. Phase 2 adds the intelligence prototype and auditable assessment storage, with ordinary clinical estimates disabled pending review. The React interface and full decision outputs remain planned work.
+Phases 0 and 1 implement the API shell, shared contracts, consented profiles, preview/confirmation ingestion and SQLite event storage. Phase 2 adds the intelligence prototype and auditable assessment storage, with ordinary clinical estimates disabled pending review. Phase 3 adds the local React interface. The remaining decision outputs are planned for later checkpoints.
 
 ```mermaid
 flowchart TD
@@ -21,6 +21,12 @@ flowchart TD
 ```
 
 The backend owns canonical validation. Exported JSON Schema contracts keep ingestion, models and the interface aligned. Pydantic's runtime validators additionally enforce cross-field conditions that standard JSON Schema does not express here.
+
+The interface uses React, TypeScript and Vite under `frontend/`. A production build is served at `/` by FastAPI, with hashed bundles and self-hosted font files under `/assets`. Hash navigation keeps API routes, `/docs` and `/health` independent. Vite's development server proxies `/api` to the local backend. Before a build exists, FastAPI serves setup instructions while keeping its APIs usable.
+
+Shared CSS tokens and components implement the owner's [Bearing design guideline](design/bearing-design-guideline.html). The source reference is retained unchanged; [implementation notes](design/implementation.md) distinguish visual instructions from illustrative clinical copy. Confidence wedges are qualitative, and local abstentions remain neutral.
+
+Frontend API calls use the same preview/confirm boundary as the backend. When the date column cannot be detected, a structured validation detail returns exact CSV headers for a corrective mapping. No browser-side CSV parser or unconfirmed storage is needed. Only the selected profile UUID may be retained for resume; clinical observations and preview drafts are not persisted in browser storage.
 
 SQLite avoids external infrastructure for a local synthetic demo. Profiles, temporal context, confirmed events, import batches, gap resolutions and confirmation receipts persist in ignored `data/local/bearing.db`. Synthetic fixtures have a separate tracked location. Tests inject an isolated database path and evaluation clock through `create_app`.
 

@@ -54,6 +54,9 @@ def retrieve_plan(
         and (item.max_age is None or age <= item.max_age)
         and (age >= 18 or item.adolescent_safe)
         and (not item.dietary_tags or diet in item.dietary_tags)
+        and (not item.symptom_triggers or any(
+            SYMPTOM_ALIASES.get(name, name) in features.symptoms for name in item.symptom_triggers
+        ))
     ]
     eligible.sort(key=lambda item: (
         not any(SYMPTOM_ALIASES.get(name, name) in features.symptoms for name in item.symptom_triggers),
