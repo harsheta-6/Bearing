@@ -40,6 +40,18 @@ The original 11 contracts remain stable. Phase 2 wraps `FeatureSnapshot` and `In
 
 Ordinary assessments use the current stored profile and observations. Their request accepts no synthetic flag, custom prior, model weights or historical cutoff. Pending clinical configuration yields an explicit abstention with no probabilities, recommendations or activated clinical rules. Empty alerts do not mean that symptoms were assessed as safe.
 
-The separate demonstration endpoint accepts only a closed set of invented scenario names. It accepts no user ID or arbitrary health records. Synthetic probabilities and confidence demonstrate software behavior; they are not calibrated estimates for a person.
+The separate demonstration endpoint accepts only a closed set of invented scenario names and a Phase 4 `checkpoint` (`starting`, `growing`, `full`). Earlier checkpoints are limited to the three main personas. It accepts no user ID or arbitrary health records. Synthetic probabilities and confidence demonstrate software behavior; they are not calibrated estimates for a person.
 
 Saved ordinary assessment responses are immutable records of the original snapshot, result and audit wrapper. Retrieving an earlier assessment must not recompute it from corrected observations or a newer model/configuration. Model contributions expose actual adjusted inputs and numerical effects so the demo logit can be reconstructed exactly.
+
+## Phase 4 capture and outputs
+
+`POST /api/users/{id}/checkins` accepts an explicit request UUID, observation date, cadence, optional topic module, selected ratings/symptoms/flow and an optional monthly date-review confirmation. The entire candidate set is validated before any write. Existing observations conflict rather than being silently overwritten. A same-request retry returns the persisted receipt; reusing that UUID with different content returns 409. Clinical assessment is always `disabled_pending_review`.
+
+Check-in payloads retain `answers` plus optional `cadence`, `module` and `reviewed_dates`. Empty ratings are valid for a cadence-marked check-in accompanied by observations or a date-review confirmation. Check-in event identity includes cadence, allowing a weekly check-in and monthly review on the same day. Symptom and flow identity rules remain unchanged. A weekly module records a single observation date, never seven presumed symptom-days.
+
+`GET/PUT /api/users/{id}/prompt-preferences` stores opt-in, weekly day (Monday = 0) and a cap of 1-3 in-app cards per Monday-based week. `POST /prompts/next` transactionally claims one eligible card and records its delivery in SQLite; repeated same-day reads replay it without consuming another slot. `POST /prompts/dismiss` suppresses that card for its period. Turning off prompts hides existing cards too. Delivery receipts survive restart. These endpoints do not send notifications or run background jobs.
+
+The optional period logging window uses the minimum/maximum of the latest six qualifying exact, resolved intervals, with at least three required. The latest start must be exact. Known non-hormonal medication and declared in-scope status are required. Unresolved gaps suppress it. It is a descriptive logging range, not a fertility or clinical forecast. Monthly and weekly cards share the same cap; unanswered days remain unknown.
+
+`GET /api/users/{id}/brief.pdf` reads current active records in one transaction and returns an in-memory PDF with `Cache-Control: no-store`. It creates no inference result, receipt or report file. Local output includes no stage estimate, plan or active clinical alert. `GET /api/demo/brief.pdf?scenario=...&checkpoint=...` uses only a closed invented history. Both include date range, source quality, timeline, observed symptom days, declared context, five general conversation questions and limitations. The 11 foundation contracts remain unchanged; new request/response types are in OpenAPI.

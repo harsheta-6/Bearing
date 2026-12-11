@@ -1,4 +1,4 @@
-import type { Scenario } from "./api/types";
+import type { CheckinCadence, Scenario } from "./api/types";
 
 export const scenarios: [Scenario, string][] = [
   ["hero", "Changing cycles"],
@@ -21,23 +21,28 @@ export const captureMethods = [
 ] as const;
 
 export type CaptureMethod = typeof captureMethods[number]["id"];
-export type LocalRoute = { kind: "local"; page: "home" | "timeline" | "profile" | "add"; method: CaptureMethod };
+export type LocalRoute = { kind: "local"; page: "home" | "timeline" | "profile" | "add" | "checkin"; method: CaptureMethod; cadence: CheckinCadence };
 export type Route =
   | { kind: "welcome" | "setup" }
-  | { kind: "example"; scenario: Scenario; page: "home" | "plan" }
+  | { kind: "example"; scenario: Scenario; page: "home" | "plan"; checkpoint: "starting" | "growing" | "full" }
   | LocalRoute;
 
 export function readRoute(): Route {
-  const [kind, section, subsection] = window.location.hash.replace(/^#\/?/, "").split("/");
+  const [path, query] = window.location.hash.replace(/^#\/?/, "").split("?");
+  const [kind, section, subsection] = path.split("/");
   if (kind === "setup") return { kind: "setup" };
   if (kind === "example") {
     const match = scenarios.find(([value]) => value === section);
-    return { kind: "example", scenario: match?.[0] ?? "hero", page: subsection === "plan" ? "plan" : "home" };
+    const checkpoint = new URLSearchParams(query).get("checkpoint");
+    const supportsProgress = ["hero", "adolescent", "reproductive_pcos"].includes(match?.[0] ?? "hero");
+    return { kind: "example", scenario: match?.[0] ?? "hero", page: subsection === "plan" ? "plan" : "home",
+      checkpoint: supportsProgress && (checkpoint === "starting" || checkpoint === "growing") ? checkpoint : "full" };
   }
   if (kind === "local") {
-    const page = section === "timeline" || section === "profile" || section === "add" ? section : "home";
+    const page = section === "timeline" || section === "profile" || section === "add" || section === "checkin" ? section : "home";
     const method = captureMethods.find(({ id }) => id === subsection)?.id ?? "date";
-    return { kind: "local", page, method };
+    const cadence = subsection === "daily" || subsection === "monthly" ? subsection : "weekly";
+    return { kind: "local", page, method, cadence };
   }
   return { kind: "welcome" };
 }

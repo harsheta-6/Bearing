@@ -217,6 +217,11 @@ export interface Alert {
 export interface InferenceRun {
   synthetic: boolean;
   scenario: Scenario | null;
+  checkpoint: "starting" | "growing" | "full" | null;
+  decision_context: {
+    title: string; observation: string; boundary: string; trusted_adult: boolean;
+    source_citations: string[]; review_status: "pending";
+  } | null;
   snapshot: FeatureSnapshot;
   result: InferenceResult;
   model: {
@@ -244,6 +249,22 @@ export interface OnboardingRequest {
   medication_context?: Array<"none" | "unknown" | "hormonal_contraception" | "hormone_therapy" | "copper_iud" | "recent_hormonal_stop">;
   surgery_context?: Array<"hysterectomy" | "oophorectomy">;
   condition_context?: Array<"pcos" | "thyroid_condition">;
+}
+
+export type CheckinCadence = "daily" | "weekly" | "monthly";
+export type CheckinModule = "general" | "changes" | "teen" | "cycles";
+export interface CheckinRequest {
+  request_id: string; event_date: string; cadence: CheckinCadence; module: CheckinModule;
+  answers: Record<string, number>; symptoms: Array<{ name: string; severity: number }>;
+  flow: string | null; reviewed_dates: boolean;
+}
+export interface CheckinResponse {
+  request_id: string; events: Event[]; clinical_assessment: "disabled_pending_review";
+}
+export interface PromptPreferences { enabled: boolean; weekday: number; weekly_cap: number }
+export interface LoggingPrompt {
+  kind: "period" | "weekly" | "monthly"; title: string; reason: string; href: string;
+  period_key: string; window_start: string | null; window_end: string | null;
 }
 
 export interface CsvPreviewRequest {

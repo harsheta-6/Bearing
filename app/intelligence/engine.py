@@ -9,13 +9,33 @@ from app.intelligence.decisions import demo_alerts, retrieve_plan
 from app.intelligence.features import Features, build_features
 from app.intelligence.invented import DEMO_DATE, DemoCues, demo_history
 from app.intelligence.model import CYCLE_FEATURES, MODEL_FEATURES, sigmoid
-from app.intelligence.models import InferenceRun, ModelExplanation, Scenario
+from app.intelligence.models import DecisionContext, InferenceRun, ModelExplanation, Scenario
 from app.storage import GapResolution
 
-def evaluate_demo(scenario: Scenario, config: IntelligenceConfig) -> InferenceRun:
-    history = demo_history(scenario, config.quality)
-    return evaluate(history.user, history.contexts, history.events, history.gaps, DEMO_DATE, config,
-                    scenario=scenario, cues=history.cues)
+def evaluate_demo(scenario: Scenario, config: IntelligenceConfig, checkpoint: str = "full") -> InferenceRun:
+    history, as_of = checkpoint_history(scenario, config.quality, checkpoint)
+    run = evaluate(history.user, history.contexts, history.events, history.gaps, as_of, config,
+                   scenario=scenario, cues=history.cues)
+    return run.model_copy(update={"checkpoint": checkpoint})
+
+
+def checkpoint_history(scenario: Scenario, quality: dict, checkpoint: str = "full"):
+    from dataclasses import replace
+    from app.intelligence.invented import DemoCues
+
+    history = demo_history(scenario, quality)
+    if checkpoint == "full":
+        return history, DEMO_DATE
+    if scenario not in {"hero", "adolescent", "reproductive_pcos"}:
+        raise ValueError("earlier checkpoints are available for the three main invented personas only")
+    starts = sorted(item.event_date for item in history.events if item.type == "period_start")
+    cutoff = starts[0] if checkpoint == "starting" else starts[min(3, len(starts) - 1)]
+    # Earlier checkpoints describe a simulated capture history, with declarations
+    # available from its beginning and no later events or clinical demo cues.
+    contexts = [item.model_copy(update={"valid_from": min(item.valid_from, cutoff)}) for item in history.contexts]
+    events = [item for item in history.events if item.event_date <= cutoff]
+    gaps = [item for item in history.gaps if item.next_start_date <= cutoff]
+    return replace(history, contexts=contexts, events=events, gaps=gaps, cues=DemoCues()), cutoff
 
 
 def evaluate(
@@ -66,11 +86,28 @@ def evaluate(
         result, model = _score(features, base, config)
 
     plan = retrieve_plan(features, result.top_stage, config) if synthetic and result.top_stage else []
+    decision_context = None
+    if synthetic and context.age < 18:
+        tiredness = features.snapshot.features_json['observed_symptom_days'].get('tiredness', 0)
+        decision_context = DecisionContext(
+            title="A record to talk through together",
+            observation=f"This invented record includes tiredness on {tiredness} logged {'day' if tiredness == 1 else 'days'} in the last 28 days. Recalled dates keep their uncertainty.",
+            boundary="This does not assess iron deficiency or classify a cycle as normal. Age-based stage and unreviewed demonstration content are not a diagnosis.",
+            trusted_adult=True, source_citations=[str(config.sources['who_anaemia'].url), str(config.sources['nhs_heavy_periods'].url)],
+        )
+    elif synthetic and scenario == "reproductive_pcos":
+        pain = features.snapshot.features_json['observed_symptom_days'].get('pain', 0)
+        decision_context = DecisionContext(
+            title="Make room for the whole history",
+            observation=f"PCOS is declared in this invented profile, not inferred. Pain appears on {pain} logged {'day' if pain == 1 else 'days'} in the last 28 days.",
+            boundary="The simulation discounts cycle evidence for the declared condition. It does not detect PCOS or endometriosis; use the record summary to discuss symptoms and their impact.",
+            source_citations=[str(config.sources['nhs_period_pain'].url)],
+        )
     return InferenceRun(
         synthetic=synthetic, scenario=scenario, snapshot=features.snapshot, model=model,
         result=InferenceResult(id=uuid4(), user_id=user.id, snapshot_id=features.snapshot.id,
                                created_at=now, result_json=result),
-        plan=plan, alerts=alerts, config_digest=version,
+        plan=plan, alerts=alerts, config_digest=version, decision_context=decision_context,
     )
 
 

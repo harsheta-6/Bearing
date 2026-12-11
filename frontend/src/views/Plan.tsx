@@ -32,7 +32,7 @@ export function WeeklyPlan({ run }: { run: InferenceRun }) {
     </div> : <div className="empty-panel"><h2>This example has no plan</h2>
       <p>Return to the result to see why it pauses here, or choose another example.</p>
     </div>}
-    <ButtonLink variant="secondary" href={`#/example/${run.scenario}`}>Back to the example result</ButtonLink>
+    <ButtonLink variant="secondary" href={`#/example/${run.scenario}?checkpoint=${run.checkpoint ?? "full"}`}>Back to the example result</ButtonLink>
   </section>;
 }
 

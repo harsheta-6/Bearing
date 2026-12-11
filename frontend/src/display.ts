@@ -82,7 +82,8 @@ export function eventSummary(event: CandidateEvent) {
     return `${titleCase(inputText(payload.name))}${payload.severity ? ` · Severity ${inputText(payload.severity)} of 5` : ""}`;
   }
   if (event.type === "checkin" && typeof payload.answers === "object" && payload.answers && !Array.isArray(payload.answers)) {
-    return Object.entries(payload.answers).map(([name, value]) => `${titleCase(name)} ${inputText(value)}`).join(" · ");
+    const ratings = Object.entries(payload.answers).map(([name, value]) => `${titleCase(name)} ${inputText(value)}`).join(" · ");
+    return [payload.cadence ? `${titleCase(inputText(payload.cadence))} check-in` : "", ratings, payload.reviewed_dates ? "Dates reviewed" : ""].filter(Boolean).join(" · ");
   }
   return inputText(payload.notes ?? payload.text);
 }

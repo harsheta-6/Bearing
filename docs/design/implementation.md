@@ -24,3 +24,7 @@ The guideline's sample dose, urgency and all-clear copy is not reviewed clinical
 Needle motion settles once on initial display and never loops. All motion respects `prefers-reduced-motion`. Dialogs or expanding details must support the keyboard; native disclosure and form controls are appropriate where they improve reliability.
 
 Unavailable later-phase features are omitted or clearly described as future scope, rather than shown as working controls. Preserve this design system when adding the remaining personas and outputs.
+
+Phase 4 reuses the same tokens for check-ins, prompt settings, PDF actions and persona context. Weekly topic selection chooses questions, not a stage. All example checkpoint controls are explicitly labelled invented. The synthetic urgent screen interrupts the stage/plan flow without impersonating a clinical detector. A visible footer carries the not-a-medical-device and disabled-screening statements throughout the app.
+
+PDF summaries use the same peach, ink and embedded Fraunces/Figtree typography, with smaller print-appropriate text. Clinical review status remains visible on the PDF. They describe observed symptom-days rather than implied population frequency, and uncertainty/gap labels remain part of the chart and quality line.

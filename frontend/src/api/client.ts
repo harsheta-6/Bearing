@@ -14,6 +14,7 @@ import type {
   RecallBounds,
   Scenario,
   Timeline,
+  CheckinRequest, CheckinResponse, LoggingPrompt, PromptPreferences,
 } from "./types";
 
 export type ApiErrorDetail = string | string[] | Record<string, unknown> | null;
@@ -33,7 +34,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, allowNull = false): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
@@ -61,6 +62,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(response.status, asApiErrorDetail(detail), `The local service returned ${response.status}.`);
   }
 
+  if (payload === null && allowNull && contentType.includes("application/json")) return payload as T;
   if (payload === null) {
     throw new ApiError(response.status, null, "The local service returned an empty response.");
   }
@@ -103,8 +105,27 @@ function json(method: string, body: unknown, signal?: AbortSignal): RequestInit 
 }
 
 export const api = {
-  demo(scenario: Scenario, signal?: AbortSignal): Promise<InferenceRun> {
-    return request("/api/demo/inference", json("POST", { scenario }, signal));
+  demo(scenario: Scenario, signal?: AbortSignal, checkpoint: "starting" | "growing" | "full" = "full"): Promise<InferenceRun> {
+    return request("/api/demo/inference", json("POST", { scenario, checkpoint }, signal));
+  },
+  checkin(id: string, body: CheckinRequest): Promise<CheckinResponse> {
+    return request(`/api/users/${encodeURIComponent(id)}/checkins`, json("POST", body));
+  },
+  promptPreferences(id: string, signal?: AbortSignal): Promise<PromptPreferences> {
+    return request(`/api/users/${encodeURIComponent(id)}/prompt-preferences`, { signal });
+  },
+  savePromptPreferences(id: string, body: PromptPreferences): Promise<PromptPreferences> {
+    return request(`/api/users/${encodeURIComponent(id)}/prompt-preferences`, json("PUT", body));
+  },
+  nextPrompt(id: string, signal?: AbortSignal): Promise<LoggingPrompt | null> {
+    return request(`/api/users/${encodeURIComponent(id)}/prompts/next`, { method: "POST", signal }, true);
+  },
+  async dismissPrompt(id: string, prompt: LoggingPrompt): Promise<void> {
+    const response = await fetch(`/api/users/${encodeURIComponent(id)}/prompts/dismiss`, {
+      ...json("POST", { kind: prompt.kind, period_key: prompt.period_key }),
+      headers: { "Content-Type": "application/json" },
+    });
+    if (!response.ok) throw new ApiError(response.status, null, "The prompt could not be dismissed. Try again.");
   },
   onboard(body: OnboardingRequest): Promise<Profile> {
     return request("/api/users", json("POST", body));

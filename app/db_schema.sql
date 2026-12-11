@@ -96,3 +96,25 @@ CREATE TABLE IF NOT EXISTS inference_results (
 
 CREATE INDEX IF NOT EXISTS idx_inference_results_user
     ON inference_results(user_id, id);
+
+CREATE TABLE IF NOT EXISTS checkin_receipts (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    request_id TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    response_json TEXT NOT NULL,
+    PRIMARY KEY (user_id, request_id)
+);
+
+CREATE TABLE IF NOT EXISTS prompt_preferences (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    preferences_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS prompt_receipts (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    period_key TEXT NOT NULL,
+    shown_on TEXT NOT NULL,
+    dismissed INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, kind, period_key)
+);

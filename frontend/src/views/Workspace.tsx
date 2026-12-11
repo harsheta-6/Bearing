@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
-import type { CycleView, GapResolutionRequest, InferenceRun, Profile, Timeline } from "../api/types";
-import { Button, ButtonLink, Disclosure, Icon, Message, ScreenStatus } from "../components/common";
-import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, shiftDate, sources, titleCase, wordCount } from "../display";
+import type { CycleView, InferenceRun, Profile, Timeline } from "../api/types";
+import { Button, ButtonLink, Icon, Message, ScreenStatus } from "../components/common";
+import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase, wordCount } from "../display";
 import type { LocalRoute } from "../route";
 import { Capture } from "./Capture";
+import { GapForm } from "./GapForm";
+import { Checkin } from "./Checkin";
+import { BriefCard, PromptCard } from "./DecisionOutputs";
 import { Overview, ScopeNotice } from "./Overview";
 
 type WorkspaceData = { profile: Profile; timeline: Timeline; cycles: CycleView[]; run?: InferenceRun };
@@ -65,10 +67,16 @@ export function Workspace({ id, route, onMissing }: { id: string; route: LocalRo
       </ScopeNotice>
       : route.page === "add" ? <Capture key={route.method} method={route.method} id={id} dob={profile.user?.dob ?? ""}
         onSaved={refresh} />
+      : route.page === "checkin" ? <Checkin key={route.cadence} id={id} dob={profile.user?.dob ?? ""} age={profile.age}
+        cadence={route.cadence} cycles={cycles} onSaved={refresh} />
       : route.page === "timeline" ? <TimelineView timeline={timeline} cycles={cycles} id={id} onSaved={refresh} />
       : run && <>
         <div className="page-heading"><h1>Your bearing</h1></div>
+        {profile.age < 18 && <p className="trusted-adult">If you feel comfortable, talk through changes with a trusted adult. You can choose what to share.</p>}
+        <PromptCard key={revision} id={id} />
         <Overview run={run} profile={profile} localHref="#/local" />
+        <div className="local-actions"><ButtonLink href="#/local/checkin/weekly">Add a check-in</ButtonLink><ButtonLink variant="secondary" href="#/local/checkin/monthly">Review this month</ButtonLink></div>
+        <BriefCard id={id} />
       </>}
   </div>;
 }
@@ -124,49 +132,6 @@ export function TimelineView({ timeline, cycles, id, onSaved }: {
   </div>;
 }
 
-function GapForm({ cycle, id, onSaved }: {
-  cycle: CycleView; id: string; onSaved: (message: string) => void;
-}) {
-  const [date, setDate] = useState("");
-  const [working, setWorking] = useState(false);
-  const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
-  async function resolve(body: GapResolutionRequest) {
-    if (working || done) return;
-    setWorking(true);
-    setError("");
-    try {
-      await api.resolveGap(id, cycle.id, body);
-      setDone(true);
-      onSaved("Gap review saved. Your intervals are updating.");
-    } catch (error) {
-      setError(errorText(error));
-    } finally {
-      setWorking(false);
-    }
-  }
-  function addDate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (date) void resolve({ missing_start_date: date });
-  }
-  return <article className="gap-row">
-    <div><h3>{wordCount(cycle.length_days, "day")} between starts</h3>
-      <p>{dateLabel(cycle.start_date, true)} to {dateLabel(cycle.next_start_date, true)}</p></div>
-    <Disclosure title="Review this gap">
-      <p>Was there another period start between these dates?</p>
-      <Button variant="secondary" disabled={working || done}
-        onClick={() => void resolve({ resolution: "skipped_confirmed" })}>Confirm no intervening start</Button>
-      <form className="gap-date-form" onSubmit={addDate}>
-        <label className="form-field">Missing start date
-          <input type="date" required value={date} min={shiftDate(cycle.start_date, 1)} max={shiftDate(cycle.next_start_date, -1)}
-            onInput={(event) => setDate(event.currentTarget.value)} />
-        </label>
-        <Button type="submit" disabled={working || done}>Save missing start</Button>
-      </form>
-      {error && <Message kind="error">{error}</Message>}
-    </Disclosure>
-  </article>;
-}
 
 const contextNames: Record<string, string> = {
   pregnancy_status: "Pregnancy and postpartum", period_status: "Period status", medication: "Medication and contraception",

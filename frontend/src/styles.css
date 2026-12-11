@@ -314,6 +314,32 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); wi
 .profile-details div { grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); padding-block: 12px; overflow-wrap: anywhere; }
 .profile-details dt { font-weight: 700; }
 
+.site-footer { padding-block: 22px 30px; border-top: 1px solid var(--color-muted); color: var(--color-muted); font-size: .83rem; }
+.site-footer p { margin: 0 0 6px; max-width: 85ch; }
+.simulation-controls { margin-bottom: 28px; }
+.simulation-controls > p { margin-top: 10px; }
+.brief-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 24px; background: var(--color-fog); border-radius: var(--radius-panel); margin-block: 32px; }
+.brief-card h2 { margin-bottom: 10px; }
+.brief-card .button { white-space: normal; text-align: left; gap: 8px; }
+.persona-context { max-width: 850px; margin-block: 40px; padding-block: 24px; border-block: 1px solid var(--color-muted); }
+.trusted-adult { background: var(--color-fog); padding: 16px; border-radius: var(--radius-panel); max-width: 70ch; }
+.checkin-page { max-width: 900px; }
+.checkin-boundary { border-left: 3px solid var(--color-ink); padding-left: 16px; margin-block: 24px; max-width: 65ch; }
+.checkin-form { max-width: 760px; }
+.checkin-ratings { padding: 20px 0 0; margin: 0; border: 0; border-top: 1px solid var(--color-muted); }
+.checkin-ratings legend { font-family: var(--font-heading); font-variation-settings: var(--font-heading-variation-settings); font-size: 1.5rem; font-weight: 650; padding: 0 0 10px; }
+.checkin-ratings > p { margin-bottom: 16px; }
+.checkin-form > .button { justify-self: start; }
+.monthly-review .choice { margin-block: 24px; }
+.monthly-gaps { margin-block: 32px; }
+.prompt-settings { border-top: 2px solid var(--color-ink); margin-top: 36px; padding-top: 24px; }
+.prompt-settings .stack-form { max-width: 760px; }
+.local-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.logging-prompt { background: var(--color-fog); padding: 20px; border-radius: var(--radius-panel); margin-bottom: 24px; }
+.logging-prompt h2 { margin-bottom: 10px; }
+.simulated-interrupt { max-width: 900px; }
+.simulated-interrupt > h1 { max-width: 16ch; }
+
 @media (max-width: 1000px) {
   .stage-field { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .stage-dial .dial { max-width: 200px; }
@@ -322,6 +348,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); wi
 }
 
 @media (max-width: 730px) {
+  .brief-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px; }
+  .brief-card .button { justify-self: start; }
   .page-width { width: calc(100% - 40px); }
   main { padding-block: 25px 64px; }
   .header-inner { min-height: 66px; gap: 9px; }

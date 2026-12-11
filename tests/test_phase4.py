@@ -1,0 +1,167 @@
+from datetime import date, timedelta
+from io import BytesIO
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from pypdf import PdfReader
+
+from app.main import create_app
+
+
+@pytest.fixture
+def api(tmp_path):
+    clock = [date(2026, 12, 11)]
+    with TestClient(create_app(tmp_path / "phase4.db", today=lambda: clock[0])) as client:
+        yield client, clock
+
+
+def profile(client, **extra):
+    response = client.post("/api/users", json={
+        "nickname": "Invented Phase 4 record", "dob": "1981-01-01", "consent": True,
+        "consent_version": "test", "period_status": "menstruating", "pregnancy_status": "not_pregnant",
+        "medication_context": ["none"],
+    } | extra)
+    assert response.status_code == 201, response.text
+    return "/api/users/" + response.json()["user"]["id"]
+
+
+def checkin(**extra):
+    return {"request_id": str(uuid4()), "event_date": "2026-12-11", "cadence": "daily",
+            "answers": {"energy": 3}, "symptoms": [{"name": "cramps", "severity": 2}]} | extra
+
+
+def test_checkin_atomic_retry_and_no_clinical_activation(api):
+    client, _ = api
+    root = profile(client)
+    body = checkin(flow="light")
+    result = client.post(root + "/checkins", json=body)
+    assert result.status_code == 201, result.text
+    assert len(result.json()["events"]) == 3
+    assert client.post(root + "/checkins", json=body).json() == result.json()
+    assert len(client.get(root + "/timeline").json()["events"]) == 3
+    assert client.post(root + "/checkins", json=body | {"answers": {"energy": 4}}).status_code == 409
+    run = client.post(root + "/inference").json()
+    assert run["plan"] == run["alerts"] == []
+    assert run["result"]["result_json"]["top_stage"] is None
+
+
+@pytest.mark.parametrize("change", [
+    {"answers": {"energy": True}}, {"answers": {"energy": 3.5}},
+    {"answers": {"sleep_hours": 25}}, {"event_date": "2099-01-01"},
+    {"symptoms": [{"name": "made_up", "severity": 3}]},
+    {"symptoms": [{"name": "pain", "severity": 6}]},
+    {"flow": "not-a-flow"},
+])
+def test_invalid_checkin_never_partially_writes(api, change):
+    client, _ = api
+    root = profile(client)
+    assert client.post(root + "/checkins", json=checkin(**change)).status_code == 422
+    assert client.get(root + "/timeline").json()["events"] == []
+
+
+def test_checkin_conflict_scope_and_monthly_review(api):
+    client, _ = api
+    root = profile(client)
+    client.post(root + "/events", json={"type": "symptom", "event_date": "2026-12-11", "payload_json": {"name": "cramps"}})
+    assert client.post(root + "/checkins", json=checkin()).status_code == 409
+    assert len(client.get(root + "/timeline").json()["events"]) == 1
+    monthly = checkin(cadence="monthly", answers={}, symptoms=[], reviewed_dates=True)
+    assert client.post(root + "/checkins", json=monthly).status_code == 201
+    blocked = profile(client, pregnancy_status="pregnant")
+    assert client.post(blocked + "/checkins", json=checkin()).status_code == 403
+    assert client.post(blocked + "/prompts/next").status_code == 403
+
+
+def test_opt_in_prompt_cap_replay_dismiss_and_week_reset(api):
+    client, clock = api
+    root = profile(client)
+    assert client.post(root + "/prompts/next").json() is None
+    prefs = {"enabled": True, "weekday": 0, "weekly_cap": 1}
+    assert client.put(root + "/prompt-preferences", json=prefs).json() == prefs
+    first = client.post(root + "/prompts/next").json()
+    assert first["kind"] == "monthly"
+    assert client.post(root + "/prompts/next").json() == first
+    assert client.post(root + "/prompts/dismiss", json={"kind": first["kind"], "period_key": first["period_key"]}).status_code == 204
+    assert client.post(root + "/prompts/next").json() is None
+    clock[0] += timedelta(days=3)
+    assert client.post(root + "/prompts/next").json()["kind"] == "weekly"
+    client.put(root + "/prompt-preferences", json=prefs | {"enabled": False})
+    assert client.post(root + "/prompts/next").json() is None
+
+
+def test_logging_window_requires_resolved_exact_history_and_known_context(api):
+    client, _ = api
+    for medication, should_predict in ((["none"], True), (["hormonal_contraception"], False), (["unknown"], False)):
+        root = profile(client, medication_context=medication)
+        for day in ("2026-08-21", "2026-09-18", "2026-10-16", "2026-11-13"):
+            assert client.post(root + "/events", json={"type": "period_start", "event_date": day}).status_code == 201
+        client.put(root + "/prompt-preferences", json={"enabled": True})
+        result = client.post(root + "/prompts/next").json()
+        assert (result["kind"] == "period") == should_predict
+        if should_predict:
+            assert result["window_start"] == result["window_end"] == "2026-12-11"
+            assert "not a clinical or fertility forecast" in result["reason"]
+
+
+def test_demo_checkpoints_three_personas_and_isolation(api):
+    client, _ = api
+    for scenario, stage in (("hero", "perimenopause"), ("adolescent", "adolescent"), ("reproductive_pcos", "reproductive")):
+        initial = client.post("/api/demo/inference", json={"scenario": scenario, "checkpoint": "starting"}).json()
+        full = client.post("/api/demo/inference", json={"scenario": scenario}).json()
+        assert initial["snapshot"]["features_json"]["eligible_cycles"] == 0
+        assert initial["result"]["result_json"]["confidence"] == "low"
+        assert full["result"]["result_json"]["top_stage"] == stage
+        assert initial["snapshot"]["as_of_date"] < full["snapshot"]["as_of_date"]
+        if scenario == "adolescent":
+            assert full["decision_context"]["trusted_adult"]
+            assert all(item["adolescent_safe"] for item in full["plan"])
+        if scenario == "reproductive_pcos":
+            assert "not inferred" in full["decision_context"]["observation"]
+    assert client.post("/api/demo/inference", json={"scenario": "hero", "checkpoint": "full", "user_id": str(uuid4())}).status_code == 422
+    assert client.post("/api/demo/inference", json={"scenario": "hero_hormonal", "checkpoint": "starting"}).status_code == 422
+
+
+def test_brief_single_page_local_data_only_and_no_persisted_inference(api):
+    client, _ = api
+    root = profile(client, nickname="A long nickname & <safe markup> " + "x" * 25)
+    other = profile(client, nickname="Other record - must not leak")
+    client.post(root + "/checkins", json=checkin())
+    result = client.get(root + "/brief.pdf")
+    assert result.status_code == 200 and result.headers["content-type"] == "application/pdf"
+    assert result.headers["cache-control"] == "no-store"
+    reader = PdfReader(BytesIO(result.content))
+    text = "\n".join(page.extract_text() for page in reader.pages)
+    assert len(reader.pages) == 1
+    assert "LOCAL RECORD" in text and "no clinical assessment" in text
+    assert "Cramps: 1 logged day" in text and "Other record" not in text
+    assert "Stage estimates and clinical alerts were not assessed" in text
+    assert "Questions" in text or "questions" in text
+    assert "Cramps" not in PdfReader(BytesIO(client.get(other + "/brief.pdf").content)).pages[0].extract_text()
+    assert client.get(f"/api/users/{uuid4()}/brief.pdf").status_code == 404
+    with client.app.state.store.transaction() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM inference_results").fetchone()[0] == 0
+
+
+def test_same_day_cadences_have_distinct_identity_and_each_remains_deduplicated(api):
+    client, _ = api
+    root = profile(client)
+    first = client.post(root + "/checkins", json=checkin(cadence="weekly"))
+    assert first.status_code == 201
+    monthly = checkin(cadence="monthly", answers={}, symptoms=[], reviewed_dates=True)
+    assert client.post(root + "/checkins", json=monthly).status_code == 201
+    assert client.post(root + "/checkins", json=monthly | {"request_id": str(uuid4())}).status_code == 409
+    events = client.get(root + "/timeline").json()["events"]
+    assert len(events) == 3
+    assert {event["payload_json"]["cadence"] for event in events if event["type"] == "checkin"} == {"weekly", "monthly"}
+
+
+@pytest.mark.parametrize("scenario", ["hero", "adolescent", "reproductive_pcos", "urgent_out_of_scope"])
+def test_demo_brief_is_clearly_invented_single_page(api, scenario):
+    client, _ = api
+    response = client.get("/api/demo/brief.pdf", params={"scenario": scenario})
+    reader = PdfReader(BytesIO(response.content))
+    assert len(reader.pages) == 1
+    text = reader.pages[0].extract_text()
+    assert "INVENTED EXAMPLE" in text and "pending clinical review" in text
+    assert "All people and observations are invented" in text

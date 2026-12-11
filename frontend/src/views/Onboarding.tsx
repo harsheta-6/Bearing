@@ -65,6 +65,8 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
   const current = stepList[stepIndex];
   const finalStep = stepIndex === stepList.length - 1;
   const today = todayIso();
+  const isTeen = Boolean(draft.dob) && exactAge(draft.dob, today) >= 13 && exactAge(draft.dob, today) < 18;
+  const stepTitle = isTeen && current.id === "medication_context" ? "Any hormonal medication to note?" : current.title;
 
   useEffect(() => {
     heading.current?.focus();
@@ -125,9 +127,10 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
   return <section className="wizard">
     <p className="metadata progress-label">Step {stepIndex + 1} of {stepList.length}</p>
     <div className="progress-bar" aria-hidden="true"><span style={{ width: `${(stepIndex + 1) / stepList.length * 100}%` }} /></div>
-    <h1 ref={heading} tabIndex={-1}>{current.title}</h1>
+    <h1 ref={heading} tabIndex={-1}>{stepTitle}</h1>
     <p className="lede wizard-why">{current.why}</p>
-    <form key={current.id} onSubmit={submit} className="stack-form" aria-label={current.title}>
+    {draft.dob && exactAge(draft.dob, today) >= 13 && exactAge(draft.dob, today) < 18 && <p className="trusted-adult">If you feel comfortable, ask a trusted adult to help you talk through changes. You can choose what to share.</p>}
+    <form key={current.id} onSubmit={submit} className="stack-form" aria-label={stepTitle}>
       {current.id === "consent" && <label className="choice">
         <input type="checkbox" required checked={draft.consent} onChange={(event) => set("consent", event.target.checked)} />
         <span>I agree to save a local profile and the observations I choose to add.</span>

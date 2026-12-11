@@ -4,9 +4,9 @@ A life-stage-aware women's health companion that turns scattered cycle and sympt
 
 **Triage support and education only. Not a medical device. Bearing does not diagnose or give medication advice.**
 
-## Current checkpoint · Phase 3
+## Current checkpoint · Phase 4
 
-The mobile and desktop interface now supports onboarding, CSV/text/recall review and confirmation, timeline and gap review. A separate invented example demonstrates stage explanations and a sourced weekly plan. Local profile assessments abstain while a reviewed stage model is unavailable; personal plans and clinical alerts remain disabled. Phase 3 is ready for owner evaluation. [Phase 3 evaluation guide](docs/phase-3-review.md)
+The interface supports onboarding, imports, timeline/gap review, daily/weekly/monthly check-ins, opt-in capped logging prompts and one-page PDF record summaries. Three separate invented personas demonstrate stage explanations, plans and labelled earlier/full checkpoints. Ordinary-profile stage estimates, personal plans and clinical alerts remain disabled pending qualified review. The Phase 4 engineering checkpoint is ready for owner evaluation; clinical acceptance remains pending. [Phase 4 evaluation guide](docs/phase-4-review.md)
 
 ## Run locally
 
@@ -22,10 +22,12 @@ npm.cmd --prefix frontend run build
 
 Open the local app to explore the invented example or create a local profile. FastAPI serves the built interface and API together. The app binds to your computer and keeps confirmed records in the Git-ignored SQLite file `data/local/bearing.db`. Stop the server with Ctrl+C. Rebuild after frontend changes. [Local app](http://127.0.0.1:8000) · [Interactive API docs](http://127.0.0.1:8000/docs) · [Contract index](http://127.0.0.1:8000/api/contracts)
 
+On Windows, stop the server and let tests finish before rebuilding so open asset files do not block Vite from replacing the build.
+
 For evaluation with a separate database:
 
 ```powershell
-.\.venv\Scripts\python.exe -m app --database tmp/phase3-review.db --port 8001
+.\.venv\Scripts\python.exe -m app --database tmp/phase4-review.db --port 8001
 ```
 
 Open [the evaluation app](http://127.0.0.1:8001). Use invented records. For frontend development, keep the backend on port 8000 and run `npm.cmd --prefix frontend run dev` in a second terminal; Vite proxies `/api` to it. Browser storage retains only the active profile UUID. Profile records stay in SQLite, and unsaved input stays in memory.
@@ -43,7 +45,7 @@ npm.cmd --prefix frontend run build
 git diff --check
 ```
 
-The 51 tests use temporary databases for API scenarios. They cover ingestion and confirmation, feature provenance, maturity, synthetic scoring, rule isolation, symptom-specific plan eligibility, model reproduction, schema consistency, immutable decision replay, built-interface routing and CSV mapping recovery. Browser checks and their limits are recorded in the [Phase 3 evaluation guide](docs/phase-3-review.md).
+The tests use temporary databases for API scenarios. They cover ingestion, provenance, maturity, synthetic scoring, rule isolation, model reproduction, immutable decision replay, interface routing, atomic check-ins, capped prompt delivery, invented checkpoints and PDF summaries. Actual verification and limits are recorded in the [Phase 4 evaluation guide](docs/phase-4-review.md).
 
 ## Structure
 
@@ -63,7 +65,7 @@ The 51 tests use temporary databases for API scenarios. They cover ingestion and
 
 The target personas are adolescent, reproductive-age and perimenopause. Stage will be inferred from data, rather than chosen by the user. Pregnancy, postpartum, breastfeeding, pre-menarche and post-menopause are outside this build's inference scope. The full boundaries and decisions are in [scope](docs/scope.md).
 
-Work stops at each phase for owner evaluation. The repository owner stages, commits and pushes. [Phase checklist](docs/phases.md) · [Phase 3 evaluation guide](docs/phase-3-review.md)
+Work stops at each phase for owner evaluation. The repository owner stages, commits and pushes. [Phase checklist](docs/phases.md) · [Phase 4 evaluation guide](docs/phase-4-review.md)
 
 The [canonical design guideline](docs/design/bearing-design-guideline.html) and [implementation notes](docs/design/implementation.md) govern this interface and future phases.
 

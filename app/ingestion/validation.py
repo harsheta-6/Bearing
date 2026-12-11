@@ -71,12 +71,20 @@ def validate_candidate(
         _require_keys(payload, {"text"})
         _validate_text(payload["text"], "text", 2000)
     elif event.type == "checkin":
-        _require_keys(payload, {"answers"})
+        _require_keys(payload, {"answers"}, {"cadence", "module", "reviewed_dates"})
         answers = payload["answers"]
-        if not isinstance(answers, dict) or not answers or answers.keys() - {
+        if not isinstance(answers, dict) or answers.keys() - {
             "sleep", "energy", "stress", "activity", "sleep_hours",
         }:
             raise ValueError("answers must use sleep, sleep_hours, energy, stress or activity")
+        if not answers and "cadence" not in payload:
+            raise ValueError("check-in answers must not be empty")
+        if "cadence" in payload and payload["cadence"] not in {"daily", "weekly", "monthly"}:
+            raise ValueError("unknown check-in cadence")
+        if "module" in payload and payload["module"] not in {"general", "changes", "teen", "cycles"}:
+            raise ValueError("unknown check-in module")
+        if "reviewed_dates" in payload and type(payload["reviewed_dates"]) is not bool:
+            raise ValueError("reviewed_dates must be a boolean")
         for name, value in answers.items():
             if name == "sleep_hours":
                 if type(value) not in {int, float} or not 0 <= value <= 24:
@@ -87,7 +95,10 @@ def validate_candidate(
 
 
 def event_identity(event: CandidateEvent | Event) -> tuple:
-    return event.type, event.event_date, event.payload_json.get("name") if event.type == "symptom" else None
+    discriminator = event.payload_json.get("name") if event.type == "symptom" else (
+        event.payload_json.get("cadence") if event.type == "checkin" else None
+    )
+    return event.type, event.event_date, discriminator
 
 
 def _validate_recall(event: CandidateEvent, dob: date, as_of: date) -> None:

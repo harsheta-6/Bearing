@@ -17,7 +17,10 @@ router = APIRouter(prefix="/api", tags=["Inference"])
 def demo(body: DemoInferenceRequest, request: Request) -> InferenceRun:
     """Run one built-in invented scenario without accessing local profiles."""
     _validate_query(request)
-    return evaluate_demo(body.scenario, request.app.state.intelligence)
+    try:
+        return evaluate_demo(body.scenario, request.app.state.intelligence, body.checkpoint)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from None
 
 
 @router.post("/users/{user_id}/inference", status_code=201)

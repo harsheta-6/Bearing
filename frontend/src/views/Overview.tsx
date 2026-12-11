@@ -83,7 +83,7 @@ export function Overview({ run, profile, localHref }: OverviewProps) {
       </div>
       {run.synthetic && run.plan.length > 0 && <div className="plan-callout">
         <div><h2>This week</h2><p>Illustrative food, movement and watch ideas linked to their sources.</p></div>
-        <ButtonLink href={`#/example/${run.scenario}/plan`}>See the example plan</ButtonLink>
+        <ButtonLink href={`#/example/${run.scenario}/plan?checkpoint=${run.checkpoint ?? "full"}`}>See the example plan</ButtonLink>
       </div>}
       {!run.synthetic && <div className="local-plan-note">
         <h2>This week</h2>

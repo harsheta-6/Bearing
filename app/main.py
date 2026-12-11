@@ -11,6 +11,9 @@ from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.api import router
+from app.checkins import router as checkin_router
+from app.prompts import router as prompt_router
+from app.briefs import router as brief_router
 from app.config import CONFIG_DIR, load_foundation_config
 from app.contracts import CONTRACT_VERSION, CONTRACTS
 from app.ingestion.workflows import Ingestion
@@ -42,6 +45,9 @@ def create_app(
     application.include_router(shell)
     application.include_router(router)
     application.include_router(inference_router)
+    application.include_router(checkin_router)
+    application.include_router(prompt_router)
+    application.include_router(brief_router)
     assets = Path(frontend_dir) / "assets"
     if assets.is_dir():
         application.mount("/assets", StaticFiles(directory=assets), name="frontend-assets")
@@ -78,7 +84,7 @@ npm run build</pre>
 
 @shell.get("/health")
 def health():
-    return {"status": "ok", "project": "Bearing", "phase": 3, "version": __version__}
+    return {"status": "ok", "project": "Bearing", "phase": 4, "version": __version__}
 
 
 @shell.get("/api/contracts")

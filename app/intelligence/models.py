@@ -19,6 +19,7 @@ class CurrentInferenceRequest(Contract):
 
 class DemoInferenceRequest(Contract):
     scenario: Scenario
+    checkpoint: Literal["starting", "growing", "full"] = "full"
 
 
 class ModelExplanation(Contract):
@@ -31,15 +32,26 @@ class ModelExplanation(Contract):
     confidence_basis: dict[str, Literal["low", "medium", "high"]]
 
 
+class DecisionContext(Contract):
+    title: str
+    observation: str
+    boundary: str
+    trusted_adult: bool = False
+    source_citations: list[str] = Field(default_factory=list)
+    review_status: Literal["pending"] = "pending"
+
+
 class InferenceRun(Contract):
     synthetic: bool
     scenario: Scenario | None = None
+    checkpoint: Literal["starting", "growing", "full"] | None = None
     snapshot: FeatureSnapshot
     result: InferenceResult
     model: ModelExplanation | None = None
     plan: list[KnowledgeBaseEntry] = Field(default_factory=list)
     alerts: list[Alert] = Field(default_factory=list)
     config_digest: str
+    decision_context: DecisionContext | None = None
 
 
 class EvidenceSource(Contract):
