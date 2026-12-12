@@ -36,7 +36,7 @@
       "training_positive": 24
     }
   ],
-  "artifact_digest": "ed07a578ce71c3bb3ad7b8500e58c880ffa120f1cc5351337bb15e0859de9f73",
+  "artifact_digest": "b4289bb6d1089e8b0a616b8e0ff98637523fb4cdd4c8243f751117a6a77037f1",
   "coefficients": {
     "confirmed_long_interval": 0.6291798793094988,
     "cycle_variability": 0.0,
@@ -264,6 +264,6 @@
     ]
   },
   "synthetic": true,
-  "training_config_digest": "d4dc3dbbc63c19dc8d6c2e8a428dd8be4def743abdb38f5b3685e191d9a63436",
+  "training_config_digest": "aa83b39c97f5a8d7b0ce6cc2f596bccc543f38af9dcbe98bf24e4d2b6f871af0",
   "version": "bearing-demo-1"
 }

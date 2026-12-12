@@ -1,30 +1,32 @@
 # Architecture
 
-Phases 0 and 1 implement the API shell, shared contracts, consented profiles, preview/confirmation ingestion and SQLite event storage. Phase 2 adds the intelligence prototype and auditable assessment storage, with ordinary clinical estimates disabled pending review. Phase 3 adds the local React interface. The remaining decision outputs are planned for later checkpoints.
+FastAPI serves a React interface and two separate data paths. The local workspace uses SQLite. The example viewer accepts only a scenario name and a point in the invented history. Local imports cannot change an example or enter the demonstration model.
 
 ```mermaid
 flowchart TD
-    UI[Mobile-first React interface] --> API[FastAPI]
-    API --> Preview[Validate and preview CSV, text and recall]
-    Preview --> Confirm[User confirmation]
-    Confirm --> Store[SQLite events and temporal context]
-    Store --> Safety[Urgent input screening and scope gates]
-    Safety --> Features[Derived cycles and feature snapshots]
-    Features --> Model[Age prior plus evidence]
-    Model --> Maturity[Maturity and confidence caps]
-    Maturity --> Decision[Rules, curated recommendations and explanations]
-    Decision --> UI
-    Decision --> PDF[One-page clinician brief]
-    Config[Reviewed, versioned config] --> Safety
-    Config --> Model
-    Config --> Decision
+    UI[React and TypeScript] --> API[FastAPI]
+    API --> Preview[CSV, dated note or recall preview]
+    Preview --> Confirm[Review and confirm]
+    Confirm --> Store[(Local SQLite)]
+    API --> Capture[Profile, direct entries and check-ins]
+    Capture --> Store
+    Store --> Local[Timeline, gaps and data meter]
+    Store --> Export[JSON export]
+    API --> Demo[Fixed invented histories]
+    Demo --> Gates[Simulated cues and scope checks]
+    Gates --> Model[Features, model and confidence limits]
+    Model --> Example[Example explanation and weekly plan]
+    Local --> PDF[One-page PDF for the selected record]
+    Example --> PDF
 ```
+
+## Interface and storage
 
 The backend owns canonical validation. Exported JSON Schema contracts keep ingestion, models and the interface aligned. Pydantic's runtime validators additionally enforce cross-field conditions that standard JSON Schema does not express here.
 
 The interface uses React, TypeScript and Vite under `frontend/`. A production build is served at `/` by FastAPI, with hashed bundles and self-hosted font files under `/assets`. Hash navigation keeps API routes, `/docs` and `/health` independent. Vite's development server proxies `/api` to the local backend. Before a build exists, FastAPI serves setup instructions while keeping its APIs usable.
 
-Shared CSS tokens and components implement the owner's [Bearing design guideline](design/bearing-design-guideline.html). The source reference is retained unchanged; [implementation notes](design/implementation.md) distinguish visual instructions from illustrative clinical copy. Confidence wedges are qualitative, and local abstentions remain neutral.
+Shared CSS tokens and components implement the [Bearing design guideline](design/bearing-design-guideline.html). The source reference is retained unchanged; [implementation notes](design/implementation.md) distinguish visual instructions from illustrative clinical copy. Confidence wedges are qualitative, and local abstentions remain neutral.
 
 Frontend API calls use the same preview/confirm boundary as the backend. When the date column cannot be detected, a structured validation detail returns exact CSV headers for a corrective mapping. No browser-side CSV parser or unconfirmed storage is needed. Only the selected profile UUID may be retained for resume; clinical observations and preview drafts are not persisted in browser storage.
 
@@ -34,23 +36,25 @@ Unconfirmed proposals remain in process memory for up to 30 minutes, with a boun
 
 Raw events remain append-only at the API. Corrections create replacement events and preserve history. Cycle boundaries and intervals are computed on read from active events rather than stored as a materialized table. This rebuildable projection merges same-date starts across sources, recomputes flow-derived starts across imports and keeps unresolved gaps ineligible. Gap decisions are persisted by user and interval dates.
 
-Deterministic rules handle escalation because each decision needs an auditable source. The intelligence prototype uses a fixed-offset logistic model with exact per-feature contributions. Its fitted artifact is trained on invented trajectories, and its age offsets describe the artificial training composition. It is available only to closed synthetic scenarios, not ordinary health records. Clinical prior calibration remains pending.
+## Assessment and outputs
+
+The example viewer uses deterministic rules for simulated escalation. The intelligence prototype uses a fixed-offset logistic model with exact per-feature contributions. Its fitted artifact is trained on invented trajectories, and its age offsets describe the artificial training composition. It is available only to closed synthetic scenarios, not ordinary health records. Clinical prior calibration remains pending.
 
 Text extraction uses a deterministic explicit-date parser and proposes structured events; it cannot save them automatically. Unsupported or negated clauses are reported for review. There is no model-provider integration yet. Any future provider must use the same schema validation and confirmation boundary.
 
-Phase 2 stores ordinary feature snapshots and inference-result wrappers in one transaction, including source/context inputs, gap status and configuration digest. Replay returns the saved response. It does not rerun the current model or read corrected events to reconstruct a past result.
+An explicit assessment request stores local feature snapshots and inference-result wrappers in one transaction, including source/context inputs, gap status and configuration digest. Replay returns the saved response. It does not rerun the current model or read corrected events to reconstruct a past result.
 
 Clinical rules and knowledge-base entries require cited sources and qualified review before activation. Production priors/rules remain inactive. Separate typed demo configuration references the checked source registry, permits only known predicates and preserves pending-review status. A caller cannot route ordinary profile data into the synthetic demonstration endpoint. Missing or inconsistent artifacts/configuration fail startup validation.
 
 Deployment, authentication and multi-user access are outside the local demo scope. A server that stores real health data would need a separate deployment and security design.
 
-Phase 4 adds transactional check-in receipts and opt-in in-app prompt preferences/delivery receipts to SQLite. Check-ins share canonical event validation and provenance; monthly gap controls reuse the existing resolution API. No health data or preferences are added to browser storage. A capped prompt claim may write a delivery receipt, but does not change health records or enable clinical behavior.
+SQLite stores check-in receipts, in-app prompt preferences and delivery receipts. Check-ins share canonical event validation and provenance; monthly gap controls reuse the existing resolution API. No health data or preferences are added to browser storage. A capped prompt claim may write a delivery receipt, but does not change health records or enable clinical behavior.
 
 One-page record summaries are generated in memory with ReportLab and bundled, licensed static brand-font instances. Local summaries evaluate the current record without storing an inference and preserve ordinary abstention. Separate closed demo summaries use the selected invented checkpoint. Reports omit free-text notes, birth dates and internal profile IDs; age and declared context are included. All report responses disable caching. A downloaded PDF is controlled by the user's browser/filesystem.
 
 Fast-forward mode trims one of three fixed invented histories to an earlier observation cutoff and recomputes through the same engine. Context declarations are explicitly made available from that simulated beginning. Later symptom observations and clinical demonstration cues are excluded from earlier checkpoints. This is an invented capture history, not a prospective prediction, and cannot receive ordinary profile data.
 
-## Phase 5 data lifecycle
+## Data lifecycle
 
 Profile views load only the data needed by each route. Opening Overview computes a transient result. Only an explicit inference POST saves a replayable snapshot. The UI sends a generic import filename. The API still accepts caller-supplied filenames and mapping headers. Submitted notes and historical corrections may contain identifying details. Use invented records throughout.
 

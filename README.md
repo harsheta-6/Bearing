@@ -1,18 +1,23 @@
 # Bearing
 
-A life-stage-aware women's health companion that turns scattered cycle and symptom data into explainable next steps.
+Bearing brings period dates, symptom notes and check-ins together on one timeline. It shows which dates came from a file, which were recalled and where a missing entry could change the picture. You can take a one-page PDF summary into a healthcare conversation.
 
-**Triage support and education only. Not a medical device. Bearing does not diagnose or give medication advice.**
+**Use invented data only.** This local prototype has no authentication or encryption. Bearing is for education and record keeping. It is not a medical device and does not diagnose, recommend medication or screen for emergencies.
 
-## Current checkpoint · Phase 5
-
-The interface supports onboarding, imports, timeline and gap review, check-ins, optional logging prompts and one-page PDF summaries. Profile now includes JSON export and confirmed deletion. Use invented data only. The local database and downloads are unencrypted and there is no authentication.
-
-Three invented personas demonstrate stage explanations and plans. The [synthetic evaluation](docs/evaluation.md) shows calibration weaknesses and sensitivity to missing dates. Local estimates, personal plans and clinical alerts remain disabled pending qualified review. [Phase 5 evaluation guide](docs/phase-5-review.md)
+[Run locally](#run-locally) · [Explore the examples](#explore-the-examples) · [Try a CSV import](#try-a-csv-import) · [Evaluation](#evaluation)
 
 ## Run locally
 
-Requires Python 3.11 or newer and Node.js 22.12 or newer. Commands below use PowerShell from the repository root. Installing dependencies requires internet access; the built interface bundles its fonts locally.
+Install Python 3.11 or newer, Node.js 22.12 or newer with npm, and Git. The first install needs internet access. The examples, model and fonts are included in the repository. No API key or separate database server is required.
+
+If you already have the repository, open the **Bearing** folder in VS Code and choose **Terminal → New Terminal**. Run the commands from the directory containing `pyproject.toml`. For a new checkout, start with these two commands.
+
+```sh
+git clone https://github.com/harsheta-6/Bearing.git
+cd Bearing
+```
+
+### Windows PowerShell
 
 ```powershell
 python -m venv .venv
@@ -22,54 +27,76 @@ npm.cmd --prefix frontend run build
 .\.venv\Scripts\python.exe -m app
 ```
 
-Open the local app to explore the invented example or create a local profile. FastAPI serves the built interface and API together. The app binds to your computer and keeps confirmed records in the Git-ignored SQLite file `data/local/bearing.db`. Stop the server with Ctrl+C. Rebuild after frontend changes. [Local app](http://127.0.0.1:8000) · [Interactive API docs](http://127.0.0.1:8000/docs) · [Contract index](http://127.0.0.1:8000/api/contracts)
+### macOS and Linux
 
-On Windows, stop the server and let tests finish before rebuilding so open asset files do not block Vite from replacing the build.
-
-For evaluation with a separate database:
-
-```powershell
-.\.venv\Scripts\python.exe -m app --database tmp/phase5-review.db --port 8005
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+npm --prefix frontend ci
+npm --prefix frontend run build
+.venv/bin/python -m app
 ```
 
-Open [the evaluation app](http://127.0.0.1:8005). For frontend development, keep the backend on port 8000 and run `npm.cmd --prefix frontend run dev` in a second terminal. Vite proxies `/api` to it. Browser storage retains only the active profile UUID. Clearing browser data removes this link but leaves the SQLite record intact.
+Open [Bearing](http://127.0.0.1:8000/) in a browser. Keep the terminal open while using the app. Press **Ctrl+C** to stop it. On subsequent visits, run just the last command for your system.
 
-On macOS/Linux use `python3`, `.venv/bin/python` and `npm` in place of the Windows executable paths.
+## Explore the examples
 
-## Verify
+Choose **Explore an invented example** on the welcome screen. You can try all three stories without creating a profile.
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest
-npm.cmd --prefix frontend run build
-.\.venv\Scripts\python.exe -m scripts.export_schemas
-.\.venv\Scripts\python.exe -m scripts.generate_synthetic
-.\.venv\Scripts\python.exe -m scripts.train_demo_model
-.\.venv\Scripts\python.exe -m scripts.evaluate_demo
-git diff --check
-```
+| Example profile | What to try | Sample import for a separate local profile |
+| --- | --- | --- |
+| Changing cycles | Open **Why this result?** and compare the first recorded start with the full record under **Fast-forward an invented record**. | [Mixed dates and missing starts](data/synthetic/perimenopause/noisy_starts_missing_30pct.csv) |
+| Adolescent record | Check how recalled dates affect the data meter and where the trusted-adult suggestion appears. | [Symptoms and sleep](data/synthetic/adolescent/wide_symptoms.csv) |
+| Irregular cycles · Declared PCOS | Review the declared condition and download the one-page summary. | [Daily flow](data/synthetic/reproductive/daily_flow.csv) |
 
-The tests use temporary databases. They cover ingestion, provenance, maturity, synthetic scoring, rule isolation, model and evaluation reproduction, decision replay, interface routing, check-ins, prompt delivery, invented checkpoints, PDF summaries, export and deletion. The evaluation command uses the existing frozen model independently of the training command.
+With **Changing cycles** selected, open **This week** and expand **Why this?** to inspect a suggestion and its source. Return to **Example result** and choose **Changing cycles · Hormonal medication**. The amount of recorded history stays the same while confidence drops to Low.
 
-## Structure
+The examples use fixed, invented histories. Imports only change the local profile. Local profiles show the timeline and data meter, while stage estimates, personal plans and clinical alerts remain disabled pending qualified review.
 
-| Path | Purpose |
+## Try a CSV import
+
+1. Choose **Create my local profile** or **My data**. Use a fictional nickname, a birth date of 1 January 1998, **I have periods** and **None of these apply** for pregnancy and postpartum. Leave the optional last start blank.
+2. Choose **Add data → Import CSV → Paste CSV**. Paste these four rows with the header.
+
+   ```csv
+   date
+   2026-01-01
+   2026-01-01
+   2026-02-31
+   2026-03-01
+   ```
+
+3. Select **Preview import**. On an empty timeline, expect **2 accepted, 1 duplicate and 1 rejected**. Both accepted rows are also flagged because the dates are 59 days apart. Previewing saves nothing to the timeline.
+4. Choose **Confirm and save** and open **Timeline**. Under **Review this gap**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
+5. Return to **Overview** to download the PDF, or open **Profile** to export the full history as JSON.
+
+To try a larger file, choose **Upload a file** and select one of the samples above from your checkout. For the mixed-date file, set **CSV options → Date order → Day first**. The [sample data guide](data/synthetic/README.md) explains the file formats and deliberate errors.
+
+## Privacy and storage
+
+FastAPI listens on `127.0.0.1` and stores confirmed records in `data/local/bearing.db`. The app saves only the active profile ID in browser storage. Clearing browser data removes that link but leaves the database record intact.
+
+**Profile → Delete local profile** removes the selected profile and its linked records after confirmation. Downloads and backups remain. The PDF omits free-text notes and birth date. The JSON export includes both and cannot be restored through the app.
+
+## Evaluation
+
+On 40 held-out synthetic adult records, the model scored **0.2509** on the Brier score, compared with **0.3207** for age alone and **0.2500** for a constant 50% prediction. Lower scores are better. Hiding half the earlier start dates raised the model score to **0.2801**.
+
+The small, deliberately balanced sample limits what these results can tell us. The confidence labels illustrate how the software handles uncertainty. Clinical calibration and validation remain open.
+
+[Charts and scores](docs/evaluation.md) · [Methods and limits](docs/evaluation-methods.md) · [Model details](docs/model.md) · [Data sources](docs/data-sources.md) · [Content audit](docs/content-audit.md) · [Clinical review register](docs/clinical-review.md)
+
+## Development
+
+FastAPI serves the built React interface and the API together. With the backend on port 8000, run `npm.cmd --prefix frontend run dev` in a second PowerShell terminal for live frontend updates. Open the URL Vite prints. On macOS or Linux use `npm` instead of `npm.cmd`.
+
+| Task | Windows PowerShell |
 | --- | --- |
-| `app/` | FastAPI, Pydantic contracts, SQLite storage, ingestion and intelligence |
-| `frontend/` | React/TypeScript/Vite interface, shared tokens and bundled fonts |
-| `schemas/` | Exported JSON Schema contracts |
-| `config/` | Rules, priors and engineering quality settings |
-| `docs/` | Scope, architecture, data specification, review list and checkpoints |
-| `scripts/` | Reproducible schema, fixture and synthetic model generation |
-| `tests/` | Foundation, ingestion and intelligence acceptance checks |
-| `data/synthetic/` | Generated synthetic truth, noisy inputs and manifest |
-| `data/local/` | Git-ignored local SQLite records |
+| Run tests with temporary databases | `.\.venv\Scripts\python.exe -m pytest` |
+| Reproduce the synthetic evaluation | `.\.venv\Scripts\python.exe -m scripts.evaluate_demo` |
+| Start with a separate database and port | `.\.venv\Scripts\python.exe -m app --database tmp/demo.db --port 8010` |
+| Rebuild the interface | `npm.cmd --prefix frontend run build` |
 
-## Scope and workflow
+If you see **Interface setup**, stop the server, build the frontend and restart the app. On Windows, let tests finish before rebuilding to avoid locked files. If port 8000 is busy, use the separate database command and open [port 8010](http://127.0.0.1:8010/).
 
-The target personas are adolescent, reproductive-age and perimenopause. Stage will be inferred from data, rather than chosen by the user. Pregnancy, postpartum, breastfeeding, pre-menarche and post-menopause are outside this build's inference scope. The full boundaries and decisions are in [scope](docs/scope.md).
-
-Work stops at each phase for owner evaluation. The repository owner stages, commits and pushes. [Phase checklist](docs/phases.md) · [Phase 5 evaluation guide](docs/phase-5-review.md)
-
-The [canonical design guideline](docs/design/bearing-design-guideline.html) and [implementation notes](docs/design/implementation.md) govern this interface and future phases.
-
-Clinical thresholds, priors and recommendation content are pending verification. [Clinical review register](docs/clinical-review.md)
+[Architecture](docs/architecture.md) · [API contracts](docs/contracts.md) · [Design system](docs/design/implementation.md) · [Scope](docs/scope.md) · [Local API explorer](http://127.0.0.1:8000/docs) · [Health check](http://127.0.0.1:8000/health)

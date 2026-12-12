@@ -1,6 +1,6 @@
 # Synthetic model and feature notes
 
-The Phase 2 model runs only on invented profiles selected from the demo endpoint. Local profile runs store feature snapshots and abstain while a reviewed model is unavailable. The simulation demonstrates feature preparation, confidence limits, exact score contributions and decision audit. Clinical prevalence, calibration and qualified review remain pending. [Clinical review register](clinical-review.md)
+The demo model runs only on invented profiles selected from the demo endpoint. Local profile runs store feature snapshots and abstain while a reviewed model is unavailable. The simulation demonstrates feature preparation, confidence limits, exact score contributions and decision audit. Clinical prevalence, calibration and qualified review remain pending. [Clinical review register](clinical-review.md)
 
 ## Reproduce the fit
 

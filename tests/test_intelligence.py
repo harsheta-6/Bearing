@@ -220,7 +220,7 @@ def test_features_use_last_twelve_physical_intervals():
 
 
 def test_snapshot_replays_across_correction_config_change_and_upgrade(tmp_path):
-    database = tmp_path / "pre-phase2.db"
+    database = tmp_path / "legacy.db"
     old_schema = (Path(__file__).resolve().parent.parent / "app" / "db_schema.sql").read_text(encoding="utf-8")
     with sqlite3.connect(database) as connection:
         connection.executescript(old_schema.partition("CREATE TABLE IF NOT EXISTS feature_snapshots")[0])

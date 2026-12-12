@@ -2,6 +2,7 @@ from datetime import date
 
 from fastapi.testclient import TestClient
 
+from app import __version__
 from app.main import create_app
 
 
@@ -17,7 +18,7 @@ def test_built_interface_and_assets_do_not_swallow_api_routes(tmp_path):
         assert asset.status_code == 200 and "bearing" in asset.text
         assert client.get("/assets/missing.js").status_code == 404
         assert client.get("/api/missing").status_code == 404
-        assert client.get("/health").json()["phase"] == 5
+        assert client.get("/health").json() == {"status": "ok", "project": "Bearing", "version": __version__}
         assert len(client.get("/api/contracts").json()["contracts"]) == 11
         assert client.get("/docs").status_code == 200
         assert client.get("/app/main.py").status_code == 404
@@ -33,7 +34,7 @@ def test_api_still_runs_before_interface_is_built(tmp_path):
 def test_unknown_csv_headers_can_be_mapped_without_any_preview_writes(tmp_path):
     with TestClient(create_app(tmp_path / "app.db", today=lambda: date(2026, 12, 10))) as client:
         created = client.post("/api/users", json={
-            "consent": True, "consent_version": "phase-3-test", "nickname": "Synthetic mapping test",
+            "consent": True, "consent_version": "mapping-test", "nickname": "Synthetic mapping test",
             "dob": "1981-01-01", "period_status": "menstruating", "pregnancy_status": "not_pregnant",
         })
         route = "/api/users/" + created.json()["user"]["id"]

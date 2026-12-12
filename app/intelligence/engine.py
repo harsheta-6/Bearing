@@ -53,7 +53,7 @@ def evaluate(
     synthetic = scenario is not None
     now = datetime.now(UTC)
     version = config.demo_digest if synthetic else config.ordinary_digest
-    features = build_features(user, contexts, events, gaps, today, now, config.quality, f"phase2:{version}")
+    features = build_features(user, contexts, events, gaps, today, now, config.quality, f"bearing:{version}")
     alerts = demo_alerts(features, config, cues, now) if synthetic else []
     context = features.context
     limits = [

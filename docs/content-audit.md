@@ -1,6 +1,6 @@
-# Phase 5 content and source audit
+# Content and source audit
 
-Checked 12 December 2026. All clinical items remain pending. No qualified reviewer has signed off. The [review register](clinical-review.md) tracks C01–C13. The source registry retains its original Phase 2 check dates. This page records the subsequent source checks and remaining decisions.
+Checked 12 December 2026. All clinical items remain pending. No qualified reviewer has signed off. The [review register](clinical-review.md) tracks C01–C13. The source registry retains its original check dates. This page records the subsequent source checks and remaining decisions.
 
 ## Knowledge base
 
@@ -31,4 +31,4 @@ All 16 entries in `config/demo_kb.yaml` are disabled for ordinary profiles. The 
 - Welcome, consent, profile, imports and timeline distinguish local records, unsaved previews, confirmed events and the separately invented examples. Setup explains local retention. The timeline treats a gap as a question about missing data.
 - Check-ins and logging prompts describe recording only. The weekly prompt can appear after the chosen day, so its copy no longer claims today must be that day. No app-authored teen plan uses restriction, calorie or body-size goals. The optional trusted-adult prompt remains visible.
 - Overview, explanations, plans, example alerts and summaries distinguish invented scores from personal records. Local explanations no longer describe changes to a nonexistent score. Plan review status is visible before opening individual items. The PDF asks general questions and reports observations. C11 and C12 still require qualified wording and safeguarding review.
-- `tests/test_phase5.py` screens selected unsafe phrases in TSX, knowledge entries, rule messages and all closed scenario responses. This check cannot establish clinical safety, cover arbitrary user-entered text or assess every wording variant. No local emergency or crisis screening is available. No sign-off, clinical validation or publication is implied.
+- `tests/test_privacy_and_evaluation.py` screens selected unsafe phrases in TSX, knowledge entries, rule messages and all closed scenario responses. This check cannot establish clinical safety, cover arbitrary user-entered text or assess every wording variant. No local emergency or crisis screening is available. No sign-off, clinical validation or publication is implied.

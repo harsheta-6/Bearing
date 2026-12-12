@@ -12,13 +12,13 @@ from app.main import create_app
 @pytest.fixture
 def api(tmp_path):
     clock = [date(2026, 12, 11)]
-    with TestClient(create_app(tmp_path / "phase4.db", today=lambda: clock[0])) as client:
+    with TestClient(create_app(tmp_path / "checkins.db", today=lambda: clock[0])) as client:
         yield client, clock
 
 
 def profile(client, **extra):
     response = client.post("/api/users", json={
-        "nickname": "Invented Phase 4 record", "dob": "1981-01-01", "consent": True,
+        "nickname": "Invented check-in record", "dob": "1981-01-01", "consent": True,
         "consent_version": "test", "period_status": "menstruating", "pregnancy_status": "not_pregnant",
         "medication_context": ["none"],
     } | extra)

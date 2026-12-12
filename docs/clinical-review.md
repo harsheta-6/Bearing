@@ -1,8 +1,8 @@
 # Clinical review register
 
-All qualified clinical reviews below are **pending**. No qualified reviewer has been assigned. The project owner is the coordination owner for arranging review before clinical activation; this document does not imply the owner has clinical qualifications. No reviewer has been contacted.
+All clinical reviews below are **pending**. No qualified reviewer has been assigned. Clinical features remain disabled for local profiles.
 
-The blueprint's examples are candidate content. Phase 2 source checks are recorded in [the evidence review](evidence-review.md), including eight primary references. Source research and qualified review are distinct tasks: research has progressed, while clinical sign-off remains pending. Ordinary profiles must not receive an estimate or pending clinical rules/recommendations. Closed synthetic scenarios may demonstrate those code paths, explicitly labelled as simulations.
+Source checks are recorded in [the evidence review](evidence-review.md), including eight primary references. Source research and qualified review are distinct tasks: research has progressed, while clinical sign-off remains pending. Ordinary profiles must not receive an estimate or pending clinical rules/recommendations. Closed synthetic scenarios may demonstrate those code paths, explicitly labelled as simulations.
 
 | ID | Content to verify | Source lead from blueprint | Review requirement |
 | --- | --- | --- | --- |
@@ -24,6 +24,4 @@ The blueprint's examples are candidate content. Phase 2 source checks are record
 
 Record exact content/version, source URL/DOI, cited passage or section, population, reviewer identity/qualification, decision, reviewed date and limitations. Unverified entries stay disabled. A citation alone is not qualified review. A software test passing is not clinical review.
 
-Phase 2 can implement the engine using explicit test fixtures while pending content remains disabled. Phase 5 cannot be reported as clinically reviewed without actual sign-off. Never manufacture a source, reviewer or validation result to complete a checklist.
-
-The [Phase 5 content audit](phase-5-content.md) rechecks all eight registry references, maps the 16 demo knowledge entries and four candidate rules, and records unresolved wording and applicability issues. C01–C13 remain open. The [synthetic evaluation](evaluation.md) provides no clinical validation.
+The [content audit](content-audit.md) rechecks all eight registry references, maps the 16 demo knowledge entries and four candidate rules, and records unresolved wording and applicability issues. C01–C13 remain open. The [synthetic evaluation](evaluation.md) provides no clinical validation.

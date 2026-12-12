@@ -1,6 +1,6 @@
 # Synthetic data specification
 
-Phase 1 implements the three reproducible synthetic ingestion scenarios in `data/synthetic/`. Their provisional parameters are for engineering evaluation. Any later use for modelling requires parameter verification.
+The three reproducible import scenarios live in `data/synthetic/`. Their provisional parameters are for engineering evaluation. Any later use for modelling requires parameter verification.
 
 ## Reproducibility
 
@@ -8,7 +8,7 @@ Run `python -m scripts.generate_synthetic` from the repository root. The default
 
 ## Personas and provisional parameters
 
-These values come from the supplied blueprint, not independently verified population estimates. Phase 1 may use them for labelled engineering fixtures; clinical interpretation and model fitting require the source review below.
+These values come from the supplied blueprint, not independently verified population estimates. These fixtures test ingestion. The [demo model](model.md) uses a separate generator.
 
 | Persona | Provisional fixture design | Required contrast |
 | --- | --- | --- |
@@ -31,6 +31,6 @@ The API accepts declared medication, recent hormonal stop, and PCOS or thyroid c
 
 ## Source work before modelling
 
-Create a provenance record for each parameter: parameter name, value/range, source URL/DOI, population, limitations, extraction notes, verification date and reviewer. Candidate source families named in the blueprint are STRAW+10, SWAN, ACOG adolescent guidance and FIGO. These are search leads, not verified citations. No external datasets are selected or downloaded in Phase 0.
+Create a provenance record for each parameter: parameter name, value/range, source URL/DOI, population, limitations, extraction notes, verification date and reviewer. Candidate source families named in the blueprint are STRAW+10, SWAN, ACOG adolescent guidance and FIGO. These are search leads, not verified citations. The generator uses no external datasets.
 
 Split evaluation by synthetic person and generator seed. Do not split neighboring rows from one trajectory across train/test. Keep stress cases separate. Synthetic performance must always be described as engineering validation, not clinical validation.

@@ -14,7 +14,7 @@ from app.intelligence.model import CYCLE_FEATURES, digest
 from app.profiles import age_at, scope_reasons
 from app.storage import GapResolution
 
-FEATURE_VERSION = "phase2-features-1"
+FEATURE_VERSION = "bearing-features-1"
 CYCLE_WINDOW = 12
 SYMPTOM_WINDOW = 28
 SHIFT_DAYS = 7

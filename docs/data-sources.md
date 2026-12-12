@@ -2,7 +2,7 @@
 
 ## Current status
 
-Phase 1 fixtures are invented engineering inputs. There are no external datasets, patient records, or independently verified clinical parameter sources in this repository. The values are explicitly marked `pending` review in `data/synthetic/manifest.json`.
+The CSV fixtures are invented engineering inputs. There are no external datasets, patient records, or independently verified clinical parameter sources in this repository. The values are explicitly marked `pending` review in `data/synthetic/manifest.json`.
 
 The adolescent, reproductive-age, and perimenopause persona shapes and example interval contrasts were transcribed from the project's [synthetic data specification](synthetic-data-spec.md), which describes them as blueprint-derived provisional examples. They are not population estimates, clinical thresholds, or validated parameters. The generated symptom fields are illustrative test values, not prevalence or association claims. The CSV noise operations are software test cases, not a model of real-world reporting behavior.
 

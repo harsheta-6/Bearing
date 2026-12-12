@@ -94,7 +94,7 @@ npm run build</pre>
 
 @shell.get("/health")
 def health():
-    return {"status": "ok", "project": "Bearing", "phase": 5, "version": __version__}
+    return {"status": "ok", "project": "Bearing", "version": __version__}
 
 
 @shell.get("/api/contracts")

@@ -12,7 +12,7 @@ TODAY = date(2026, 12, 1)
 SYNTHETIC = Path(__file__).resolve().parent.parent / "data" / "synthetic"
 PROFILE = {
     "consent": True,
-    "consent_version": "phase-1-demo",
+    "consent_version": "ingestion-demo",
     "nickname": "Synthetic test profile",
     "dob": "1998-12-01",
     "period_status": "menstruating",

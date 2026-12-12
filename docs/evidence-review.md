@@ -1,4 +1,4 @@
-# Phase 2 source checks
+# Evidence source checks
 
 Checked on 2026-12-10. This is a research record, not qualified clinical sign-off. The machine-readable registry is `config/evidence_sources.yaml`; all records remain pending with no assigned qualified reviewer. No source establishes Bearing's model coefficients, age probabilities or clinical calibration.
 
@@ -22,6 +22,6 @@ The STRAW+10 PCOS section limits the applicability of menstrual-cycle staging in
 - A suitable reviewed population source and calibration method for age priors. Blueprint example probabilities are not imported as clinical parameters.
 - Qualified review of each enabled clinical rule, all final recommendation wording and cautions, age-specific applicability, and out-of-scope messages.
 - Independent clinical validation. Fitting and testing on generated trajectories demonstrates software behavior only.
-- Appropriate local crisis-support routing before activating that pathway. No helpline or emergency number is guessed in this phase.
+- Appropriate local crisis-support routing before activating that pathway. No crisis routing is active.
 
 The ordinary-profile path must abstain until those dependencies are satisfied. A separate built-in synthetic demo can exercise the engine, with a visible simulation label and pending-review status. Demo outputs do not constitute review sign-off.
