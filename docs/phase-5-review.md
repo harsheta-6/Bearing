@@ -39,4 +39,6 @@ The binary Brier score averages the squared difference between the estimated per
 - Fresh isolated database and Chromium-based browser checked changing cycles, weekly plan, teen and reproductive examples, hormonal confidence cap, nine-step onboarding and an empty local workspace. At 360 × 800 the empty timeline and privacy panel fit horizontally. The JSON action produced a browser download event. Keyboard acknowledgement enabled the final button. Cancellation and reload retained the test profile. No console errors or warnings appeared.
 - Actual deletion and export contents were verified in temporary API tests. Browser QA stopped at cancellation. Native save locations, physical devices, screen readers, cross-tab races and forensic erasure were not tested. The [data lifecycle](architecture.md#phase-5-data-lifecycle) explains the local-only limits.
 
+After the code cleanup, the production build and all 82 Python tests passed, including two new checks for suppressing period prompts with uncertain dates or unresolved gaps. A Node smoke test covered 40 example routes and profile URL encoding. The browser checks above are from the original Phase 5 review. The existing Starlette/AnyIO warning remains.
+
 This checkpoint does not activate clinical rules or authorize Phase 6. The owner reviews, stages, commits and pushes independently.

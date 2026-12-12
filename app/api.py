@@ -1,5 +1,3 @@
-"""Phase 1 local API routes."""
-
 from datetime import UTC, date, datetime
 from sqlite3 import Connection
 from uuid import UUID
@@ -43,7 +41,7 @@ def onboard(body: OnboardingRequest, request: Request, response: Response) -> Pr
             save_context(connection, context)
         if body.last_period_start and profile.scope_status == "eligible":
             event = CandidateEvent(type="period_start", event_date=body.last_period_start)
-            save_events(connection, [_logged(event, profile.user, state.ingestion.weights, today)])
+            save_events(connection, [logged_event(event, profile.user, state.ingestion.weights, today)])
     return profile
 
 
@@ -51,7 +49,7 @@ def onboard(body: OnboardingRequest, request: Request, response: Response) -> Pr
 def profile(user_id: UUID, request: Request) -> Profile:
     state = request.app.state
     with state.store.transaction() as connection:
-        user = _user(connection, user_id)
+        user = require_user(connection, user_id)
         return current_profile(user, get_contexts(connection, user_id), state.today())
 
 
@@ -64,7 +62,7 @@ def preview_csv(user_id: UUID, body: CsvPreviewRequest, request: Request) -> Pre
     if as_of > today:
         raise HTTPException(status_code=422, detail="as_of_date must not be in the future")
     with state.store.transaction() as connection:
-        user = _capture_user(connection, user_id, today)
+        user = require_capture_user(connection, user_id, today)
         try:
             parsed = parse_csv(body)
         except CsvMappingRequired as error:
@@ -85,7 +83,7 @@ def preview_text(user_id: UUID, body: TextRequest, request: Request) -> Preview:
     state = request.app.state
     today = state.today()
     with state.store.transaction() as connection:
-        user = _capture_user(connection, user_id, today)
+        user = require_capture_user(connection, user_id, today)
         rows = parse_text(body.text)
         if not rows:
             raise HTTPException(status_code=422, detail="text needs at least one clause")
@@ -98,7 +96,7 @@ def preview_recall(user_id: UUID, body: RecallRequest, request: Request) -> Prev
     state = request.app.state
     today = state.today()
     with state.store.transaction() as connection:
-        user = _capture_user(connection, user_id, today)
+        user = require_capture_user(connection, user_id, today)
         if not user.dob <= body.earliest_date <= body.latest_date <= today:
             raise HTTPException(status_code=422, detail="recall bounds must be between birth date and today")
         return state.ingestion.preview(connection, user, today, Source.RECALLED, recall_rows(body))
@@ -110,7 +108,7 @@ def confirm(user_id: UUID, body: ConfirmationRequest, request: Request) -> Confi
     state = request.app.state
     today = state.today()
     with state.store.transaction(write=True) as connection:
-        user = _capture_user(connection, user_id, today)
+        user = require_capture_user(connection, user_id, today)
         result = state.ingestion.confirm(connection, user, body, today)
     state.ingestion.discard_confirmed(body.preview_id)
     return result
@@ -119,7 +117,7 @@ def confirm(user_id: UUID, body: ConfirmationRequest, request: Request) -> Confi
 @router.get("/{user_id}/imports", tags=["Ingestion"])
 def imports(user_id: UUID, request: Request) -> list[ImportBatch]:
     with request.app.state.store.transaction() as connection:
-        _user(connection, user_id)
+        require_user(connection, user_id)
         return get_batches(connection, user_id)
 
 
@@ -127,7 +125,7 @@ def imports(user_id: UUID, request: Request) -> list[ImportBatch]:
 def timeline(user_id: UUID, request: Request, history: bool = False) -> Timeline:
     """Read active observations and grouped starts. Use history to include superseded observations."""
     with request.app.state.store.transaction() as connection:
-        _user(connection, user_id)
+        require_user(connection, user_id)
         active = get_events(connection, user_id)
         events = get_events(connection, user_id, history=True) if history else active
         return Timeline(events=events, starts=derive_starts(active))
@@ -138,9 +136,9 @@ def log_event(user_id: UUID, body: CandidateEvent, request: Request) -> Event:
     state = request.app.state
     today = state.today()
     with state.store.transaction(write=True) as connection:
-        user = _capture_user(connection, user_id, today)
-        candidate = _validate(body, user, today)
-        event = _logged(candidate, user, state.ingestion.weights, today)
+        user = require_capture_user(connection, user_id, today)
+        candidate = validate_observation(body, user, today)
+        event = logged_event(candidate, user, state.ingestion.weights, today)
         matches = [existing for existing in get_events(connection, user_id)
                    if event_identity(existing) == event_identity(candidate)
                    and existing.source in {Source.LOGGED_LATE, Source.LOGGED_SAME_DAY}]
@@ -158,7 +156,7 @@ def correct_event(user_id: UUID, event_id: UUID, body: CandidateEvent, request: 
     state = request.app.state
     today = state.today()
     with state.store.transaction(write=True) as connection:
-        user = _capture_user(connection, user_id, today)
+        user = require_capture_user(connection, user_id, today)
         history = get_events(connection, user_id, history=True)
         original = next((event for event in history if event.id == event_id), None)
         if original is None:
@@ -166,7 +164,7 @@ def correct_event(user_id: UUID, event_id: UUID, body: CandidateEvent, request: 
         superseded = {event.supersedes_id for event in history}
         if event_id in superseded:
             raise HTTPException(status_code=409, detail="event has already been superseded")
-        candidate = _validate(body, user, today, recalled=original.source == Source.RECALLED)
+        candidate = validate_observation(body, user, today, recalled=original.source == Source.RECALLED)
         equivalent_sources = {original.source}
         if original.source in {Source.LOGGED_SAME_DAY, Source.LOGGED_LATE}:
             equivalent_sources = {Source.LOGGED_SAME_DAY, Source.LOGGED_LATE}
@@ -187,7 +185,7 @@ def correct_event(user_id: UUID, event_id: UUID, body: CandidateEvent, request: 
 def cycles(user_id: UUID, request: Request) -> list[CycleView]:
     state = request.app.state
     with state.store.transaction() as connection:
-        _user(connection, user_id)
+        require_user(connection, user_id)
         return _cycles(connection, user_id, state.ingestion.gap_threshold)
 
 
@@ -200,7 +198,7 @@ def resolve_gap(
     today = state.today()
     gap_threshold = state.ingestion.gap_threshold
     with state.store.transaction(write=True) as connection:
-        user = _capture_user(connection, user_id, today)
+        user = require_capture_user(connection, user_id, today)
         interval = next((cycle for cycle in _cycles(connection, user_id, gap_threshold)
                          if cycle.id == cycle_id), None)
         if interval is None:
@@ -210,9 +208,10 @@ def resolve_gap(
         if body.missing_start_date is not None:
             if not interval.start_date < body.missing_start_date < interval.next_start_date:
                 raise HTTPException(status_code=422, detail="missing start must fall strictly inside the interval")
-            candidate = _validate(CandidateEvent(type="period_start", event_date=body.missing_start_date),
-                                  user, today)
-            save_events(connection, [_logged(candidate, user, state.ingestion.weights, today)])
+            candidate = validate_observation(
+                CandidateEvent(type="period_start", event_date=body.missing_start_date), user, today,
+            )
+            save_events(connection, [logged_event(candidate, user, state.ingestion.weights, today)])
         else:
             connection.execute(
                 """INSERT INTO gap_resolutions (user_id, start_date, next_start_date, recorded_at)
@@ -228,15 +227,15 @@ def _cycles(connection: Connection, user_id: UUID, gap_threshold: int) -> list[C
     return derive_cycles(user_id, get_events(connection, user_id), resolved, gap_threshold)
 
 
-def _user(connection: Connection, user_id: UUID) -> User:
+def require_user(connection: Connection, user_id: UUID) -> User:
     user = get_user(connection, user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="unknown profile")
     return user
 
 
-def _capture_user(connection: Connection, user_id: UUID, today: date) -> User:
-    user = _user(connection, user_id)
+def require_capture_user(connection: Connection, user_id: UUID, today: date) -> User:
+    user = require_user(connection, user_id)
     profile = current_profile(user, get_contexts(connection, user_id), today)
     if profile.scope_status != "eligible":
         raise HTTPException(status_code=403, detail={
@@ -246,13 +245,13 @@ def _capture_user(connection: Connection, user_id: UUID, today: date) -> User:
     return user
 
 
-def _validate(candidate: CandidateEvent, user: User, today: date, *, recalled=False) -> CandidateEvent:
+def validate_observation(candidate: CandidateEvent, user: User, today: date, *, recalled=False) -> CandidateEvent:
     try:
         return validate_candidate(candidate, user.dob, today, recalled=recalled)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from None
 
 
-def _logged(candidate: CandidateEvent, user: User, weights: dict, today: date) -> Event:
+def logged_event(candidate: CandidateEvent, user: User, weights: dict, today: date) -> Event:
     source = Source.LOGGED_SAME_DAY if candidate.event_date == today else Source.LOGGED_LATE
     return make_event(candidate, user.id, source, weights[source])

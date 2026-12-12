@@ -21,6 +21,16 @@ export const captureMethods = [
 ] as const;
 
 export type CaptureMethod = typeof captureMethods[number]["id"];
+export const checkpointLabels = {
+  starting: "First recorded start",
+  growing: "First few intervals",
+  full: "Full invented record",
+};
+
+export function supportsCheckpoints(scenario: Scenario) {
+  return scenario === "hero" || scenario === "adolescent" || scenario === "reproductive_pcos";
+}
+
 export type LocalRoute = { kind: "local"; page: "home" | "timeline" | "profile" | "add" | "checkin"; method: CaptureMethod; cadence: CheckinCadence };
 export type Route =
   | { kind: "welcome" | "setup" }
@@ -32,11 +42,10 @@ export function readRoute(): Route {
   const [kind, section, subsection] = path.split("/");
   if (kind === "setup") return { kind: "setup" };
   if (kind === "example") {
-    const match = scenarios.find(([value]) => value === section);
+    const scenario = scenarios.find(([value]) => value === section)?.[0] ?? "hero";
     const checkpoint = new URLSearchParams(query).get("checkpoint");
-    const supportsProgress = ["hero", "adolescent", "reproductive_pcos"].includes(match?.[0] ?? "hero");
-    return { kind: "example", scenario: match?.[0] ?? "hero", page: subsection === "plan" ? "plan" : "home",
-      checkpoint: supportsProgress && (checkpoint === "starting" || checkpoint === "growing") ? checkpoint : "full" };
+    return { kind: "example", scenario, page: subsection === "plan" ? "plan" : "home",
+      checkpoint: supportsCheckpoints(scenario) && (checkpoint === "starting" || checkpoint === "growing") ? checkpoint : "full" };
   }
   if (kind === "local") {
     const page = section === "timeline" || section === "profile" || section === "add" || section === "checkin" ? section : "home";

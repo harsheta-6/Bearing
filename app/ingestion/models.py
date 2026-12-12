@@ -1,5 +1,3 @@
-"""Requests and responses for the local ingestion workflows."""
-
 import re
 from datetime import date
 from typing import Annotated, Literal

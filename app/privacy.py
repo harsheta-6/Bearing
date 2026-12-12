@@ -7,7 +7,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request, Response
 
-from app.api import _user
+from app.api import require_user
 from app.contracts import Contract
 from app.prompts import preferences
 from app.storage import get_batches, get_contexts, get_events, get_gap_resolutions
@@ -23,7 +23,7 @@ class DeleteProfile(Contract):
 def export_profile(user_id: UUID, request: Request) -> Response:
     """Download one consistent snapshot, including corrections and saved assessments."""
     with request.app.state.store.transaction() as connection:
-        user = _user(connection, user_id)
+        user = require_user(connection, user_id)
         params = (str(user_id),)
         snapshots = connection.execute(
             "SELECT snapshot_json FROM feature_snapshots WHERE user_id = ? ORDER BY rowid", params,

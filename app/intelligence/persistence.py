@@ -1,4 +1,4 @@
-"""Immutable Phase 2 snapshots and decision replay in an existing SQLite store."""
+"""Immutable snapshots and decision replay."""
 
 import json
 from sqlite3 import Connection

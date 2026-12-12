@@ -45,9 +45,7 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
     }
     void load();
     return () => request.abort();
-  // Keep export and deletion independent of timeline and overview availability.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, revision, page]);
+  }, [id, revision, page, onMissing]);
 
   function refresh() {
     setError("");
@@ -141,7 +139,6 @@ export function TimelineView({ timeline, cycles, id, onSaved }: {
     </div>}
   </div>;
 }
-
 
 const contextNames: Record<string, string> = {
   pregnancy_status: "Pregnancy and postpartum", period_status: "Period status", medication: "Medication and contraception",

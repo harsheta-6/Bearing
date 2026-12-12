@@ -113,7 +113,6 @@ def serialize_persona(root: Path, persona: str, spec: dict, seed: int, as_of: da
                           "actual_omitted_starts": len(omitted), "total_truth_starts": len(starts),
                           "date_order_recommendation": "day_first", "rows": entries})
 
-    # Daily flow and wide symptom examples exercise separate CSV input shapes.
     daily = [["date", "flow"]]
     for i, start in enumerate(starts[:2]):
         levels = ["spotting", "light", "medium", "none", "light"]

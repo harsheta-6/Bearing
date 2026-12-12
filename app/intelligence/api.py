@@ -4,11 +4,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
 
+from app.api import require_user
 from app.contracts import FeatureSnapshot
 from app.intelligence.engine import evaluate, evaluate_demo
 from app.intelligence.models import CurrentInferenceRequest, DemoInferenceRequest, InferenceRun
 from app.intelligence.persistence import get_run, get_snapshot, save_run
-from app.storage import get_contexts, get_events, get_gap_resolutions, get_user
+from app.storage import get_contexts, get_events, get_gap_resolutions
 
 router = APIRouter(prefix="/api", tags=["Inference"])
 
@@ -41,9 +42,7 @@ def _current_run(user_id: UUID, request: Request, *, persist: bool) -> Inference
     _validate_query(request)
     state = request.app.state
     with state.store.transaction(write=persist) as connection:
-        user = get_user(connection, user_id)
-        if user is None:
-            raise HTTPException(status_code=404, detail="unknown profile")
+        user = require_user(connection, user_id)
         run = evaluate(
             user, get_contexts(connection, user_id), get_events(connection, user_id),
             get_gap_resolutions(connection, user_id), state.today(), state.intelligence,

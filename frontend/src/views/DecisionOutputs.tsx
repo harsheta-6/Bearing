@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { api } from "../api/client";
+import { api, profilePath } from "../api/client";
 import type { InferenceRun, LoggingPrompt } from "../api/types";
 import { Button, ButtonLink, Disclosure, Icon, Message } from "../components/common";
 import { errorText, inputText } from "../display";
 
 export function BriefCard({ id, run }: { id?: string; run?: InferenceRun }) {
-  const href = id ? `/api/users/${encodeURIComponent(id)}/brief.pdf`
+  const href = id ? `${profilePath(id)}/brief.pdf`
     : `/api/demo/brief.pdf?scenario=${encodeURIComponent(run?.scenario ?? "hero")}&checkpoint=${run?.checkpoint ?? "full"}`;
   return <section className="brief-card">
     <div><h2>A record to bring along</h2><p>{id ? "Your saved dates, observed symptoms and declared context, ready for a healthcare conversation." : "A one-page summary of this invented example, with its data and limitations."}</p>

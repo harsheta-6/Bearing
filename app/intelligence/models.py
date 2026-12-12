@@ -1,5 +1,3 @@
-"""Phase 2 API and configuration models."""
-
 from datetime import date
 from typing import Literal
 

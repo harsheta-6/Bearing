@@ -65,7 +65,6 @@ def _rows(seed: int, quality: dict):
 
 
 def _trajectory(rng: random.Random, label: int):
-    # The generator intentionally gives the invented labels overlapping feature distributions.
     variability = rng.uniform(2.0, 6.0) + 1.5 * label
     mean = rng.uniform(26.0, 35.0)
     lengths = [max(16, min(50, round(rng.gauss(mean, variability)))) for _ in range(10)]

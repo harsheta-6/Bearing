@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field, StrictFloat, StrictInt, model_validator
 
-from app.api import _capture_user, _logged, _validate
+from app.api import logged_event, require_capture_user, validate_observation
 from app.contracts import Contract, Event
 from app.ingestion.models import CandidateEvent, CaptureDate
 from app.ingestion.validation import FLOW_LEVELS, event_identity
@@ -58,9 +58,10 @@ class CheckinResponse(Contract):
 @router.post("/{user_id}/checkins", status_code=201)
 def save_checkin(user_id: UUID, body: CheckinRequest, request: Request) -> CheckinResponse:
     state = request.app.state
+    today = state.today()
     fingerprint = hashlib.sha256(json.dumps(body.model_dump(mode="json"), sort_keys=True).encode()).hexdigest()
     with state.store.transaction(write=True) as connection:
-        user = _capture_user(connection, user_id, state.today())
+        user = require_capture_user(connection, user_id, today)
         receipt = connection.execute(
             "SELECT * FROM checkin_receipts WHERE user_id = ? AND request_id = ?",
             (str(user_id), str(body.request_id)),
@@ -78,11 +79,11 @@ def save_checkin(user_id: UUID, body: CheckinRequest, request: Request) -> Check
         if body.flow is not None:
             candidates.append(CandidateEvent(type="flow", event_date=body.event_date,
                                              payload_json={"level": body.flow}))
-        candidates = [_validate(item, user, state.today()) for item in candidates]
+        candidates = [validate_observation(item, user, today) for item in candidates]
         existing = {event_identity(item) for item in get_events(connection, user_id)}
         if any(event_identity(item) in existing for item in candidates):
             raise HTTPException(409, "An observation of this type is already saved on that date. Review your timeline; nothing from this check-in was saved.")
-        events = [_logged(item, user, state.ingestion.weights, state.today()) for item in candidates]
+        events = [logged_event(item, user, state.ingestion.weights, today) for item in candidates]
         save_events(connection, events)
         result = CheckinResponse(request_id=body.request_id, events=events)
         connection.execute("INSERT INTO checkin_receipts VALUES (?, ?, ?, ?)",

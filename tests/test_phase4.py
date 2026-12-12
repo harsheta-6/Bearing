@@ -104,6 +104,27 @@ def test_logging_window_requires_resolved_exact_history_and_known_context(api):
             assert "not a clinical or fertility forecast" in result["reason"]
 
 
+@pytest.mark.parametrize("uncertain_latest", [True, False], ids=["recalled-start", "unresolved-gap"])
+def test_period_prompt_stays_hidden_despite_three_usable_intervals(api, uncertain_latest):
+    client, _ = api
+    root = profile(client)
+    dates = ["2026-07-24", "2026-08-21", "2026-09-18", "2026-10-16"]
+    if not uncertain_latest:
+        dates = ["2026-05-01", *dates, "2026-11-13"]
+    for day in dates:
+        assert client.post(root + "/events", json={"type": "period_start", "event_date": day}).is_success
+    if uncertain_latest:
+        preview = client.post(root + "/imports/recall/preview", json={
+            "earliest_date": "2026-11-12", "latest_date": "2026-11-14",
+        }).json()
+        assert client.post(root + "/imports/confirm", json={
+            "preview_id": preview["id"], "confirmed": True,
+        }).is_success
+
+    assert client.put(root + "/prompt-preferences", json={"enabled": True}).is_success
+    assert client.post(root + "/prompts/next").json()["kind"] == "monthly"
+
+
 def test_demo_checkpoints_three_personas_and_isolation(api):
     client, _ = api
     for scenario, stage in (("hero", "perimenopause"), ("adolescent", "adolescent"), ("reproductive_pcos", "reproductive")):

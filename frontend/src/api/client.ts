@@ -1,5 +1,7 @@
 import type {
   CandidateEvent,
+  CheckinRequest,
+  CheckinResponse,
   Confirmation,
   ConfirmationRequest,
   CsvDateMappingRequired,
@@ -8,13 +10,14 @@ import type {
   Event,
   GapResolutionRequest,
   InferenceRun,
+  LoggingPrompt,
   OnboardingRequest,
   Preview,
   Profile,
+  PromptPreferences,
   RecallBounds,
   Scenario,
   Timeline,
-  CheckinRequest, CheckinResponse, LoggingPrompt, PromptPreferences,
 } from "./types";
 
 export type ApiErrorDetail = string | string[] | Record<string, unknown> | null;
@@ -104,16 +107,20 @@ function json(method: string, body: unknown, signal?: AbortSignal): RequestInit 
   return { method, body: JSON.stringify(body), signal };
 }
 
+export function profilePath(id: string) {
+  return `/api/users/${encodeURIComponent(id)}`;
+}
+
 export const api = {
   async exportProfile(id: string) {
-    const document = await request<{ format: string; profile: { id: string } }>(`/api/users/${encodeURIComponent(id)}/export`);
+    const document = await request<{ format: string; profile: { id: string } }>(`${profilePath(id)}/export`);
     if (document.format !== "bearing-local-v1" || document.profile?.id !== id) {
       throw new Error("Bearing couldn’t verify this export. Try again.");
     }
     return new Blob([JSON.stringify(document, null, 2)], { type: "application/json" });
   },
   async deleteProfile(id: string) {
-    const response = await fetch(`/api/users/${encodeURIComponent(id)}`, {
+    const response = await fetch(profilePath(id), {
       ...json("DELETE", { confirmation: "delete-local-profile" }),
       headers: { "Content-Type": "application/json" },
     });
@@ -127,19 +134,19 @@ export const api = {
     return request("/api/demo/inference", json("POST", { scenario, checkpoint }, signal));
   },
   checkin(id: string, body: CheckinRequest): Promise<CheckinResponse> {
-    return request(`/api/users/${encodeURIComponent(id)}/checkins`, json("POST", body));
+    return request(`${profilePath(id)}/checkins`, json("POST", body));
   },
   promptPreferences(id: string, signal?: AbortSignal): Promise<PromptPreferences> {
-    return request(`/api/users/${encodeURIComponent(id)}/prompt-preferences`, { signal });
+    return request(`${profilePath(id)}/prompt-preferences`, { signal });
   },
   savePromptPreferences(id: string, body: PromptPreferences): Promise<PromptPreferences> {
-    return request(`/api/users/${encodeURIComponent(id)}/prompt-preferences`, json("PUT", body));
+    return request(`${profilePath(id)}/prompt-preferences`, json("PUT", body));
   },
   nextPrompt(id: string, signal?: AbortSignal): Promise<LoggingPrompt | null> {
-    return request(`/api/users/${encodeURIComponent(id)}/prompts/next`, { method: "POST", signal }, true);
+    return request(`${profilePath(id)}/prompts/next`, { method: "POST", signal }, true);
   },
   async dismissPrompt(id: string, prompt: LoggingPrompt): Promise<void> {
-    const response = await fetch(`/api/users/${encodeURIComponent(id)}/prompts/dismiss`, {
+    const response = await fetch(`${profilePath(id)}/prompts/dismiss`, {
       ...json("POST", { kind: prompt.kind, period_key: prompt.period_key }),
       headers: { "Content-Type": "application/json" },
     });
@@ -149,35 +156,35 @@ export const api = {
     return request("/api/users", json("POST", body));
   },
   profile(id: string, signal?: AbortSignal): Promise<Profile> {
-    return request(`/api/users/${encodeURIComponent(id)}`, { signal });
+    return request(profilePath(id), { signal });
   },
   timeline(id: string, signal?: AbortSignal): Promise<Timeline> {
-    return request(`/api/users/${encodeURIComponent(id)}/timeline`, { signal });
+    return request(`${profilePath(id)}/timeline`, { signal });
   },
   cycles(id: string, signal?: AbortSignal): Promise<CycleView[]> {
-    return request(`/api/users/${encodeURIComponent(id)}/cycles`, { signal });
+    return request(`${profilePath(id)}/cycles`, { signal });
   },
   overview(id: string, signal?: AbortSignal): Promise<InferenceRun> {
-    return request(`/api/users/${encodeURIComponent(id)}/overview`, { signal });
+    return request(`${profilePath(id)}/overview`, { signal });
   },
   previewCsv(id: string, body: CsvPreviewRequest): Promise<Preview> {
-    return request(`/api/users/${encodeURIComponent(id)}/imports/csv/preview`, json("POST", body));
+    return request(`${profilePath(id)}/imports/csv/preview`, json("POST", body));
   },
   previewText(id: string, body: { text: string }): Promise<Preview> {
-    return request(`/api/users/${encodeURIComponent(id)}/imports/text/preview`, json("POST", body));
+    return request(`${profilePath(id)}/imports/text/preview`, json("POST", body));
   },
   previewRecall(id: string, bounds: RecallBounds): Promise<Preview> {
-    return request(`/api/users/${encodeURIComponent(id)}/imports/recall/preview`, json("POST", bounds));
+    return request(`${profilePath(id)}/imports/recall/preview`, json("POST", bounds));
   },
   confirm(id: string, body: ConfirmationRequest): Promise<Confirmation> {
-    return request(`/api/users/${encodeURIComponent(id)}/imports/confirm`, json("POST", body));
+    return request(`${profilePath(id)}/imports/confirm`, json("POST", body));
   },
   logEvent(id: string, event: CandidateEvent): Promise<Event> {
-    return request(`/api/users/${encodeURIComponent(id)}/events`, json("POST", event));
+    return request(`${profilePath(id)}/events`, json("POST", event));
   },
   resolveGap(id: string, cycleId: string, body: GapResolutionRequest): Promise<CycleView[]> {
     return request(
-      `/api/users/${encodeURIComponent(id)}/cycles/${encodeURIComponent(cycleId)}/resolve`,
+      `${profilePath(id)}/cycles/${encodeURIComponent(cycleId)}/resolve`,
       json("POST", body),
     );
   },

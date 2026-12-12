@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api/client";
 import type { InferenceRun, Profile, Scenario } from "./api/types";
 import { Button, ButtonLink, DemoLabel, Disclosure, Message, ScreenStatus, Wordmark } from "./components/common";
 import { dateLabel, errorText } from "./display";
-import { readRoute, scenarios } from "./route";
+import { checkpointLabels, readRoute, scenarios, supportsCheckpoints } from "./route";
 import type { Route } from "./route";
 import { Onboarding } from "./views/Onboarding";
 import { Overview, Welcome } from "./views/Overview";
@@ -12,6 +12,28 @@ import { Workspace } from "./views/Workspace";
 import { BriefCard, PersonaContext, SimulatedInterrupt } from "./views/DecisionOutputs";
 
 const profileKey = "bearing.localProfileId";
+const profileMessages = {
+  new: {
+    title: "Start with a local profile.",
+    description: "Set up a profile before adding dates or notes.",
+  },
+  missing: {
+    title: "That local profile is unavailable.",
+    description: "Create a new profile in this workspace or explore the invented example.",
+  },
+  deleted: {
+    title: "Local profile deleted.",
+    description: "Bearing removed the record from this database. Copies you downloaded are still on your device.",
+  },
+};
+
+function screenKey(route: Route) {
+  if (route.kind === "example") return `example/${route.page}`;
+  if (route.kind !== "local") return route.kind;
+  if (route.page === "add") return `add/${route.method}`;
+  if (route.page === "checkin") return `checkin/${route.cadence}`;
+  return route.page;
+}
 
 function savedProfile() {
   try {
@@ -25,19 +47,17 @@ function savedProfile() {
 export default function App() {
   const [route, setRoute] = useState(readRoute);
   const [profileId, setProfileId] = useState(savedProfile);
-  const [missingProfile, setMissingProfile] = useState(false);
-  const [deleted, setDeleted] = useState(false);
+  const [profileStatus, setProfileStatus] = useState<keyof typeof profileMessages>("new");
   const main = useRef<HTMLElement>(null);
-  const screen = route.kind === "local" ? `local/${route.page}/${route.page === "add" ? route.method : route.page === "checkin" ? route.cadence : ""}`
-    : route.kind === "example" ? `example/${route.page}` : route.kind;
+  const screen = screenKey(route);
 
   useEffect(() => {
     function syncRoute() { setRoute(readRoute()); }
     function syncProfile(event: StorageEvent) {
       if (event.key !== profileKey && event.key !== null) return;
-      setProfileId(savedProfile());
-      setDeleted(false);
-      setMissingProfile(!savedProfile());
+      const id = savedProfile();
+      setProfileId(id);
+      setProfileStatus(id ? "new" : "missing");
     }
     window.addEventListener("hashchange", syncRoute);
     window.addEventListener("storage", syncProfile);
@@ -52,27 +72,23 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [screen, profileId]);
 
-  function updateProfile(id: string) {
+  const updateProfile = useCallback((id: string, status: keyof typeof profileMessages) => {
     try {
       if (id) localStorage.setItem(profileKey, id);
       else localStorage.removeItem(profileKey);
     } catch {
-      // Private browser settings can prevent resume storage. This session still works.
+      // Keep the session usable when browser storage is blocked.
     }
     setProfileId(id);
-  }
+    setProfileStatus(status);
+  }, []);
+
+  const clearMissingProfile = useCallback(() => updateProfile("", "missing"), [updateProfile]);
 
   function finishSetup(profile: Profile) {
     if (!profile.user) return;
-    updateProfile(profile.user.id);
-    setMissingProfile(false);
-    setDeleted(false);
+    updateProfile(profile.user.id, "new");
     window.location.hash = "/local";
-  }
-
-  function clearMissingProfile() {
-    updateProfile("");
-    setMissingProfile(true);
   }
 
   return <>
@@ -96,10 +112,10 @@ export default function App() {
       {route.kind === "example" && <Example route={route} localHref={profileId ? "#/local" : "#/setup"} />}
       {route.kind === "local" && (profileId
         ? <Workspace key={profileId + "/" + route.page} id={profileId} route={route} onMissing={clearMissingProfile}
-          onDeleted={() => { updateProfile(""); setDeleted(true); }} />
+          onDeleted={() => updateProfile("", "deleted")} />
         : <ScreenStatus>
-          <h1>{deleted ? "Local profile deleted." : missingProfile ? "That local profile is unavailable." : "Start with a local profile."}</h1>
-          <p>{deleted ? "Bearing removed the record from this database. Copies you downloaded are still on your device." : missingProfile ? "Create a new profile in this workspace or explore the invented example." : "Set up a profile before adding dates or notes."}</p>
+          <h1>{profileMessages[profileStatus].title}</h1>
+          <p>{profileMessages[profileStatus].description}</p>
           <div className="button-row">
             <ButtonLink href="#/setup">Create my local profile</ButtonLink>
             <ButtonLink variant="secondary" href="#/example/hero">Explore an invented example</ButtonLink>
@@ -157,13 +173,20 @@ function Example({ route, localHref }: { route: Extract<Route, { kind: "example"
         </select>
       </label>
     </div>
-    {["hero", "adolescent", "reproductive_pcos"].includes(scenario) && <div className="simulation-controls">
+    {supportsCheckpoints(scenario) && <div className="simulation-controls">
       <Disclosure title="Fast-forward an invented record">
         <p>Explore earlier and later checkpoints from this fixed example. Each checkpoint runs through the same engine with only its available observations. This does not simulate an upload or predict how your health will change.</p>
-        <div className="button-row">{([["starting", "First recorded start"], ["growing", "First few intervals"], ["full", "Full invented record"]] as const).map(([value, label]) => <Button key={value} variant={checkpoint === value ? "primary" : "secondary"}
-          aria-pressed={checkpoint === value} onClick={() => { window.location.hash = `/example/${scenario}${page === "plan" ? "/plan" : ""}?checkpoint=${value}`; }}>{label}</Button>)}</div>
+        <div className="button-row">
+          {Object.entries(checkpointLabels).map(([value, label]) =>
+            <Button key={value} variant={checkpoint === value ? "primary" : "secondary"}
+              aria-pressed={checkpoint === value}
+              onClick={() => { window.location.hash = `/example/${scenario}${page === "plan" ? "/plan" : ""}?checkpoint=${value}`; }}>
+              {label}
+            </Button>
+          )}
+        </div>
       </Disclosure>
-      {current?.run && <p className="metadata">Simulation record through {dateLabel(current.run.snapshot.as_of_date, true)} · {checkpoint === "full" ? "Full invented record" : checkpoint === "starting" ? "First recorded start" : "First few intervals"}</p>}
+      {current?.run && <p className="metadata">Simulation record through {dateLabel(current.run.snapshot.as_of_date, true)} · {checkpointLabels[checkpoint]}</p>}
     </div>}
     {!current ? <ScreenStatus loading><h1>Loading the example</h1></ScreenStatus>
       : current.error ? <ScreenStatus>

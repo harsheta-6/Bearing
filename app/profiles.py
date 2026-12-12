@@ -77,13 +77,17 @@ def onboarding_profile(request: OnboardingRequest, today: date) -> Profile:
     )
 
 
-def current_profile(user: User, contexts: list[UserContext], today: date) -> Profile:
-    age = age_at(user.dob, today)
-    declarations = {
+def active_declarations(contexts: list[UserContext], today: date) -> dict:
+    return {
         context.kind: context.value_json
         for context in contexts
         if context.valid_from <= today and (context.valid_to is None or today <= context.valid_to)
     }
+
+
+def current_profile(user: User, contexts: list[UserContext], today: date) -> Profile:
+    age = age_at(user.dob, today)
+    declarations = active_declarations(contexts, today)
     reasons = scope_reasons(age, declarations)
     return Profile(
         user=user.model_copy(update={"adolescent_mode": 13 <= age < 18}), age=age,

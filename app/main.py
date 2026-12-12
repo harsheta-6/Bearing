@@ -1,5 +1,3 @@
-"""Bearing local API and versioned contract routes."""
-
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import date

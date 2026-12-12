@@ -16,12 +16,13 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
+from app.api import require_user
 from app.contracts import Event, User, UserContext
 from app.cycles import derive_cycles, derive_starts
-from app.intelligence.engine import checkpoint_history, evaluate, evaluate_demo
+from app.intelligence.engine import evaluate, evaluate_demo_record
 from app.intelligence.models import InferenceRun, Scenario
-from app.profiles import age_at
-from app.storage import get_contexts, get_events, get_gap_resolutions, get_user
+from app.profiles import active_declarations, age_at
+from app.storage import get_contexts, get_events, get_gap_resolutions
 
 router = APIRouter(prefix="/api", tags=["Record summaries"])
 FONT_DIR = Path(__file__).with_name("assets") / "fonts"
@@ -54,9 +55,7 @@ def _response(content: bytes, synthetic=False) -> Response:
 def local_brief(user_id: UUID, request: Request):
     state = request.app.state
     with state.store.transaction() as connection:
-        user = get_user(connection, user_id)
-        if user is None:
-            raise HTTPException(404, "unknown profile")
+        user = require_user(connection, user_id)
         contexts, events = get_contexts(connection, user_id), get_events(connection, user_id)
         gaps = get_gap_resolutions(connection, user_id)
         run = evaluate(user, contexts, events, gaps, state.today(), state.intelligence)
@@ -68,10 +67,9 @@ def demo_brief(request: Request, scenario: Scenario = "hero",
                checkpoint: Literal["starting", "growing", "full"] = "full"):
     config = request.app.state.intelligence
     try:
-        history, _ = checkpoint_history(scenario, config.quality, checkpoint)
+        history, run = evaluate_demo_record(scenario, config, checkpoint)
     except ValueError as error:
         raise HTTPException(422, str(error)) from None
-    run = evaluate_demo(scenario, config, checkpoint)
     return _response(render_brief(history.user, history.contexts, history.events, history.gaps,
                                   run, request.app.state.ingestion.gap_threshold), True)
 
@@ -85,8 +83,8 @@ def render_brief(user: User, contexts: list[UserContext], events: list[Event], g
     available = right - left
     as_of = run.snapshot.as_of_date
     events = [item for item in events if item.event_date <= as_of]
-    cycles = derive_cycles(user.id, events, {item.interval for item in gaps}, gap_threshold)
     starts = derive_starts(events)
+    cycles = derive_cycles(user.id, events, {item.interval for item in gaps}, gap_threshold, starts=starts)
     canvas.setTitle("Bearing - invented example" if run.synthetic else "Bearing - local record summary")
     canvas.setAuthor("Bearing")
     canvas.setFillColor(PEACH)
@@ -181,8 +179,7 @@ def render_brief(user: User, contexts: list[UserContext], events: list[Event], g
     text("Unlogged days are unknown.", left, 279, 8, color=MUTED)
     x_context = left + available / 2 + 12
     y_context = heading("Declared context", 394, x_context)
-    active = {item.kind: item.value_json for item in contexts
-              if item.valid_from <= as_of and (item.valid_to is None or as_of <= item.valid_to)}
+    active = active_declarations(contexts, as_of)
     selected_context = [(kind, active[kind]) for kind in ("period_status", "pregnancy_status", "medication", "condition", "surgical_history") if kind in active]
     for kind, value in selected_context:
         content = ", ".join(value) if isinstance(value, list) else str(value)
