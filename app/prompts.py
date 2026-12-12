@@ -98,7 +98,7 @@ def next_prompt(user_id: UUID, request: Request) -> LoggingPrompt | None:
                 period_key=today.strftime("%Y-%m")))
         if today.weekday() >= prefs.weekday and not any(item.event_date >= week_start for item in checkins):
             candidates.append(LoggingPrompt(kind="weekly", title="A moment for a check-in?", href="#/local/checkin/weekly",
-                reason="This is the weekly day you chose. Share only the observations you want to record.",
+                reason="Your weekly check-in is available. Share only the observations you want to record.",
                 period_key=week_start.isoformat()))
         delivered = connection.execute("SELECT * FROM prompt_receipts WHERE user_id = ?", (str(user_id),)).fetchall()
         this_week = sum(week_start.isoformat() <= row["shown_on"] <= today.isoformat() for row in delivered)

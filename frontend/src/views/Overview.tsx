@@ -24,10 +24,10 @@ export function Welcome({ hasProfile }: { hasProfile: boolean }) {
 
 const confounderText: Record<string, string> = {
   hormonal_medication: "The declared hormonal medication removes cycle effects from this example’s score.",
-  recent_hormonal_stop: "A recent change in hormonal medication reduced the weight of the cycle observations.",
-  medication_status_unknown: "Medication status is unknown, so the engine gives cycle observations less weight.",
-  thyroid_condition: "The declared thyroid context reduced the weight of the cycle observations.",
-  pcos: "The declared PCOS context reduced the weight of the cycle observations in this simulation.",
+  recent_hormonal_stop: "A recent medication change limits how much the simulation uses cycle dates.",
+  medication_status_unknown: "Medication status is unknown, so cycle dates have less influence.",
+  thyroid_condition: "The declared thyroid condition gives cycle dates less influence in this simulation.",
+  pcos: "The simulation relies less on cycle dates because this example declares PCOS.",
 };
 
 type OverviewProps = {
@@ -51,7 +51,7 @@ export function Overview({ run, profile, localHref }: OverviewProps) {
           <p>Review a gap to tell Bearing whether a period start is missing.</p>
           <ButtonLink href="#/local/timeline">Review gaps</ButtonLink>
         </> : <>
-          <p>{numeric(audit.eligible_cycles) ? "Add another dated observation to build your record." : "Add a period start you remember to begin your timeline."}</p>
+          <p>{numeric(audit.eligible_cycles) ? "Add another dated observation to build your record." : "Two distinct period starts let Bearing show the interval between them."}</p>
           <ButtonLink href="#/local/add/date"><Icon name="plus" /> Add a period start</ButtonLink>
         </>}
       </div>}
@@ -70,7 +70,7 @@ export function Overview({ run, profile, localHref }: OverviewProps) {
           </ul> : <p>{result.status === "estimated" ? "In this example the adolescent stage comes from the declared age range." : resultSummary(result, run.synthetic)}</p>}
         </Disclosure>
         <Disclosure title="Other explanations">
-          {result.confounders_applied.length > 0 && <ul className="reason-list">
+          {run.synthetic && result.confounders_applied.length > 0 && <ul className="reason-list">
             {result.confounders_applied.map((item) => <li key={item}>{confounderText[item] ?? titleCase(item)}</li>)}
           </ul>}
           <ul className="reason-list">

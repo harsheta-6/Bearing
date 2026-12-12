@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { CycleView, InferenceRun, Profile, Timeline } from "../api/types";
-import { Button, ButtonLink, Icon, Message, ScreenStatus } from "../components/common";
+import { Button, ButtonLink, Dial, Icon, Message, ScreenStatus } from "../components/common";
 import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase, wordCount } from "../display";
 import type { LocalRoute } from "../route";
 import { Capture } from "./Capture";
@@ -9,13 +9,17 @@ import { GapForm } from "./GapForm";
 import { Checkin } from "./Checkin";
 import { BriefCard, PromptCard } from "./DecisionOutputs";
 import { Overview, ScopeNotice } from "./Overview";
+import { PrivacyControls } from "./PrivacyControls";
 
-type WorkspaceData = { profile: Profile; timeline: Timeline; cycles: CycleView[]; run?: InferenceRun };
+type WorkspaceData = { profile: Profile; timeline?: Timeline; cycles?: CycleView[]; run?: InferenceRun };
 
-export function Workspace({ id, route, onMissing }: { id: string; route: LocalRoute; onMissing: () => void }) {
+export function Workspace({ id, route, onMissing, onDeleted }: {
+  id: string; route: LocalRoute; onMissing: () => void; onDeleted: () => void;
+}) {
   const [data, setData] = useState<WorkspaceData>();
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
+  const { page } = route;
 
   useEffect(() => {
     const request = new AbortController();
@@ -23,22 +27,27 @@ export function Workspace({ id, route, onMissing }: { id: string; route: LocalRo
       try {
         const profile = await api.profile(id, request.signal);
         if (request.signal.aborted) return;
+        if (profile.scope_status === "out_of_scope") {
+          setData({ profile });
+          return;
+        }
         const [timeline, cycles, run] = await Promise.all([
-          api.timeline(id, request.signal), api.cycles(id, request.signal),
-          profile.scope_status === "eligible" ? api.infer(id, request.signal) : undefined,
+          page === "timeline" ? api.timeline(id, request.signal) : undefined,
+          page === "timeline" || page === "checkin" ? api.cycles(id, request.signal) : undefined,
+          page === "home" ? api.overview(id, request.signal) : undefined,
         ]);
         if (!request.signal.aborted) setData({ profile, timeline, cycles, run });
       } catch (error) {
         if (request.signal.aborted) return;
-        if (error instanceof ApiError && error.status === 404) onMissing();
+        if (error instanceof ApiError && error.status === 404 && error.detail === "unknown profile") onMissing();
         else setError(errorText(error));
       }
     }
     void load();
     return () => request.abort();
-  // Profile identity and explicit data saves determine when a new snapshot is needed.
+  // Keep export and deletion independent of timeline and overview availability.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, revision]);
+  }, [id, revision, page]);
 
   function refresh() {
     setError("");
@@ -60,16 +69,16 @@ export function Workspace({ id, route, onMissing }: { id: string; route: LocalRo
     {error && <div className="refresh-error">
       <Message kind="error">The displayed data could not refresh. {error}</Message><Button variant="secondary" onClick={refresh}>Refresh data</Button>
     </div>}
-    {route.page === "profile" ? <ProfileView profile={profile} />
+    {route.page === "profile" ? <ProfileView profile={profile} onMissing={onMissing} onDeleted={onDeleted} />
       : blocked ? <ScopeNotice profile={profile}>
         <div className="button-row"><ButtonLink href="#/local/profile">View my profile</ButtonLink>
           <ButtonLink variant="secondary" href="#/example/hero">Open the invented example</ButtonLink></div>
       </ScopeNotice>
       : route.page === "add" ? <Capture key={route.method} method={route.method} id={id} dob={profile.user?.dob ?? ""}
         onSaved={refresh} />
-      : route.page === "checkin" ? <Checkin key={route.cadence} id={id} dob={profile.user?.dob ?? ""} age={profile.age}
+      : route.page === "checkin" && cycles ? <Checkin key={route.cadence} id={id} dob={profile.user?.dob ?? ""} age={profile.age}
         cadence={route.cadence} cycles={cycles} onSaved={refresh} />
-      : route.page === "timeline" ? <TimelineView timeline={timeline} cycles={cycles} id={id} onSaved={refresh} />
+      : route.page === "timeline" && timeline && cycles ? <TimelineView timeline={timeline} cycles={cycles} id={id} onSaved={refresh} />
       : run && <>
         <div className="page-heading"><h1>Your bearing</h1></div>
         {profile.age < 18 && <p className="trusted-adult">If you feel comfortable, talk through changes with a trusted adult. You can choose what to share.</p>}
@@ -92,14 +101,15 @@ export function TimelineView({ timeline, cycles, id, onSaved }: {
   return <div className="timeline-page">
     <div className="page-heading heading-with-action">
       <div><h1>Your timeline</h1><p className="lede">Saved observations and the intervals between starts.</p></div>
-      <ButtonLink href="#/local/add/date"><Icon name="plus" /> Add data</ButtonLink>
+      {newest.length > 0 && <ButtonLink href="#/local/add/date"><Icon name="plus" /> Add data</ButtonLink>}
     </div>
     {notice && <Message kind="success">{notice}</Message>}
     {pending.length > 0 && <section className="timeline-gaps" aria-label="Gaps awaiting review">
       <div className="section-heading"><h2>Gaps to review</h2><p>These intervals stay out of the data meter until you confirm what happened.</p></div>
       {pending.map((cycle) => <GapForm key={cycle.id} cycle={cycle} id={id} onSaved={(message) => { setNotice(message); onSaved(); }} />)}
     </section>}
-    {!timeline.events.length ? <div className="empty-panel">
+    {!timeline.events.length ? <div className="empty-panel empty-timeline">
+      <Dial confidence={null} decorative />
       <h2>No observations saved yet</h2><p>Add a single period start, a file or a dated note to start your timeline.</p>
       <ButtonLink href="#/local/add/date">Add your first date</ButtonLink>
     </div> : <div className="timeline-grid">
@@ -145,14 +155,17 @@ const contextValues: Record<string, string> = {
   oophorectomy: "Surgery to remove an ovary or ovaries",
 };
 
-function ProfileView({ profile }: { profile: Profile }) {
+function ProfileView({ profile, onMissing, onDeleted }: {
+  profile: Profile; onMissing: () => void; onDeleted: () => void;
+}) {
   const user = profile.user;
   if (!user) return null;
   function label(value: unknown) {
     return typeof value === "string" ? contextValues[value] ?? titleCase(value) : "—";
   }
   return <div className="profile-page">
-    <div className="page-heading"><h1>Your profile</h1><p className="lede">The details you shared when setting up this local workspace.</p></div>
+    <div className="page-heading"><h1>Your profile</h1><p className="lede">Review your details or manage your local records.</p></div>
+    <PrivacyControls user={user} onMissing={onMissing} onDeleted={onDeleted} />
     {profile.scope_reasons.length > 0 && <Message>
       {profile.scope_reasons.map((reason) => <p key={reason}>{scopeMessages[reason] ?? titleCase(reason)}</p>)}
     </Message>}

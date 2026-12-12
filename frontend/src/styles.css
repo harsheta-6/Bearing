@@ -310,7 +310,18 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); wi
 .gap-date-form .form-field { width: min(100%, 220px); }
 .empty-panel { padding: 20px 24px; margin-bottom: 20px; border-radius: var(--radius-panel); background: var(--color-fog); }
 .empty-panel h2 { margin-bottom: 9px; }
+.empty-timeline { text-align: center; padding-block: 40px; }
+.empty-timeline p { margin-inline: auto; }
+.empty-timeline .dial { max-width: 144px; margin: 0 auto 16px; color: var(--color-muted); }
 .profile-page { max-width: 760px; }
+.privacy-controls {
+  padding: clamp(16px, 4vw, 24px); margin-bottom: 24px;
+  background: var(--color-fog); border-radius: var(--radius-panel); overflow-wrap: anywhere;
+}
+.privacy-controls h2, .delete-confirmation h3 { margin-bottom: 12px; }
+.privacy-controls .message { margin-top: 16px; }
+.delete-confirmation { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.delete-confirmation .choice { margin-bottom: 12px; }
 .profile-details div { grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); padding-block: 12px; overflow-wrap: anywhere; }
 .profile-details dt { font-weight: 700; }
 

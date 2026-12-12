@@ -53,7 +53,7 @@ async function request<T>(path: string, init: RequestInit = {}, allowNull = fals
     try {
       payload = await response.json();
     } catch {
-      payload = null;
+      throw new ApiError(response.status, null, "Bearing couldn’t read the response. Try again.");
     }
   }
 
@@ -105,6 +105,24 @@ function json(method: string, body: unknown, signal?: AbortSignal): RequestInit 
 }
 
 export const api = {
+  async exportProfile(id: string) {
+    const document = await request<{ format: string; profile: { id: string } }>(`/api/users/${encodeURIComponent(id)}/export`);
+    if (document.format !== "bearing-local-v1" || document.profile?.id !== id) {
+      throw new Error("Bearing couldn’t verify this export. Try again.");
+    }
+    return new Blob([JSON.stringify(document, null, 2)], { type: "application/json" });
+  },
+  async deleteProfile(id: string) {
+    const response = await fetch(`/api/users/${encodeURIComponent(id)}`, {
+      ...json("DELETE", { confirmation: "delete-local-profile" }),
+      headers: { "Content-Type": "application/json" },
+    });
+    if (response.status === 404 && (await response.json()).detail === "unknown profile") return false;
+    if (response.status !== 204) {
+      throw new ApiError(response.status, null, "Bearing couldn’t confirm deletion.");
+    }
+    return true;
+  },
   demo(scenario: Scenario, signal?: AbortSignal, checkpoint: "starting" | "growing" | "full" = "full"): Promise<InferenceRun> {
     return request("/api/demo/inference", json("POST", { scenario, checkpoint }, signal));
   },
@@ -139,8 +157,8 @@ export const api = {
   cycles(id: string, signal?: AbortSignal): Promise<CycleView[]> {
     return request(`/api/users/${encodeURIComponent(id)}/cycles`, { signal });
   },
-  infer(id: string, signal?: AbortSignal): Promise<InferenceRun> {
-    return request(`/api/users/${encodeURIComponent(id)}/inference`, json("POST", {}, signal));
+  overview(id: string, signal?: AbortSignal): Promise<InferenceRun> {
+    return request(`/api/users/${encodeURIComponent(id)}/overview`, { signal });
   },
   previewCsv(id: string, body: CsvPreviewRequest): Promise<Preview> {
     return request(`/api/users/${encodeURIComponent(id)}/imports/csv/preview`, json("POST", body));

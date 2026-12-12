@@ -55,3 +55,11 @@ Check-in payloads retain `answers` plus optional `cadence`, `module` and `review
 The optional period logging window uses the minimum/maximum of the latest six qualifying exact, resolved intervals, with at least three required. The latest start must be exact. Known non-hormonal medication and declared in-scope status are required. Unresolved gaps suppress it. It is a descriptive logging range, not a fertility or clinical forecast. Monthly and weekly cards share the same cap; unanswered days remain unknown.
 
 `GET /api/users/{id}/brief.pdf` reads current active records in one transaction and returns an in-memory PDF with `Cache-Control: no-store`. It creates no inference result, receipt or report file. Local output includes no stage estimate, plan or active clinical alert. `GET /api/demo/brief.pdf?scenario=...&checkpoint=...` uses only a closed invented history. Both include date range, source quality, timeline, observed symptom days, declared context, five general conversation questions and limitations. The 11 foundation contracts remain unchanged; new request/response types are in OpenAPI.
+
+## Phase 5 profile controls
+
+All profile responses under `/api/users` set `Cache-Control: no-store`. Unknown profile IDs return 404. No accounts or identity verification are provided. Keep this service on loopback and use synthetic data.
+
+- `GET /api/users/{id}/overview` calculates the same current result as the explicit inference POST. It does not save the run. Its transient identifiers cannot be used for replay.
+- `GET /api/users/{id}/export` returns a UTF-8 JSON attachment named `bearing-records.json` in format `bearing-local-v1`. It contains the UTC export time, profile and consent, declared contexts, event history including replaced events, import metadata and reports, gap resolutions, saved snapshots and assessments, effective prompt preferences and delivery history. Use `supersedes_id` to follow corrections. Unsaved previews, duplicate retry receipts, request fingerprints and recomputable timeline projections are omitted. This is a readable export. There is no restore endpoint.
+- `DELETE /api/users/{id}` requires the exact JSON body `{"confirmation":"delete-local-profile"}`. On success it returns 204. Missing or invalid confirmation returns 422. Both privacy actions remain available for saved out-of-scope profiles.

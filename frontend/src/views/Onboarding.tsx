@@ -22,7 +22,7 @@ const initial: Draft = {
 };
 
 const steps = [
-  { id: "consent", title: "Make it yours.", why: "This local profile stores the details and dates you choose to save. This browser remembers the profile ID so you can return to it." },
+  { id: "consent", title: "Make it yours.", why: "Use invented details for this demo. Bearing saves records on this computer without a password or encryption. This browser remembers your profile ID." },
   { id: "nickname", title: "What should we call you?", why: "A nickname is enough to identify your local profile." },
   { id: "dob", title: "When were you born?", why: "Your birth date helps Bearing use the right age safeguards." },
   { id: "period_status", title: "What best describes your periods?", why: "The status you share helps Bearing check whether this cycle workflow fits." },
@@ -129,6 +129,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
     <div className="progress-bar" aria-hidden="true"><span style={{ width: `${(stepIndex + 1) / stepList.length * 100}%` }} /></div>
     <h1 ref={heading} tabIndex={-1}>{stepTitle}</h1>
     <p className="lede wizard-why">{current.why}</p>
+    {current.id === "consent" && <p>You can export or delete your records in Profile. Clearing browser data removes the link to your record, but leaves the database intact.</p>}
     {draft.dob && exactAge(draft.dob, today) >= 13 && exactAge(draft.dob, today) < 18 && <p className="trusted-adult">If you feel comfortable, ask a trusted adult to help you talk through changes. You can choose what to share.</p>}
     <form key={current.id} onSubmit={submit} className="stack-form" aria-label={stepTitle}>
       {current.id === "consent" && <label className="choice">
@@ -136,7 +137,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
         <span>I agree to save a local profile and the observations I choose to add.</span>
       </label>}
       {current.id === "nickname" && <label className="form-field">Nickname
-        <input type="text" value={draft.nickname} required maxLength={60} autoComplete="nickname"
+        <input type="text" value={draft.nickname} required maxLength={60} autoComplete="off"
           onChange={(event) => set("nickname", event.target.value)} />
       </label>}
       {current.id === "dob" && <label className="form-field">Date of birth

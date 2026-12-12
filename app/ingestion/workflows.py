@@ -41,6 +41,14 @@ class Ingestion:
         self._pending: dict[UUID, PendingPreview] = {}
         self._lock = Lock()
 
+    def discard_previews(self, user_id: UUID) -> None:
+        with self._lock:
+            self._pending = {key: entry for key, entry in self._pending.items() if entry.user_id != user_id}
+
+    def discard_confirmed(self, preview_id: UUID) -> None:
+        with self._lock:
+            self._pending.pop(preview_id, None)
+
     def preview(
         self, connection: Connection, user: User, as_of: date, source: Source,
         rows: list[ParsedRow], *, csv_input: CsvInput | None = None,

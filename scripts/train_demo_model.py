@@ -24,10 +24,10 @@ HOLDOUT_PER_LABEL = 4
 AGE_BANDS = ((18, 34, 7), (35, 39, 10), (40, 44, 15), (45, 49, 22), (50, None, 28))
 
 
-def _rows(seed: int, quality: dict):
+def population(seed: int, quality: dict):
+    """Recreate the same people and assignment for fitting and paired stress tests."""
     rng = random.Random(seed)
     train, holdout, bands = [], [], []
-    timestamp = datetime.combine(DEMO_DATE, time(12), UTC)
     for minimum, maximum, positives in AGE_BANDS:
         negatives = PEOPLE_PER_BAND - positives
         training_positive = positives - HOLDOUT_PER_LABEL
@@ -44,13 +44,24 @@ def _rows(seed: int, quality: dict):
                 age = rng.randint(minimum, maximum or 58)
                 intervals, symptoms = _trajectory(rng, label)
                 history = invented_history(person, age, intervals, symptoms, quality)
-                features = build_features(
-                    history.user, history.contexts, history.events, history.gaps,
-                    DEMO_DATE, timestamp, quality, "training",
-                )
-                row = (person, label, offset, tuple(features.adjusted[name] for name in MODEL_FEATURES))
+                row = (person, label, offset, history)
                 (holdout if index in held_out else train).append(row)
     return train, holdout, bands
+
+
+def _rows(seed: int, quality: dict):
+    timestamp = datetime.combine(DEMO_DATE, time(12), UTC)
+
+    def transform(row):
+        person, label, offset, history = row
+        features = build_features(
+            history.user, history.contexts, history.events, history.gaps,
+            DEMO_DATE, timestamp, quality, "training",
+        )
+        return person, label, offset, tuple(features.adjusted[name] for name in MODEL_FEATURES)
+
+    train, holdout, bands = population(seed, quality)
+    return list(map(transform, train)), list(map(transform, holdout)), bands
 
 
 def _trajectory(rng: random.Random, label: int):

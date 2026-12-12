@@ -101,7 +101,7 @@ def evaluate(
             title="Make room for the whole history",
             observation=f"PCOS is declared in this invented profile, not inferred. Pain appears on {pain} logged {'day' if pain == 1 else 'days'} in the last 28 days.",
             boundary="The simulation discounts cycle evidence for the declared condition. It does not detect PCOS or endometriosis; use the record summary to discuss symptoms and their impact.",
-            source_citations=[str(config.sources['nhs_period_pain'].url)],
+            source_citations=[str(config.sources[key].url) for key in ("nhs_period_pain", "straw10")],
         )
     return InferenceRun(
         synthetic=synthetic, scenario=scenario, snapshot=features.snapshot, model=model,

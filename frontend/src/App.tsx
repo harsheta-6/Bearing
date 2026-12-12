@@ -26,20 +26,31 @@ export default function App() {
   const [route, setRoute] = useState(readRoute);
   const [profileId, setProfileId] = useState(savedProfile);
   const [missingProfile, setMissingProfile] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   const main = useRef<HTMLElement>(null);
   const screen = route.kind === "local" ? `local/${route.page}/${route.page === "add" ? route.method : route.page === "checkin" ? route.cadence : ""}`
     : route.kind === "example" ? `example/${route.page}` : route.kind;
 
   useEffect(() => {
     function syncRoute() { setRoute(readRoute()); }
+    function syncProfile(event: StorageEvent) {
+      if (event.key !== profileKey && event.key !== null) return;
+      setProfileId(savedProfile());
+      setDeleted(false);
+      setMissingProfile(!savedProfile());
+    }
     window.addEventListener("hashchange", syncRoute);
-    return () => window.removeEventListener("hashchange", syncRoute);
+    window.addEventListener("storage", syncProfile);
+    return () => {
+      window.removeEventListener("hashchange", syncRoute);
+      window.removeEventListener("storage", syncProfile);
+    };
   }, []);
 
   useEffect(() => {
     main.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [screen]);
+  }, [screen, profileId]);
 
   function updateProfile(id: string) {
     try {
@@ -55,6 +66,7 @@ export default function App() {
     if (!profile.user) return;
     updateProfile(profile.user.id);
     setMissingProfile(false);
+    setDeleted(false);
     window.location.hash = "/local";
   }
 
@@ -76,13 +88,18 @@ export default function App() {
     </header>
     <main id="main-content" ref={main} tabIndex={-1} className="page-width">
       {route.kind === "welcome" && <Welcome hasProfile={Boolean(profileId)} />}
-      {route.kind === "setup" && <Onboarding onComplete={finishSetup} />}
+      {route.kind === "setup" && (profileId ? <ScreenStatus>
+        <h1>You already have a local profile.</h1>
+        <p>This browser remembers one profile at a time. You can export or delete your record from Profile.</p>
+        <ButtonLink href="#/local/profile">Open my profile</ButtonLink>
+      </ScreenStatus> : <Onboarding onComplete={finishSetup} />)}
       {route.kind === "example" && <Example route={route} localHref={profileId ? "#/local" : "#/setup"} />}
       {route.kind === "local" && (profileId
-        ? <Workspace key={profileId} id={profileId} route={route} onMissing={clearMissingProfile} />
+        ? <Workspace key={profileId + "/" + route.page} id={profileId} route={route} onMissing={clearMissingProfile}
+          onDeleted={() => { updateProfile(""); setDeleted(true); }} />
         : <ScreenStatus>
-          <h1>{missingProfile ? "That local profile is unavailable." : "Start with a local profile."}</h1>
-          <p>{missingProfile ? "Create a new profile in this workspace or explore the invented example." : "Set up a profile before adding dates or notes."}</p>
+          <h1>{deleted ? "Local profile deleted." : missingProfile ? "That local profile is unavailable." : "Start with a local profile."}</h1>
+          <p>{deleted ? "Bearing removed the record from this database. Copies you downloaded are still on your device." : missingProfile ? "Create a new profile in this workspace or explore the invented example." : "Set up a profile before adding dates or notes."}</p>
           <div className="button-row">
             <ButtonLink href="#/setup">Create my local profile</ButtonLink>
             <ButtonLink variant="secondary" href="#/example/hero">Explore an invented example</ButtonLink>

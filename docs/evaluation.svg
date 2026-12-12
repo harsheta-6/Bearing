@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="title desc">
+<title id="title">Synthetic holdout · calibration and missing dates</title>
+<desc id="desc">Reliability by occupied bin and mean squared probability error. Exact values and group sizes are in the accompanying tables.</desc>
+<rect width="820" height="420" fill="#FFE8D6" rx="12"/>
+<g fill="#2E1A2F" font-family="Figtree, Trebuchet MS, sans-serif" font-size="16">
+<g font-family="Fraunces, Georgia, serif" font-weight="bold" font-size="24">
+<text x="32" y="42">Reliability · complete</text><text x="428" y="42">Brier · lower is better</text></g>
+<text x="32" y="72">Observed share</text><text x="428" y="72">Earlier starts hidden</text>
+<path d="M80 98V338H320" fill="none" stroke="#2E1A2F" stroke-width="2"/>
+<path d="M80 338L320 98" stroke="#66485E" stroke-dasharray="5 5"/>
+<text x="200" y="392" text-anchor="middle">Mean prediction</text>
+<text x="80" y="361" text-anchor="middle">0.0</text><text x="66" y="343" text-anchor="end">0.0</text>
+<text x="128" y="361" text-anchor="middle">0.2</text><text x="66" y="295" text-anchor="end">0.2</text>
+<text x="176" y="361" text-anchor="middle">0.4</text><text x="66" y="247" text-anchor="end">0.4</text>
+<text x="224" y="361" text-anchor="middle">0.6</text><text x="66" y="199" text-anchor="end">0.6</text>
+<text x="272" y="361" text-anchor="middle">0.8</text><text x="66" y="151" text-anchor="end">0.8</text>
+<text x="320" y="361" text-anchor="middle">1.0</text><text x="66" y="103" text-anchor="end">1.0</text>
+<polyline points="113.75,218.00 162.50,218.00 215.00,218.00 260.00,218.00" fill="none" stroke="#66485E" stroke-width="2"/>
+<rect x="107.75" y="212.00" width="12" height="12" fill="#F7B6C8" stroke="#66485E" stroke-width="2"/>
+<rect x="156.50" y="212.00" width="12" height="12" fill="#F7B6C8" stroke="#66485E" stroke-width="2"/>
+<rect x="209.00" y="212.00" width="12" height="12" fill="#F7B6C8" stroke="#66485E" stroke-width="2"/>
+<rect x="254.00" y="212.00" width="12" height="12" fill="#F7B6C8" stroke="#66485E" stroke-width="2"/>
+<rect x="480" y="123" width="230.91" height="14" fill="#F7B6C8" stroke="#66485E"/><text x="720.91" y="136">0.3207</text>
+<rect x="480" y="187" width="230.91" height="14" fill="#F7B6C8" stroke="#66485E"/><text x="720.91" y="200">0.3207</text>
+<rect x="480" y="251" width="230.91" height="14" fill="#F7B6C8" stroke="#66485E"/><text x="720.91" y="264">0.3207</text>
+<rect x="480" y="315" width="230.91" height="14" fill="#F7B6C8" stroke="#66485E"/><text x="720.91" y="328">0.3207</text>
+<polyline points="111.53,235.14 150.87,284.67 203.07,166.57 248.44,218.00 288.65,146.00" fill="none" stroke="#2E1A2F" stroke-width="2"/>
+<circle cx="111.53" cy="235.14" r="6" fill="#2E1A2F"/>
+<circle cx="150.87" cy="284.67" r="6" fill="#2E1A2F"/>
+<circle cx="203.07" cy="166.57" r="6" fill="#2E1A2F"/>
+<circle cx="248.44" cy="218.00" r="6" fill="#2E1A2F"/>
+<circle cx="288.65" cy="146.00" r="6" fill="#2E1A2F"/>
+<text x="428" y="126">0%</text>
+<rect x="480" y="102" width="180.63" height="14" fill="#2E1A2F" stroke="#2E1A2F"/><text x="670.63" y="115">0.2509</text>
+<text x="428" y="190">30%</text>
+<rect x="480" y="166" width="195.72" height="14" fill="#2E1A2F" stroke="#2E1A2F"/><text x="685.72" y="179">0.2718</text>
+<text x="428" y="254">40%</text>
+<rect x="480" y="230" width="195.97" height="14" fill="#2E1A2F" stroke="#2E1A2F"/><text x="685.97" y="243">0.2722</text>
+<text x="428" y="318">50%</text>
+<rect x="480" y="294" width="201.65" height="14" fill="#2E1A2F" stroke="#2E1A2F"/><text x="691.65" y="307">0.2801</text>
+<circle cx="437" cy="386" r="6"/><text x="452" y="392">Model</text><rect x="540" y="380" width="12" height="12" fill="#F7B6C8" stroke="#66485E" stroke-width="2"/><text x="562" y="392">Age only</text></g></svg>

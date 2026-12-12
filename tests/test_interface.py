@@ -17,7 +17,7 @@ def test_built_interface_and_assets_do_not_swallow_api_routes(tmp_path):
         assert asset.status_code == 200 and "bearing" in asset.text
         assert client.get("/assets/missing.js").status_code == 404
         assert client.get("/api/missing").status_code == 404
-        assert client.get("/health").json()["phase"] == 4
+        assert client.get("/health").json()["phase"] == 5
         assert len(client.get("/api/contracts").json()["contracts"]) == 11
         assert client.get("/docs").status_code == 200
         assert client.get("/app/main.py").status_code == 404

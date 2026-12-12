@@ -18,7 +18,7 @@ export function WeeklyPlan({ run }: { run: InferenceRun }) {
   const categories = ["food", "movement", "watch"] as const;
   return <section className="plan-page">
     <div className="plan-intro">
-      <div><h1>This week</h1><p className="lede">Ideas for this invented profile. Open any item to see its rationale and source.</p></div>
+      <div><h1>This week</h1><p className="lede">Ideas for this invented profile only. Clinical review is pending. Open an idea to see the reason and source.</p></div>
       {stage && <StageChip stage={stage} />}
     </div>
     {run.plan.length ? <div className="plan-groups">

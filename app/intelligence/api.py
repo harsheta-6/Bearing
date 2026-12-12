@@ -28,9 +28,19 @@ def infer(
     user_id: UUID, request: Request, body: CurrentInferenceRequest | None = None,
 ) -> InferenceRun:
     """Store a current feature snapshot and decision for a local profile."""
+    return _current_run(user_id, request, persist=True)
+
+
+@router.get("/users/{user_id}/overview")
+def overview(user_id: UUID, request: Request) -> InferenceRun:
+    """Compute the local data meter without retaining another copy of the history."""
+    return _current_run(user_id, request, persist=False)
+
+
+def _current_run(user_id: UUID, request: Request, *, persist: bool) -> InferenceRun:
     _validate_query(request)
     state = request.app.state
-    with state.store.transaction(write=True) as connection:
+    with state.store.transaction(write=persist) as connection:
         user = get_user(connection, user_id)
         if user is None:
             raise HTTPException(status_code=404, detail="unknown profile")
@@ -38,7 +48,8 @@ def infer(
             user, get_contexts(connection, user_id), get_events(connection, user_id),
             get_gap_resolutions(connection, user_id), state.today(), state.intelligence,
         )
-        save_run(connection, run)
+        if persist:
+            save_run(connection, run)
         return run
 
 

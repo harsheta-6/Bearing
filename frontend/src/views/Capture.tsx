@@ -127,7 +127,7 @@ function ImportCapture({ method, id, dob, onSaved }: {
         if (csvMode === "file" && !file) throw new Error("Choose a CSV file to preview.");
         if (file && csvMode === "file" && file.size > 1_000_000) throw new Error("Choose a file under 1 MB.");
         const body: CsvPreviewRequest = {
-          filename: csvMode === "file" && file ? file.name : "pasted-records.csv",
+          filename: csvMode === "file" ? "imported-records.csv" : "pasted-records.csv",
           date_order: order, shape, flow_scale: scale,
         };
         if (csvMode === "file" && file) body.base64_data = await encodeFile(file);

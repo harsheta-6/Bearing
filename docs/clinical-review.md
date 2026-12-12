@@ -25,3 +25,5 @@ The blueprint's examples are candidate content. Phase 2 source checks are record
 Record exact content/version, source URL/DOI, cited passage or section, population, reviewer identity/qualification, decision, reviewed date and limitations. Unverified entries stay disabled. A citation alone is not qualified review. A software test passing is not clinical review.
 
 Phase 2 can implement the engine using explicit test fixtures while pending content remains disabled. Phase 5 cannot be reported as clinically reviewed without actual sign-off. Never manufacture a source, reviewer or validation result to complete a checklist.
+
+The [Phase 5 content audit](phase-5-content.md) rechecks all eight registry references, maps the 16 demo knowledge entries and four candidate rules, and records unresolved wording and applicability issues. C01–C13 remain open. The [synthetic evaluation](evaluation.md) provides no clinical validation.

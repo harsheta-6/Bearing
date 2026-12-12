@@ -13,6 +13,7 @@ from app import __version__
 from app.api import router
 from app.checkins import router as checkin_router
 from app.prompts import router as prompt_router
+from app.privacy import router as privacy_router
 from app.briefs import router as brief_router
 from app.config import CONFIG_DIR, load_foundation_config
 from app.contracts import CONTRACT_VERSION, CONTRACTS
@@ -42,7 +43,18 @@ def create_app(
 
     application = FastAPI(title="Bearing", version=__version__, lifespan=lifespan)
     application.state.frontend_dir = Path(frontend_dir)
+
+    @application.middleware("http")
+    async def local_privacy(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/users"):
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
     application.include_router(shell)
+    application.include_router(privacy_router)
     application.include_router(router)
     application.include_router(inference_router)
     application.include_router(checkin_router)
@@ -84,7 +96,7 @@ npm run build</pre>
 
 @shell.get("/health")
 def health():
-    return {"status": "ok", "project": "Bearing", "phase": 4, "version": __version__}
+    return {"status": "ok", "project": "Bearing", "phase": 5, "version": __version__}
 
 
 @shell.get("/api/contracts")

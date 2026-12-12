@@ -111,7 +111,9 @@ def confirm(user_id: UUID, body: ConfirmationRequest, request: Request) -> Confi
     today = state.today()
     with state.store.transaction(write=True) as connection:
         user = _capture_user(connection, user_id, today)
-        return state.ingestion.confirm(connection, user, body, today)
+        result = state.ingestion.confirm(connection, user, body, today)
+    state.ingestion.discard_confirmed(body.preview_id)
+    return result
 
 
 @router.get("/{user_id}/imports", tags=["Ingestion"])
