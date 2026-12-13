@@ -28,7 +28,8 @@ TEXT_DATE = re.compile(
 )
 DELIMITERS = ",;\t"
 SYMPTOMS = {
-    "acne", "bloating", "cramps", "fatigue", "headache", "mood_changes", "night_sweats",
+    "heavy_training", "restricted_eating", "missed_three_periods", "no_period_three_months",
+    "low_mood", "high_stress", "irregular_cycles", "dizziness", "acne", "bloating", "cramps", "fatigue", "headache", "mood_changes", "night_sweats",
     "pain", "poor_sleep", "sleep_disruption", "tiredness", "hot_flashes",
 }
 ALIASES = {

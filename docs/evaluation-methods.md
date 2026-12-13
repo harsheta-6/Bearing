@@ -38,3 +38,15 @@ Four starts supply three completed lengths and an open marker. Automated checks 
 In an isolated fictional profile, adding four dates updated the strip on the save screen. Returning to the overview showed confirmed lengths of 28, 29, 30 and 41 days, an open start, a previously dismissed unknown gap and two approximate intervals. At a 390 × 844 browser viewport the newest bars were visible and the 41-day bar was marked longer than the previous 28–30 days. The accessibility tree listed dates, lengths and uncertainties in chronological order. The invented example displayed its own history.
 
 The age bands are illustrative and await clinical review. The five-second test with new participants, physical-device testing and spoken screen-reader testing remain outstanding.
+
+### Educational reading and weekly examples
+
+The Windows production build, 104 Python tests, eight existing frontend tests and whitespace check passed. Starlette emitted one AnyIO deprecation warning. The library tests exercise source requirements, hidden drafts, reviewer metadata, teen and dietary exclusions, the 28-day window, PCOS and cramp coverage, sleep and stress topics, missed periods with training, and heavy flow with tiredness while local plans remain empty.
+
+The in-app browser used an isolated SQLite profile. Opening the seed cycling question showed its research link. Selecting the missed-period context replaced the reading list with a single clinician discussion item. The changing-cycles example displayed three food ideas, two movement ideas and one watch item. All six explanations opened and included sources, check dates and pending notices. The final PCOS ranking adjustment was verified by an automated test.
+
+Reading filters are transient. A logging gap alone cannot establish a missed period. Topic selection uses structured records and explicit input, without interpreting arbitrary notes. No specialist approval, real-world clinical evaluation, physical-phone test or independent evidence grading was performed. See the [content audit](content-audit.md) for source limitations.
+
+### Weekly page compatibility
+
+The production build and all nine frontend tests passed. The weekly page regression test renders older cards without myth or source-check metadata, and a mixed response that includes both card formats. FastAPI served the rebuilt assets and returned six current weekly cards in a test with an isolated database. This check used a render test and the API. The user's browser session was not tested.

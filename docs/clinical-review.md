@@ -24,4 +24,4 @@ Source checks are recorded in [the evidence review](evidence-review.md), includi
 
 Record exact content/version, source URL/DOI, cited passage or section, population, reviewer identity/qualification, decision, reviewed date and limitations. Unverified entries stay disabled. A citation alone is not qualified review. A software test passing is not clinical review.
 
-The [content audit](content-audit.md) rechecks all eight registry references, maps the 16 demo knowledge entries and four candidate rules, and records unresolved wording and applicability issues. C01–C13 remain open. The [synthetic evaluation](evaluation.md) provides no clinical validation.
+The [content audit](content-audit.md) covers the educational library, seven myth checks, 16 archived drafts and candidate rules. All 66 educational entries still need qualified review. C01–C13 remain open. The [synthetic evaluation](evaluation.md) provides no clinical validation.

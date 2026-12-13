@@ -3,9 +3,10 @@
 from datetime import datetime
 from uuid import uuid4
 
-from app.contracts import Alert, KnowledgeBaseEntry, Stage
+from app.contracts import Alert, Stage
 from app.intelligence.config import IntelligenceConfig
-from app.intelligence.features import Features, SYMPTOM_ALIASES
+from app.intelligence.features import Features
+from app.intelligence.library import Reading, select, topics
 from app.intelligence.invented import DemoCues
 
 
@@ -45,26 +46,18 @@ def demo_alerts(
 
 def retrieve_plan(
     features: Features, stage: Stage, config: IntelligenceConfig,
-) -> list[KnowledgeBaseEntry]:
-    age = features.context.age
-    diet = features.context.diet or "vegan"
-    eligible = [
-        item for item in config.knowledge.entries
-        if stage in item.stage_tags and age >= item.min_age
-        and (item.max_age is None or age <= item.max_age)
-        and (age >= 18 or item.adolescent_safe)
-        and (not item.dietary_tags or diet in item.dietary_tags)
-        and (not item.symptom_triggers or any(
-            SYMPTOM_ALIASES.get(name, name) in features.symptoms for name in item.symptom_triggers
-        ))
-    ]
-    eligible.sort(key=lambda item: (
-        not any(SYMPTOM_ALIASES.get(name, name) in features.symptoms for name in item.symptom_triggers),
-        -item.priority, item.id,
-    ))
+) -> list[Reading]:
+    signals = topics(features.recent_events, features.snapshot.as_of_date, features.context.age,
+                     "pcos" in features.context.confounders)
+    eligible = select(config.library, signals, features.context.age, features.context.diet, stage)
     plan = []
     for category, limit in (("food", 3), ("movement", 2), ("watch", 1)):
-        selected = [item for item in eligible if item.category == category][:limit]
-        plan.extend(KnowledgeBaseEntry.model_validate(item.model_dump(exclude={"source_id", "priority"}))
-                    for item in selected)
+        candidates = [item for item in eligible if item.category == category]
+        first_by_topic = {}
+        for item in candidates:
+            if item.symptom_triggers:
+                first_by_topic.setdefault(item.symptom_triggers[0], item)
+        distinct = list(first_by_topic.values())
+        ordered = distinct + [item for item in candidates if item not in distinct]
+        plan.extend(ordered[:limit])
     return plan

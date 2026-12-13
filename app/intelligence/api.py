@@ -1,14 +1,17 @@
 """Separate interfaces for stored assessments and closed synthetic scenarios."""
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
 
-from app.api import require_user
-from app.contracts import FeatureSnapshot
+from app.api import require_capture_user, require_user
+from app.contracts import Contract, FeatureSnapshot
 from app.intelligence.engine import evaluate, evaluate_demo
+from app.intelligence.library import Reading, select, topics
 from app.intelligence.models import CurrentInferenceRequest, DemoInferenceRequest, InferenceRun
 from app.intelligence.persistence import get_run, get_snapshot, save_run
+from app.profiles import age_at
 from app.storage import get_contexts, get_events, get_gap_resolutions
 
 router = APIRouter(prefix="/api", tags=["Inference"])
@@ -75,3 +78,24 @@ def snapshot(user_id: UUID, snapshot_id: UUID, request: Request) -> FeatureSnaps
 def _validate_query(request: Request) -> None:
     if request.query_params:
         raise HTTPException(status_code=422, detail="this endpoint does not accept query parameters")
+
+
+class ReadingFilters(Contract):
+    diet: Literal["vegan", "vegetarian", "omnivore"] | None = None
+    missed_with_training_or_restriction: bool = False
+
+
+@router.post("/users/{user_id}/reading", tags=["Education"])
+def reading(user_id: UUID, request: Request, filters: ReadingFilters) -> list[Reading]:
+    """Reading topics only. No stage prediction, plan, diagnosis or alert."""
+    state = request.app.state
+    today = state.today()
+    with state.store.transaction() as connection:
+        user = require_capture_user(connection, user_id, today)
+        contexts = {c.kind: c.value_json for c in get_contexts(connection, user_id)
+                    if c.valid_from <= today and (c.valid_to is None or today <= c.valid_to)}
+        age = age_at(user.dob, today)
+        signals = topics(get_events(connection, user_id), today, age, "pcos" in contexts.get("condition", []))
+        if filters.missed_with_training_or_restriction:
+            signals.add("care")
+        return select(state.intelligence.library, signals, age, filters.diet or contexts.get("diet"))

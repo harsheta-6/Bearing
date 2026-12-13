@@ -2,9 +2,23 @@
 
 Checked 12 December 2026. All clinical items remain pending. No qualified reviewer has signed off. The [review register](clinical-review.md) tracks C01–C13. The source registry retains its original check dates. This page records the subsequent source checks and remaining decisions.
 
-## Knowledge base
+## Educational library
 
-All 16 entries in `config/demo_kb.yaml` are disabled for ordinary profiles. The evidence tag describes the basis of the general idea. It does not validate the trigger, ordering, quantity, age filter, wording or personal suitability.
+The [active catalog](../config/library.yaml) contains 66 entries and seven myth checks. Source checks on 13 December 2026 used public guidance, research abstracts and fact sheets, including indexed excerpts where full pages were unavailable. These checks establish traceability only. A clinician or dietitian still needs to review the claims, age and diet filters, cautions and topic matching.
+
+| Topic | References and limits |
+| --- | --- |
+| Iron and bleeding | [NIH iron fact sheet](https://ods.od.nih.gov/factsheets/iron-consumer/) and [NHS heavy periods](https://www.nhs.uk/conditions/heavy-periods/). Matching records never establishes a deficiency. |
+| Bones and activity | [NIH calcium](https://ods.od.nih.gov/factsheets/Calcium-Consumer/), [NIH vitamin D](https://ods.od.nih.gov/factsheets/VitaminD-Consumer/) and [WHO activity guidance](https://www.who.int/europe/publications/i/item/9789240014886). Practical examples still require review for individual suitability. |
+| Pain and PCOS | [Cochrane exercise review](https://www.cochrane.org/evidence/CD004142_exercise-dysmenorrhoea) and [international PCOS guideline](https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534/). PCOS is declared only. |
+| Sleep and temperature | [CDC sleep habits](https://www.cdc.gov/sleep/about/index.html) and [NHS menopause self-care](https://www.nhs.uk/conditions/menopause-and-perimenopause/things-you-can-do/). These sources do not validate any individual trigger. |
+| Training and missed periods | [NHS missed periods](https://www.nhs.uk/symptoms/missed-or-late-periods/) and [AAP sports education](https://www.healthychildren.org/english/health-issues/injuries-emergencies/sports-injuries/pages/female-athlete-triad.aspx). The filter uses explicit information only. |
+
+The catalog groups 14 adolescent, 17 reproductive, 18 midlife and 17 shared entries. Each card carries its own source and check date. Strong indicates guideline support, Some evidence indicates limited research, and Common advice covers practical suggestions without a direct trial of the particular action. Myth labels describe the basis for the explanation, not an endorsement of the claim. The catalog includes direct links for all seven questions.
+
+## Archived draft knowledge base
+
+All 16 entries in `config/demo_kb.yaml` are retained as hidden drafts and excluded from both local and example selection. The evidence tag describes the basis of the general idea. It does not validate the trigger, ordering, quantity, age filter, wording or personal suitability.
 
 | Source and section checked | Demo entry IDs | Findings and review needs |
 | --- | --- | --- |

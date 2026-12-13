@@ -1,0 +1,819 @@
+sources:
+  iron: https://ods.od.nih.gov/factsheets/iron-consumer/
+  calcium: https://ods.od.nih.gov/factsheets/Calcium-Consumer/
+  vitd: https://ods.od.nih.gov/factsheets/VitaminD-Consumer/
+  sleep: https://www.cdc.gov/sleep/about/index.html
+  food: https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/
+  menopause: https://www.nhs.uk/conditions/menopause-and-perimenopause/things-you-can-do/
+  pain: https://www.nhs.uk/symptoms/period-pain/
+  heavy: https://www.nhs.uk/conditions/heavy-periods/
+  miss: https://www.nhs.uk/symptoms/missed-or-late-periods/
+  pcos: https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534/
+  sport: https://www.healthychildren.org/english/health-issues/injuries-emergencies/sports-injuries/pages/female-athlete-triad.aspx?form=HealthyChildren
+  mood: https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/
+  exercise: https://www.cochrane.org/evidence/CD004142_exercise-dysmenorrhoea
+  who: https://www.who.int/europe/publications/i/item/9789240014886
+  heart: https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/nutrition-basics/suggested-servings-from-each-food-group
+  teen: https://www.niddk.nih.gov/health-information/weight-management/take-charge-health-guide-teenagers
+myths:
+- question: Should I train and eat by cycle phase?
+  answer: Exercise studies show small, variable differences. They do not establish a universal training or meal schedule.
+  strength: Some evidence
+  links:
+  - teen_minutes
+  - adult_walk
+  - regular_strength
+  - active_trip
+  url: https://pubmed.ncbi.nlm.nih.gov/32661839/
+  checked_at: '2026-12-13'
+- question: Does seed cycling balance hormones?
+  answer: Small studies suggest possible benefits, but they do not establish that rotating seeds reliably balances hormones.
+  strength: Some evidence
+  links:
+  - pcos_plate
+  - wholegrain
+  - teen_energy
+  url: https://pubmed.ncbi.nlm.nih.gov/41018334/
+  checked_at: '2026-12-13'
+- question: Do detox teas fix periods?
+  answer: Cleanses have no established role in correcting periods. Some products can cause dehydration or other harm.
+  strength: Common advice
+  links:
+  - water
+  - adult_irregular
+  - teen_water
+  url: https://www.nccih.nih.gov/health/detoxes-and-cleanses-what-you-need-to-know
+  checked_at: '2026-12-13'
+- question: Does apple cider vinegar treat PCOS?
+  answer: A study of seven people cannot establish vinegar as a treatment. Ask a clinician about better studied options.
+  strength: Some evidence
+  links:
+  - pcos_activity
+  - pcos_flex
+  url: https://pubmed.ncbi.nlm.nih.gov/23666047/
+  checked_at: '2026-12-13'
+- question: Should I avoid hair washing or activity during periods?
+  answer: You can wash your hair as usual. Gentle movement is an option if comfortable.
+  strength: Common advice
+  links:
+  - gentle_period_movement
+  - teen_cramps
+  - cramp_help
+  url: https://www.unicef.org/indonesia/media/2796/file/Aksi-Bergizi-Student-2019.pdf#page=117
+  additional: https://www.nhs.uk/symptoms/period-pain/
+  checked_at: '2026-12-13'
+- question: Are soy foods harmful in midlife?
+  answer: Ordinary soy foods are generally well tolerated unless you have an allergy. Effects on hot flushes are uncertain.
+  strength: Some evidence
+  links:
+  - bone_tofu
+  - bone_protein
+  url: https://www.nccih.nih.gov/health/soy
+  checked_at: '2026-12-13'
+- question: Will herbal supplements stop hot flushes?
+  answer: Results vary and some products interact with medicines. Check with a clinician before use.
+  strength: Some evidence
+  links:
+  - cool_drink
+  - cool_room
+  - evening_drink
+  url: https://www.nccih.nih.gov/health/menopausal-symptoms-in-depth
+  checked_at: '2026-12-13'
+entries:
+- id: school_iron
+  category: food
+  title: Pack a bean wrap
+  body: Add beans and sweet peppers to a lunch wrap.
+  rationale: Peppers supply vitamin C to help absorb plant iron.
+  source: iron
+  group: teen
+  trigger: heavy
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: breakfast
+  category: food
+  title: Make breakfast portable
+  body: Pair wholegrain toast with peanut butter and a banana.
+  rationale: A morning meal supplies energy for school.
+  source: teen
+  group: teen
+  trigger: fatigue
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: sports_fuel
+  category: food
+  title: Plan a snack after practice
+  body: Pack a sandwich or fruit and soy yogurt for after sport.
+  rationale: Growing bodies need energy for recovery as well as activity.
+  source: sport
+  group: teen
+  trigger: training
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_calcium
+  category: food
+  title: Find calcium at lunch
+  body: Try calcium-set tofu in a rice bowl.
+  rationale: Calcium helps build bone during growth.
+  source: calcium
+  group: teen
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_dairy
+  category: food
+  title: Add yogurt to fruit
+  body: If you eat dairy, serve plain yogurt with fruit you enjoy.
+  rationale: Dairy supplies calcium for developing bones.
+  source: calcium
+  group: teen
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+  diets:
+  - omnivore
+  - vegetarian
+- id: teen_water
+  category: food
+  title: Bring a refillable bottle
+  body: Refill your bottle before PE and drink during breaks.
+  rationale: Water replaces fluid lost during sport.
+  source: teen
+  group: teen
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_energy
+  category: food
+  title: Keep a starchy staple
+  body: Build a meal with rice, potatoes or wholegrain bread.
+  rationale: Starchy foods provide energy for growth and activity.
+  source: food
+  group: teen
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_minutes
+  category: movement
+  title: Build activity into the week
+  body: Work toward an average of 60 minutes of moderate to vigorous movement daily across the week.
+  rationale: Regular activity supports fitness and bone development.
+  source: who
+  group: teen
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_game
+  category: movement
+  title: Make movement social
+  body: Invite a friend to dance or play a game outside.
+  rationale: Active play counts toward daily movement.
+  source: who
+  group: teen
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_bone
+  category: movement
+  title: Include bone-building play
+  body: If comfortable, try skipping or running games on three days a week.
+  rationale: Impact activities help strengthen growing bones.
+  source: who
+  group: teen
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_cramps
+  category: movement
+  title: Try an easy bike ride
+  body: Choose a short gentle ride if it feels comfortable.
+  rationale: Gentle activity can help with period discomfort.
+  source: pain
+  group: teen
+  trigger: cramps
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_sleep
+  category: watch
+  title: Protect sleep before school
+  body: For ages 13 to 17, leave room for 8 to 10 hours of sleep.
+  rationale: Adequate sleep supports attention and mood.
+  source: sleep
+  group: teen
+  trigger: sleep
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_help
+  category: watch
+  title: Notice missed school days
+  body: Tell a trusted adult or clinician if bleeding keeps you out of class.
+  rationale: Disruption to everyday life matters when discussing heavy periods.
+  source: heavy
+  group: teen
+  trigger: heavy
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: teen_rest
+  category: watch
+  title: Notice changes in recovery
+  body: Talk to a trusted adult and clinician about persistent tiredness or changing periods during sport.
+  rationale: Energy needs can increase as training increases.
+  source: sport
+  group: teen
+  trigger: training
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: pcos_plate
+  category: food
+  title: Choose familiar foods with PCOS
+  body: Build balanced meals around foods that suit your culture and budget.
+  rationale: Evidence does not favor one particular PCOS diet.
+  source: pcos
+  group: adult
+  trigger: pcos
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: pcos_flex
+  category: food
+  title: Keep meals flexible
+  body: Choose a sustainable meal routine with a dietitian if useful.
+  rationale: Flexible eating can accommodate individual needs without unnecessary exclusions.
+  source: pcos
+  group: adult
+  trigger: pcos
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_iron
+  category: food
+  title: Try a lentil lunch
+  body: Add lentils and tomatoes to rice or a wrap.
+  rationale: Tomatoes help the body absorb iron from lentils.
+  source: iron
+  group: adult
+  trigger: heavy
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_calcium
+  category: food
+  title: Try leafy greens with dinner
+  body: Add kale or bok choy to soup or a stir-fry.
+  rationale: These vegetables contribute calcium for bones.
+  source: calcium
+  group: adult
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_protein
+  category: food
+  title: Add protein to a staple
+  body: Serve dal with rice or chickpeas with bread.
+  rationale: Pulses provide protein and fibre.
+  source: food
+  group: adult
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_fish
+  category: food
+  title: Try fish as a protein option
+  body: Include salmon in a familiar meal if you eat fish.
+  rationale: Oily fish supplies unsaturated fats.
+  source: heart
+  group: adult
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+  diets:
+  - omnivore
+- id: adult_sleep
+  category: food
+  title: Move caffeine earlier
+  body: Swap an afternoon coffee for a caffeine-free drink.
+  rationale: Caffeine late in the day can disturb sleep.
+  source: sleep
+  group: adult
+  trigger: sleep
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_walk
+  category: movement
+  title: Spread activity through the week
+  body: Build toward 150 to 300 minutes of moderate activity a week, such as brisk walking.
+  rationale: Regular aerobic activity supports heart health.
+  source: who
+  group: adult
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: pcos_activity
+  category: movement
+  title: Choose movement you enjoy with PCOS
+  body: Pick an activity you can repeat, like walking or dancing.
+  rationale: No single exercise style has proven best for PCOS.
+  source: pcos
+  group: adult
+  trigger: pcos
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: pcos_break
+  category: movement
+  title: Break up long stretches of sitting
+  body: Stand or move for a short break between tasks if able.
+  rationale: Replacing sedentary time with movement can support metabolic health.
+  source: pcos
+  group: adult
+  trigger: pcos
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: pain_swim
+  category: movement
+  title: Try gentle swimming
+  body: Choose an easy swim if it feels good during your period.
+  rationale: Gentle exercise may ease cramps.
+  source: pain
+  group: adult
+  trigger: cramps
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_mood
+  category: movement
+  title: Make a small movement goal
+  body: Try a short walk with someone you trust.
+  rationale: Activity can support mood and a small goal can feel manageable.
+  source: mood
+  group: adult
+  trigger: stress
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_heat
+  category: watch
+  title: Use comfortable warmth
+  body: Try a warm bath or a wrapped heat pad and ask a pharmacist or clinician about pain relief if needed.
+  rationale: Warmth can ease period discomfort.
+  source: pain
+  group: adult
+  trigger: cramps
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_irregular
+  category: watch
+  title: Bring your dates to a visit
+  body: Ask a clinician about three missed periods in a row.
+  rationale: Changes in timing can have several explanations.
+  source: miss
+  group: adult
+  trigger: irregular
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: pcos_sleep
+  category: watch
+  title: Mention unrefreshing sleep
+  body: Discuss snoring with daytime tiredness with a clinician.
+  rationale: Sleep problems merit assessment in people with PCOS.
+  source: pcos
+  group: adult
+  trigger: pcos
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: adult_stress
+  category: watch
+  title: Share persistent low mood
+  body: Talk to someone you trust and seek professional support if low mood lasts.
+  rationale: Support can help when everyday tasks feel difficult.
+  source: mood
+  group: adult
+  trigger: stress
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: bone_tofu
+  category: food
+  title: Check how tofu is made
+  body: Look for calcium sulfate on the tofu label.
+  rationale: Calcium content varies with the setting agent.
+  source: calcium
+  group: mid
+  trigger: bone
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: bone_d
+  category: food
+  title: Look for vitamin D in fortified foods
+  body: Check a plant drink or cereal label for vitamin D.
+  rationale: Vitamin D helps the body absorb calcium.
+  source: vitd
+  group: mid
+  trigger: bone
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: bone_protein
+  category: food
+  title: Include protein at lunch
+  body: Add beans, lentils or tofu to a grain bowl.
+  rationale: Protein helps maintain and repair body tissues.
+  source: food
+  group: mid
+  trigger: bone
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: bone_dairy
+  category: food
+  title: Try milk or yogurt
+  body: If you eat dairy, pair fruit with yogurt or add milk to oats.
+  rationale: Dairy foods provide calcium.
+  source: calcium
+  group: mid
+  trigger: bone
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+  diets:
+  - omnivore
+  - vegetarian
+- id: bone_mushroom
+  category: food
+  title: Check the mushroom label
+  body: Look for mushrooms exposed to ultraviolet light.
+  rationale: UV exposure can increase vitamin D in mushrooms.
+  source: vitd
+  group: mid
+  trigger: bone
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: heart_oil
+  category: food
+  title: Choose an unsaturated oil
+  body: Use olive or sunflower oil when cooking vegetables.
+  rationale: Unsaturated fats fit a heart-healthy eating pattern.
+  source: heart
+  group: mid
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: heart_grain
+  category: food
+  title: Try a wholegrain side
+  body: Serve brown rice or wholegrain bread alongside dinner.
+  rationale: Whole grains add fibre to a heart-healthy meal.
+  source: heart
+  group: mid
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: cool_drink
+  category: food
+  title: Try a cool drink
+  body: Keep water nearby when hot flushes are bothersome.
+  rationale: Cool drinks can make a flush feel more manageable.
+  source: menopause
+  group: mid
+  trigger: sweats
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: evening_drink
+  category: food
+  title: Notice evening triggers
+  body: If alcohol or caffeine seems to trigger flushes, try a caffeine-free alternative.
+  rationale: Some people notice these drinks precede night sweats.
+  source: menopause
+  group: mid
+  trigger: sweats
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: regular_strength
+  category: movement
+  title: Make room for strength work
+  body: Work major muscle groups on two or more days a week with suitable resistance.
+  rationale: Strength work helps maintain muscle function.
+  source: who
+  group: mid
+  trigger: bone
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: mid_walk
+  category: movement
+  title: Try weight-bearing activity
+  body: Take a walk or dance to a favourite song if comfortable.
+  rationale: Weight-bearing activity supports bone health.
+  source: menopause
+  group: mid
+  trigger: bone
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: mid_heart
+  category: movement
+  title: Find a steady aerobic rhythm
+  body: Build toward 150 to 300 minutes of moderate activity across the week.
+  rationale: Aerobic movement supports cardiovascular health.
+  source: who
+  group: mid
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: mid_relax
+  category: movement
+  title: Try gentle yoga
+  body: Choose a comfortable yoga routine and adapt the poses.
+  rationale: Relaxation and movement can help manage stress.
+  source: menopause
+  group: mid
+  trigger: stress
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: mid_social
+  category: movement
+  title: Arrange a walk with a friend
+  body: Choose a nearby route and a time that works for both of you.
+  rationale: Company and activity can support mood.
+  source: mood
+  group: mid
+  trigger: stress
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: cool_room
+  category: watch
+  title: Keep the bedroom cool
+  body: Use lighter bedding and ask a clinician about treatment options if sweats keep waking you.
+  rationale: A cooler environment may make night sweats easier to manage.
+  source: menopause
+  group: mid
+  trigger: sweats
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: mid_sleep
+  category: watch
+  title: Keep a consistent wake time
+  body: Try waking at a similar time on weekends.
+  rationale: Regular timing supports sleep habits.
+  source: sleep
+  group: mid
+  trigger: sleep
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: mid_mood
+  category: watch
+  title: Talk about mood changes
+  body: Tell a clinician if changes in mood affect daily life.
+  rationale: Support is available for mood changes during the menopause transition.
+  source: menopause
+  group: mid
+  trigger: stress
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: mid_rest
+  category: watch
+  title: Make time for rest
+  body: Set aside a quiet break in a busy day.
+  rationale: Rest and relaxation can help manage symptoms.
+  source: menopause
+  group: mid
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: iron_pair
+  category: food
+  title: Pair plant iron with vitamin C
+  body: Try lentils with lemon or beans with peppers. Ask a clinician about recurring heavy bleeding and tiredness.
+  rationale: Vitamin C helps the body absorb iron from plant foods.
+  source: iron
+  group: all
+  trigger: iron
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+  additional_source: heavy
+- id: iron_food
+  category: food
+  title: Explore iron-rich staples
+  body: Try beans or an iron-fortified cereal you enjoy.
+  rationale: Heavy periods can increase the risk of iron deficiency.
+  source: iron
+  group: all
+  trigger: heavy
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: water
+  category: food
+  title: Keep water within reach
+  body: Have a glass of water with meals and refill it during the day.
+  rationale: Regular drinks help maintain hydration.
+  source: food
+  group: all
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: variety
+  category: food
+  title: Add a colourful side
+  body: Choose fresh, frozen or canned vegetables with a meal.
+  rationale: Different vegetables supply different nutrients.
+  source: food
+  group: all
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: wholegrain
+  category: food
+  title: Try a wholegrain breakfast
+  body: Make oats with fruit or try wholegrain toast.
+  rationale: Whole grains contribute fibre.
+  source: food
+  group: all
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: pulses
+  category: food
+  title: Mix beans into soup
+  body: Stir chickpeas or beans into a familiar soup.
+  rationale: Pulses add fibre and protein.
+  source: food
+  group: all
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: fruit
+  category: food
+  title: Keep a fruit snack handy
+  body: Pack a piece of fruit for a break.
+  rationale: Fruit adds variety and vitamins.
+  source: food
+  group: all
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: gentle_period_movement
+  category: movement
+  title: Move gently if it feels good
+  body: Try a comfortable walk or gentle stretching.
+  rationale: Exercise may ease period pain, although the research is uncertain.
+  source: exercise
+  group: all
+  trigger: cramps
+  evidence_level: emerging_evidence
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: active_trip
+  category: movement
+  title: Make a short trip active
+  body: Walk or cycle part of a familiar route if safe.
+  rationale: Active travel contributes to regular activity.
+  source: who
+  group: all
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: active_break
+  category: movement
+  title: Move between tasks
+  body: Take a short movement break after sitting.
+  rationale: Replacing sitting with activity supports health.
+  source: who
+  group: all
+  trigger: '-'
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: sleep_activity
+  category: movement
+  title: Try daytime activity
+  body: Choose a little movement during daylight hours.
+  rationale: Regular activity can support better sleep.
+  source: sleep
+  group: all
+  trigger: sleep
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: heavy_help
+  category: watch
+  title: Talk about recurring heavy flow
+  body: Tell a clinician about repeated heavy bleeding with tiredness or dizziness and ask about checking iron.
+  rationale: Heavy bleeding can be associated with anaemia.
+  source: heavy
+  group: all
+  trigger: iron
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: cramp_help
+  category: watch
+  title: Try warmth for cramps
+  body: Use a warm bath or wrapped hot water bottle. Ask a pharmacist or clinician if pain continues.
+  rationale: Heat can help relieve period pain.
+  source: pain
+  group: all
+  trigger: cramps
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: sleep_routine
+  category: watch
+  title: Try a quiet bedtime routine
+  body: Turn screens off before bed and keep a regular sleep schedule.
+  rationale: A consistent routine can make falling asleep easier.
+  source: sleep
+  group: all
+  trigger: sleep
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: mood_help
+  category: watch
+  title: Reach out for support
+  body: Talk to a trusted person and seek help if low mood continues.
+  rationale: Talking can help you find support.
+  source: mood
+  group: all
+  trigger: stress
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: sleep_space
+  category: watch
+  title: Make your room restful
+  body: Keep your sleeping space quiet and comfortably cool.
+  rationale: A restful environment can support better sleep.
+  source: sleep
+  group: all
+  trigger: '-'
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+- id: care
+  category: watch
+  title: Discuss missed periods with a clinician
+  body: If you have missed three periods in a row, arrange a medical appointment soon and mention changes in training
+    or eating.
+  rationale: Missed periods have several possible causes that need individual assessment.
+  source: miss
+  group: all
+  trigger: care
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-13'
+  additional_source: sport
+- id: adult_cool
+  category: watch
+  group: adult
+  source: sleep
+  trigger: sweats
+  title: Try a cool sleeping space
+  body: Keep the bedroom cool and talk to a clinician if night sweats keep interrupting sleep.
+  rationale: A comfortably cool room supports sleep.
+  evidence_level: general_wellness
+  checked_at: '2026-12-13'
+  review_status: source_checked

@@ -82,12 +82,12 @@ export function Overview({ run, profile, localHref }: OverviewProps) {
           </Disclosure>}
         </div>
         {run.synthetic && run.plan.length > 0 && <div className="plan-callout">
-          <div><h2>This week</h2><p>Illustrative food, movement and watch ideas linked to their sources.</p></div>
+          <div><h2>This week</h2><p>Three food ideas, two ways to move and one thing to watch.</p></div>
           <ButtonLink href={`#/example/${run.scenario}/plan?checkpoint=${run.checkpoint ?? "full"}`}>See the example plan</ButtonLink>
         </div>}
         {!run.synthetic && <div className="local-plan-note">
           <h2>This week</h2>
-          <p>Personal plans and clinical alerts are pending review. Your timeline is available now.</p>
+          <p>Personal plans and clinical alerts are disabled pending review. Browse the educational library below.</p>
         </div>}
       </div>
     </div>

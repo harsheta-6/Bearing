@@ -53,6 +53,12 @@ With **Changing cycles** selected, open **This week** and expand **Why this?** t
 
 The examples use fixed, invented histories. Imports only change the local profile. Local profiles show the timeline and cycle strip, while stage estimates, personal plans and clinical alerts remain disabled pending qualified review.
 
+## Explore the health library
+
+Use fictional data. On **Check-in**, record heavy flow and tiredness for today. Return to **Overview → Food, movement and wellbeing**. Open **Why this?** on the iron pairing entry to read the explanation, cautions, check date and sources. Browse by topic or choose a food preference. Filters last only for this visit.
+
+The local library matches educational reading to recent structured logs and declared context without estimating a stage. In **Explore an invented example → This week**, an eligible example has three food ideas, two movement ideas and one thing to watch. Related myth checks link to the evidence. Clinical review is pending for every item.
+
 ## Read the cycle strip
 
 On an empty fictional profile, choose **Add your last few periods** and paste these dates on separate lines.

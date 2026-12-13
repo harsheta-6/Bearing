@@ -186,3 +186,46 @@ def test_demo_brief_is_clearly_invented_single_page(api, scenario):
     text = reader.pages[0].extract_text()
     assert "INVENTED EXAMPLE" in text and "pending clinical review" in text
     assert "All people and observations are invented" in text
+
+
+def test_reading_matches_logs_without_enabling_assessment(api):
+    client, clock = api
+    root = profile(client, condition_context=["pcos"])
+    body = checkin(flow="heavy", symptoms=[{"name": "tiredness", "severity": 3}])
+    assert client.post(root + "/checkins", json=body).is_success
+    items = client.post(root + "/reading", json={}).json()
+    ids = [item["id"] for item in items]
+    assert ids[:2] == ["iron_pair", "heavy_help"]
+    assert {"pcos_plate", "pcos_activity", "regular_strength", "bone_d", "bone_protein"} <= set(ids)
+    assert "adult_fish" not in ids and "teen_sleep" not in ids
+    assert all(i["source_citation"].startswith("https://") and i["checked_at"] for i in items)
+    assert all(i["source_status"] == "source_checked" and not i["enabled"] for i in items)
+    assert client.get(root + "/overview").json()["plan"] == []
+    pause = client.post(root + "/reading", json={"missed_with_training_or_restriction": True}).json()
+    assert [item["id"] for item in pause] == ["care"]
+    clock[0] = date(2027, 1, 12)
+    later = client.post(root + "/reading", json={"diet": "omnivore"}).json()
+    assert "adult_fish" in {i["id"] for i in later}
+    assert "iron_pair" not in {i["id"] for i in later}
+
+
+def test_education_boundaries(api):
+    client, _ = api
+    teen = profile(client, dob="2011-01-01")
+    assert client.post(teen + "/checkins", json=checkin()).is_success
+    items = client.post(teen + "/reading", json={}).json()
+    assert all(i["adolescent_safe"] and "adolescent" in i["stage_tags"] for i in items)
+    assert "gentle_period_movement" in {i["id"] for i in items}
+    assert "pcos_plate" not in {i["id"] for i in items}
+    for name in ("heavy_training", "missed_three_periods"):
+        assert client.post(teen + "/events", json={
+            "type": "symptom", "event_date": "2026-12-11", "payload_json": {"name": name},
+        }).is_success
+    assert [i["id"] for i in client.post(teen + "/reading", json={}).json()] == ["care"]
+    other = profile(client)
+    assert client.post(other + "/checkins", json=checkin(
+        answers={"sleep": 1, "stress": 5}, symptoms=[{"name": "night_sweats", "severity": 3}],
+    )).is_success
+    ids = [i["id"] for i in client.post(other + "/reading", json={}).json()]
+    assert {"cool_room", "evening_drink", "sleep_routine", "mood_help"} <= set(ids)
+    assert "care" not in ids

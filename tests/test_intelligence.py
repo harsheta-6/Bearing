@@ -110,6 +110,8 @@ def test_prior_only_sparse_and_posterior_margin_cap(client):
 
 
 def test_condition_specific_plan_items_need_the_observed_symptom(client):
+    pcos = _demo(client, "reproductive_pcos")
+    assert {"gentle_period_movement", "pcos_activity"} <= {item["id"] for item in pcos["plan"]}
     hero = _demo(client, "hero")
     assert "cramps" not in hero["snapshot"]["features_json"]["observed_symptom_days"]
     assert "gentle_period_movement" not in {item["id"] for item in hero["plan"]}
@@ -289,3 +291,25 @@ def test_model_reproduction_split_direction_and_runtime_digest(tmp_path):
     changed_quality = foundation["quality"] | {"version": "untrained-mismatch"}
     with pytest.raises(ValueError, match="training configuration"):
         load_intelligence_config(CONFIG_DIR, foundation | {"quality": changed_quality})
+
+
+def test_library_sources_and_review_gates():
+    from app.intelligence.library import Reading, load_library
+
+    data = yaml.safe_load((CONFIG_DIR / "library.yaml").read_text(encoding="utf-8"))
+    items = load_library(data)
+    assert 60 <= len(items) <= 80
+    assert len({m.question for item in items for m in item.myths}) == 7
+    assert all(i.checked_at and i.cautions and i.source_citation.startswith("https://") for i in items)
+    assert all(not i.enabled and i.review_status == "pending" for i in items)
+    approved = items[0].model_dump() | {"source_status": "clinician_approved", "review_status": "reviewed"}
+    for bad in [{}, {"reviewer": "  "}, {"reviewer": "Test"}]:
+        with pytest.raises(ValidationError):
+            Reading.model_validate(approved | bad)
+    with pytest.raises(ValidationError):
+        Reading.model_validate(items[0].model_dump() | {"body": "Skip meals"})
+    data["entries"].append({"review_status": "draft"})
+    assert len(load_library(data)) == len(items)
+    data["entries"][0]["source"] = "unknown"
+    with pytest.raises(ValueError):
+        load_library(data)

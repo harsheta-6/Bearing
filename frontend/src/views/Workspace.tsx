@@ -6,6 +6,7 @@ import type { CycleView, InferenceRun, Profile, Timeline } from "../api/types";
 import { Button, ButtonLink, Icon, Message, ScreenStatus } from "../components/common";
 import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase, wordCount } from "../display";
 import type { LocalRoute } from "../route";
+import { ReadingLibrary } from "./Plan";
 import { Capture } from "./Capture";
 import { GapCard } from "./GapForm";
 import { Checkin } from "./Checkin";
@@ -88,6 +89,7 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
           <Overview run={run} profile={profile} localHref="#/local" />
           <div className="local-actions"><ButtonLink href="#/local/checkin/weekly">Add a check-in</ButtonLink><ButtonLink variant="secondary" href="#/local/checkin/monthly">Review this month</ButtonLink></div>
         </>}
+        {timeline.events.length > 0 && <ReadingLibrary key={id + revision} id={id} />}
         {timeline.events.length > 0 && <BriefCard id={id} />}
       </>}
   </div>;

@@ -10,6 +10,7 @@ import type {
   Event,
   GapResolutionRequest,
   InferenceRun,
+  KnowledgeBaseEntry,
   LoggingPrompt,
   OnboardingRequest,
   Preview,
@@ -163,6 +164,11 @@ export const api = {
   },
   cycles(id: string, signal?: AbortSignal): Promise<CycleView[]> {
     return request(`${profilePath(id)}/cycles`, { signal });
+  },
+  reading(id: string, diet: string, pause: boolean, signal: AbortSignal): Promise<KnowledgeBaseEntry[]> {
+    return request(`${profilePath(id)}/reading`, json("POST", {
+      diet: diet || null, missed_with_training_or_restriction: pause,
+    }, signal));
   },
   overview(id: string, signal?: AbortSignal): Promise<InferenceRun> {
     return request(`${profilePath(id)}/overview`, { signal });

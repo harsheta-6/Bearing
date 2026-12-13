@@ -188,7 +188,22 @@ export interface InferenceResult {
   result_json: InferenceOutput;
 }
 
+export interface Myth {
+  question: string;
+  answer: string;
+  url: string;
+  additional: string | null;
+  strength: string;
+  checked_at: string;
+}
+
 export interface KnowledgeBaseEntry {
+  myths?: Myth[];
+  additional_source?: string | null;
+  source_status?: "source_checked" | "clinician_approved";
+  checked_at?: string;
+  reviewer?: string | null;
+  reviewed_at?: string | null;
   id: string;
   category: "food" | "movement" | "watch";
   title: string;

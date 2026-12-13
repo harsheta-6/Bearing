@@ -5,6 +5,7 @@ from pathlib import Path
 
 import yaml
 
+from app.intelligence.library import Reading, load_library
 from app.intelligence.features import feature_config_digest
 from app.intelligence.model import ModelArtifact, digest
 from app.intelligence.models import DemoKnowledgeBase, DemoRules, EvidenceSource, EvidenceSources
@@ -16,6 +17,7 @@ class IntelligenceConfig:
     sources: dict[str, EvidenceSource]
     rules: DemoRules
     knowledge: DemoKnowledgeBase
+    library: list[Reading]
     model: ModelArtifact
     ordinary_digest: str
     demo_digest: str
@@ -34,6 +36,7 @@ def load_intelligence_config(folder: Path, foundation: dict) -> IntelligenceConf
         if item.source_id is not None and item.source_id not in sources:
             raise ValueError(f"unknown evidence source {item.source_id}")
 
+    library = load_library(_yaml(folder, "library"))
     raw_knowledge = _yaml(folder, "demo_kb")
     knowledge = DemoKnowledgeBase.model_validate(
         raw_knowledge | {"entries": [_attach_source(item, sources) for item in raw_knowledge["entries"]]},
@@ -49,9 +52,10 @@ def load_intelligence_config(folder: Path, foundation: dict) -> IntelligenceConf
     demo_digest = digest({
         "ordinary_digest": ordinary_digest, "sources": registry.model_dump(mode="json"),
         "rules": rules.model_dump(mode="json"), "knowledge": knowledge.model_dump(mode="json"),
+        "library": [item.model_dump(mode="json") for item in library],
         "model_digest": artifact.artifact_digest,
     })
-    return IntelligenceConfig(foundation["quality"], sources, rules, knowledge, artifact,
+    return IntelligenceConfig(foundation["quality"], sources, rules, knowledge, library, artifact,
                               ordinary_digest, demo_digest)
 
 

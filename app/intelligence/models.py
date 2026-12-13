@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import Field, HttpUrl, model_validator
 
 from app.contracts import Alert, Contract, FeatureSnapshot, InferenceResult, KnowledgeBaseEntry
+from app.intelligence.library import Reading
 
 Scenario = Literal[
     "hero", "hero_hormonal", "hero_copper", "reproductive_pcos", "sparse", "adolescent",
@@ -46,7 +47,7 @@ class InferenceRun(Contract):
     snapshot: FeatureSnapshot
     result: InferenceResult
     model: ModelExplanation | None = None
-    plan: list[KnowledgeBaseEntry] = Field(default_factory=list)
+    plan: list[Reading] = Field(default_factory=list)
     alerts: list[Alert] = Field(default_factory=list)
     config_digest: str
     decision_context: DecisionContext | None = None
@@ -103,6 +104,7 @@ class DemoRules(Contract):
 
 
 class DemoKnowledgeEntry(KnowledgeBaseEntry):
+    status: Literal["draft"] = "draft"
     source_id: str
     priority: int = Field(ge=0, le=100)
     review_status: Literal["pending"] = "pending"
