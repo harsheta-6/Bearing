@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api } from "../api/client";
 import type { OnboardingRequest, Profile } from "../api/types";
-import { Button, ButtonLink, Dial, Message } from "../components/common";
+import { Button, ButtonLink, Message } from "../components/common";
 import { errorText, todayIso } from "../display";
 
 type Medication = NonNullable<OnboardingRequest["medication_context"]>[number];
@@ -115,7 +115,6 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
   }
 
   if (underage) return <section className="wizard scope-notice">
-    <Dial confidence={null} />
     <h1 ref={heading} tabIndex={-1}>Bearing supports ages 13 and up.</h1>
     <p>Your local profile hasn’t been saved. You can go back if you entered a different birth date than you meant to.</p>
     <div className="button-row">

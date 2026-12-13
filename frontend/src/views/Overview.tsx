@@ -1,7 +1,9 @@
+import { exampleIntervals } from "../cycleStrip";
+import { CycleStrip } from "../components/CycleStrip";
 import type { ReactNode } from "react";
-import type { FeatureSnapshot, InferenceOutput, InferenceRun, Profile } from "../api/types";
-import { ButtonLink, Dial, Disclosure, Icon, StageShape } from "../components/common";
-import { dateLabel, inputText, plainText, scopeMessages, stages, titleCase, wordCount } from "../display";
+import type { InferenceOutput, InferenceRun, Profile } from "../api/types";
+import { ButtonLink, Disclosure, Icon, StageShape } from "../components/common";
+import { inputText, plainText, scopeMessages, stages, titleCase } from "../display";
 
 export function Welcome({ hasProfile }: { hasProfile: boolean }) {
   return <div className="welcome">
@@ -17,7 +19,12 @@ export function Welcome({ hasProfile }: { hasProfile: boolean }) {
       <p className="metadata welcome-footnote">The example is preloaded. Your own records stay in a separate local workspace.</p>
     </div>
     <div className="welcome-graphic" aria-hidden="true">
-      <Dial confidence="medium" decorative />
+      <svg viewBox="0 0 360 210" width="100%">
+        <rect x="0" y="59" width="360" height="62" rx="6" fill="var(--color-page)" />
+        {[110, 118, 124, 104, 135, 163, 145].map((height, i) =>
+          <rect key={i} x={12 + i * 49} y={190 - height} width="32" height={height} rx="5"
+            className={i === 6 ? "strip-dashed" : i === 5 ? "strip-outside" : "strip-logged"} />)}
+      </svg>
     </div>
   </div>;
 }
@@ -38,75 +45,66 @@ type OverviewProps = {
 
 export function Overview({ run, profile, localHref }: OverviewProps) {
   const result = run.result.result_json;
-  const audit = run.snapshot.features_json;
-  return <div className="overview-grid">
-    <aside className="overview-sidebar" aria-label="Next step and data maturity">
-      {run.synthetic ? <div className="next-step">
-        <h2>Next step</h2>
-        <p>{result.what_would_help[0] ?? "Review the declared context in this example."}</p>
-        <ButtonLink variant="secondary" href={localHref}>{localHref === "#/local" ? "Open my local profile" : "Use my own data"}</ButtonLink>
-      </div> : <div className="next-step">
-        <h2>Next step</h2>
-        {numeric(audit.pending_gaps) > 0 ? <>
-          <p>Review a gap to tell Bearing whether a period start is missing.</p>
-          <ButtonLink href="#/local/timeline">Review gaps</ButtonLink>
-        </> : <>
-          <p>{numeric(audit.eligible_cycles) ? "Add another dated observation to build your record." : "Two distinct period starts let Bearing show the interval between them."}</p>
-          <ButtonLink href="#/local/add/date"><Icon name="plus" /> Add a period start</ButtonLink>
-        </>}
-      </div>}
-      <DataMeter snapshot={run.snapshot} maturity={result.maturity} />
-      {!run.synthetic && profile && <a className="text-link standalone-link" href="#/local/timeline">View my timeline</a>}
-    </aside>
-    <div className="overview-main">
-      <StageField result={result} synthetic={run.synthetic} />
-      <ExampleAlerts alerts={run.alerts} />
-      <div className="explanations">
-        <Disclosure title="Why this result?">
-          {result.contributions.length ? <ul className="reason-list">
-            {[...result.contributions].sort((left, right) => Math.abs(right.effect) - Math.abs(left.effect)).map((item) =>
-              <li key={item.feature}><strong>{featureLabel(item.feature)}</strong><p>{item.text.replaceAll("the simulated log-odds", "the example’s score")}</p></li>,
-            )}
-          </ul> : <p>{result.status === "estimated" ? "In this example the adolescent stage comes from the declared age range." : resultSummary(result, run.synthetic)}</p>}
-        </Disclosure>
-        <Disclosure title="Other explanations">
-          {run.synthetic && result.confounders_applied.length > 0 && <ul className="reason-list">
-            {result.confounders_applied.map((item) => <li key={item}>{confounderText[item] ?? titleCase(item)}</li>)}
-          </ul>}
-          <ul className="reason-list">
-            {result.limitations.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-        </Disclosure>
-        {result.what_would_help.length > 0 && <Disclosure title="What would help?">
-          <ul className="reason-list">{result.what_would_help.map((item) => <li key={item}>{item}</li>)}</ul>
-        </Disclosure>}
+  return <>
+    {run.synthetic && <CycleStrip example intervals={exampleIntervals(run.snapshot)} age={Number(run.snapshot.features_json.age)} />}
+    <div className="overview-grid">
+      <aside className="overview-sidebar" aria-label="Next step">
+        {run.synthetic ? <div className="next-step">
+          <h2>Next step</h2>
+          <p>{result.what_would_help[0] ?? "Review the declared context in this example."}</p>
+          <ButtonLink variant="secondary" href={localHref}>{localHref === "#/local" ? "Open my local profile" : "Use my own data"}</ButtonLink>
+        </div> : profile && <div className="next-step">
+          <ButtonLink href="#/local/add/text"><Icon name="plus" /> Add period dates</ButtonLink>
+          <a className="text-link standalone-link" href="#/local/timeline">View my timeline</a>
+        </div>}
+      </aside>
+      <div className="overview-main">
+        <StageField result={result} synthetic={run.synthetic} />
+        <ExampleAlerts alerts={run.alerts} />
+        <div className="explanations">
+          <Disclosure title="Why this result?">
+            {result.contributions.length ? <ul className="reason-list">
+              {[...result.contributions].sort((left, right) => Math.abs(right.effect) - Math.abs(left.effect)).map((item) =>
+                <li key={item.feature}><strong>{featureLabel(item.feature)}</strong><p>{item.text.replaceAll("the simulated log-odds", "the example’s score")}</p></li>,
+              )}
+            </ul> : <p>{result.status === "estimated" ? "In this example the adolescent stage comes from the declared age range." : resultSummary(result, run.synthetic)}</p>}
+          </Disclosure>
+          <Disclosure title="Other explanations">
+            {run.synthetic && result.confounders_applied.length > 0 && <ul className="reason-list">
+              {result.confounders_applied.map((item) => <li key={item}>{confounderText[item] ?? titleCase(item)}</li>)}
+            </ul>}
+            <ul className="reason-list">
+              {result.limitations.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          </Disclosure>
+          {run.synthetic && result.what_would_help.length > 0 && <Disclosure title="What would help?">
+            <ul className="reason-list">{result.what_would_help.map((item) => <li key={item}>{item}</li>)}</ul>
+          </Disclosure>}
+        </div>
+        {run.synthetic && run.plan.length > 0 && <div className="plan-callout">
+          <div><h2>This week</h2><p>Illustrative food, movement and watch ideas linked to their sources.</p></div>
+          <ButtonLink href={`#/example/${run.scenario}/plan?checkpoint=${run.checkpoint ?? "full"}`}>See the example plan</ButtonLink>
+        </div>}
+        {!run.synthetic && <div className="local-plan-note">
+          <h2>This week</h2>
+          <p>Personal plans and clinical alerts are pending review. Your timeline is available now.</p>
+        </div>}
       </div>
-      {run.synthetic && run.plan.length > 0 && <div className="plan-callout">
-        <div><h2>This week</h2><p>Illustrative food, movement and watch ideas linked to their sources.</p></div>
-        <ButtonLink href={`#/example/${run.scenario}/plan?checkpoint=${run.checkpoint ?? "full"}`}>See the example plan</ButtonLink>
-      </div>}
-      {!run.synthetic && <div className="local-plan-note">
-        <h2>This week</h2>
-        <p>Personal plans and clinical alerts are pending review. Your timeline is available now.</p>
-      </div>}
     </div>
-  </div>;
+  </>;
 }
 
 export function StageField({ result, synthetic }: { result: InferenceOutput; synthetic: boolean }) {
   const stage = result.top_stage;
-  const confidence = result.confidence;
   const heading = stage ? stages[stage] : "No stage estimate";
   return <section className={`stage-field${stage ? ` field--${stage}` : " field--neutral"}`} aria-label={heading}>
     <div className="stage-copy">
       <p className="stage-overline">{synthetic ? "Stage in this example" : "Your stage assessment"}</p>
       <h2>{stage && <StageShape stage={stage} />}{heading}</h2>
-      {confidence ? <>
-        <p className="confidence-label">{titleCase(confidence)} confidence</p>
-        <p className="stage-caption">{confidence === "low" ? "The wider wedge shows more uncertainty." : "The wedge shows the example’s level of confidence."}</p>
-      </> : <p className="stage-caption">{resultSummary(result, synthetic)}</p>}
+      <p className="stage-caption">{stage
+        ? result.confidence === "low" ? "This invented estimate is especially uncertain." : "An illustrative estimate awaiting clinical review."
+        : resultSummary(result, synthetic)}</p>
     </div>
-    <div className="stage-dial"><Dial confidence={confidence} /></div>
   </section>;
 }
 
@@ -117,42 +115,10 @@ function resultSummary(result: InferenceOutput, synthetic: boolean) {
   return synthetic ? "The available observations don’t support an example estimate." : "A reviewed model is pending. You can still build your timeline and see what you’ve logged.";
 }
 
-function numeric(value: unknown) {
-  return typeof value === "number" ? value : 0;
-}
-
 function featureLabel(value: string) {
   if (value === "vasomotor_signal") return "Hot flashes and night sweats";
   if (value === "sleep_disruption_signal") return "Interrupted sleep";
   return titleCase(value);
-}
-
-export function DataMeter({ snapshot, maturity }: { snapshot: FeatureSnapshot; maturity: InferenceOutput["maturity"] }) {
-  const audit = snapshot.features_json;
-  const levels = ["L0", "L1", "L2", "L3"];
-  const level = levels.indexOf(maturity);
-  const labels = ["Early record", "Taking shape", "More to compare", "Longer record"];
-  const effective = numeric(audit.effective_cycles);
-  const eligible = numeric(audit.eligible_cycles);
-  const recalled = numeric(audit.recalled_cycles);
-  const gaps = numeric(audit.pending_gaps);
-  return <section className="data-meter" aria-labelledby="data-meter-heading">
-    <h2 id="data-meter-heading">What the data supports</h2>
-    <div className="meter-segments" role="img" aria-label={`Data level ${maturity}, ${labels[level]}`}>
-      {levels.map((value, index) => <span key={value} className={index <= level ? "filled" : ""} />)}
-    </div>
-    <p className="meter-label"><strong>{maturity}</strong><span>{labels[level]}</span></p>
-    <p className="metadata">{wordCount(effective, "effective cycle")} in the current window.</p>
-    <dl className="meter-counts">
-      <div><dt>Completed intervals used</dt><dd>{eligible}</dd></div>
-      <div><dt>Intervals with a recalled date</dt><dd>{recalled}</dd></div>
-      <div><dt>Gaps awaiting review</dt><dd>{gaps}</dd></div>
-    </dl>
-    <Disclosure title="How this is counted">
-      <p>One completed interval counts as one cycle. An interval with a recalled date counts as half. Gaps awaiting review stay outside the count.</p>
-      <p className="metadata">Window through {dateLabel(snapshot.as_of_date, true)}.</p>
-    </Disclosure>
-  </section>;
 }
 
 export function ExampleAlerts({ alerts }: { alerts: InferenceRun["alerts"] }) {
@@ -178,7 +144,6 @@ export function ExampleAlerts({ alerts }: { alerts: InferenceRun["alerts"] }) {
 
 export function ScopeNotice({ profile, children }: { profile: Profile; children?: ReactNode }) {
   return <section className="scope-notice">
-    <Dial confidence={null} />
     <h1>Bearing doesn’t cover this life stage yet.</h1>
     <ul className="reason-list">
       {profile.scope_reasons.map((reason) => <li key={reason}>{scopeMessages[reason] ?? titleCase(plainText(reason))}</li>)}

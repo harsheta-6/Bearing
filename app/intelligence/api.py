@@ -34,7 +34,7 @@ def infer(
 
 @router.get("/users/{user_id}/overview")
 def overview(user_id: UUID, request: Request) -> InferenceRun:
-    """Compute the local data meter without retaining another copy of the history."""
+    """Summarize the local record without retaining another copy of the history."""
     return _current_run(user_id, request, persist=False)
 
 

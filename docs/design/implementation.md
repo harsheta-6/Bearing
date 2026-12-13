@@ -9,19 +9,15 @@ The supplied [HTML guideline](bearing-design-guideline.html) is the visual sourc
 - Petal `#F7B6C8` carries qualitative uncertainty. Palm `#3C9A5F` can mark a saved action; it must not imply medical clearance.
 - Fraunces headings with soft/wonk axes, Figtree body; Georgia and Trebuchet MS fallbacks. Body text at least 16px, secondary metadata at least 13px. Sentence case, no decorative all-caps or monospace product labels.
 - Flat surfaces and 12/8/6/4px corner hierarchy. Four-pixel spacing rhythm, 44px targets, visible 3px ink focus ring. Hard Sun press shadows only on controls. No gradients, soft shadows, stock imagery or sentimental motifs.
-- Use inline geometric SVG for the logo, dial and 24px stroke icons. Reuse stage shapes as semantic exceptions to the circular-logo/dial rule.
+- Use inline geometric SVG for the logo, cycle strip and 24px stroke icons. Preserve the semantic stage shapes.
 
-Use one dominant stage field per view. Sun control shadows and the Petal uncertainty wedge are semantic accents required by the guideline; they are exceptions to its shorthand two-color limit, not permission for additional decorative color fields. Keep the page peach under dark device settings.
+## Cycle history and uncertainty
 
-Fraunces and Figtree are bundled locally through Fontsource Variable rather than fetched from Google during use. The full Fraunces variable font preserves the SOFT and WONK axes. Font licenses ship in the frontend's public font-license directory. The supplied reference is preserved unchanged, including its original font links, but the product itself makes no external font request.
-
-## Honest confidence and content
-
-The current backend supplies confidence labels, not probability intervals. A Petal wedge may illustrate Low/Medium/High qualitatively; it must not be labelled a numerical uncertainty interval. A local abstention uses a neutral dial and plain explanation. Do not display a fake needle direction or Low label as if an estimate had been computed.
+The cycle strip replaces the dial and data meter in the interface. Use Lagoon and Berry for recorded lengths, arrows for comparisons and dashed grey outlines for uncertain intervals. Give each bar a day count and a start label. Use a hollow open marker when the next date is unknown. Provide a chronological text list for screen readers and allow keyboard scrolling on narrow screens. Mark the age band as illustrative and awaiting clinical review.
 
 The guideline's sample dose, urgency and all-clear copy is not reviewed clinical content. Render the actual API result and pending-review state. A synthetic example remains visibly separate from local records. Imported data must never be presented as evidence for an unchanged built-in scenario.
 
-Needle motion settles once on initial display and never loops. All motion respects `prefers-reduced-motion`. Dialogs or expanding details must support the keyboard; native disclosure and form controls are appropriate where they improve reliability.
+All motion respects `prefers-reduced-motion`. Dialogs or expanding details must support the keyboard; native disclosure and form controls are appropriate where they improve reliability.
 
 Omit unavailable controls. Use the same design system for new screens.
 
@@ -29,4 +25,4 @@ Check-ins, prompt settings, PDF actions and persona context share the same token
 
 PDF summaries use the same peach, ink and embedded Fraunces/Figtree typography, with smaller print-appropriate text. Clinical review status remains visible on the PDF. They describe observed symptom-days rather than implied population frequency, and uncertainty/gap labels remain part of the chart and quality line.
 
-The profile screen places privacy controls above the profile details in a Fog panel. Download is the primary action. Deletion expands in place, names the record and moves focus to a required acknowledgement. A separate button confirms permanent removal. The empty timeline uses the neutral dial and one add-date action. The design reference's illustrative confidence wedge is omitted when no estimate exists.
+The profile screen places privacy controls above the profile details in a Fog panel. Download is the primary action. Deletion expands in place, names the record and moves focus to a required acknowledgement. A separate button confirms permanent removal. The empty timeline offers one add-date action.

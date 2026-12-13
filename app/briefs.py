@@ -127,14 +127,14 @@ def render_brief(user: User, contexts: list[UserContext], events: list[Event], g
     text(date_range, left, bottom - 15, 9, color=MUTED)
     source_counts = Counter(item.source.value for item in events)
     recalled = sum(bool(item.date_uncertainty_days) for item in starts)
-    quality = f"{len(events)} observations; {len(cycles)} completed intervals; {recalled} uncertain starts; {sum(not item.eligible for item in cycles)} gaps awaiting review."
+    quality = f"{len(events)} observations; {len(cycles)} completed intervals; {recalled} uncertain starts; {sum(not item.eligible for item in cycles)} unconfirmed gaps."
     paragraph(quality, left, 663, size=10)
     source_line = "; ".join(f"{name.replace('_', ' ')}: {count}" for name, count in sorted(source_counts.items())) or "No source records yet."
     paragraph(source_line, left, 632, size=8.5, color=MUTED)
     pattern_y = heading("What the record shows", 602)
     eligible = [item.length_days for item in cycles if item.eligible]
     pattern = (f"Resolved intervals range from {min(eligible)} to {max(eligible)} days. " if eligible else "There are no resolved intervals to compare yet. ")
-    pattern += (f"Invented {run.result.result_json.top_stage} example; {run.result.result_json.confidence} confidence, not a diagnosis."
+    pattern += (f"Invented {run.result.result_json.top_stage} example. This estimate is illustrative and awaits clinical review."
                 if run.synthetic and run.result.result_json.top_stage else
                 "Stage estimates and clinical alerts were not assessed; this summary describes saved observations only.")
     paragraph(pattern, left, pattern_y, size=10)

@@ -46,12 +46,27 @@ Choose **Explore an invented example** on the welcome screen. You can try all th
 | Example profile | What to try | Sample import for a separate local profile |
 | --- | --- | --- |
 | Changing cycles | Open **Why this result?** and compare the first recorded start with the full record under **Fast-forward an invented record**. | [Mixed dates and missing starts](data/synthetic/perimenopause/noisy_starts_missing_30pct.csv) |
-| Adolescent record | Check how recalled dates affect the data meter and where the trusted-adult suggestion appears. | [Symptoms and sleep](data/synthetic/adolescent/wide_symptoms.csv) |
+| Adolescent record | Check how remembered starts appear as dashed bars and where the trusted-adult suggestion appears. | [Symptoms and sleep](data/synthetic/adolescent/wide_symptoms.csv) |
 | Irregular cycles · Declared PCOS | Review the declared condition and download the one-page summary. | [Daily flow](data/synthetic/reproductive/daily_flow.csv) |
 
-With **Changing cycles** selected, open **This week** and expand **Why this?** to inspect a suggestion and its source. Return to **Example result** and choose **Changing cycles · Hormonal medication**. The amount of recorded history stays the same while confidence drops to Low.
+With **Changing cycles** selected, open **This week** and expand **Why this?** to inspect a suggestion and its source. Return to **Example result** and choose **Changing cycles · Hormonal medication**. The cycle history stays the same. The estimate is marked especially uncertain.
 
-The examples use fixed, invented histories. Imports only change the local profile. Local profiles show the timeline and data meter, while stage estimates, personal plans and clinical alerts remain disabled pending qualified review.
+The examples use fixed, invented histories. Imports only change the local profile. Local profiles show the timeline and cycle strip, while stage estimates, personal plans and clinical alerts remain disabled pending qualified review.
+
+## Read the cycle strip
+
+On an empty fictional profile, choose **Add your last few periods** and paste these dates on separate lines.
+
+```text
+2026-01-01
+2026-01-29
+2026-02-27
+2026-04-09
+```
+
+Choose **Add to timeline**. The strip shows 28, 29 and 41 days followed by **Open** for the April start. Bearing compares 41 days with the prior 28–29 days. The open cycle has no known length until another start is recorded.
+
+Dashed bars show gaps or approximate intervals. The usual range uses up to six previous confirmed cycles. The shaded age band is illustrative and awaits clinical review.
 
 ## Try a CSV import
 
@@ -97,7 +112,7 @@ FastAPI listens on `127.0.0.1` and stores confirmed records in `data/local/beari
 
 On 40 held-out synthetic adult records, the model scored **0.2509** on the Brier score, compared with **0.3207** for age alone and **0.2500** for a constant 50% prediction. Lower scores are better. Hiding half the earlier start dates raised the model score to **0.2801**.
 
-The small, deliberately balanced sample limits what these results can tell us. The confidence labels illustrate how the software handles uncertainty. Clinical calibration and validation remain open.
+The small, deliberately balanced sample limits what these results can tell us. The model tracks uncertainty internally. Clinical calibration and validation remain open.
 
 [Charts and scores](docs/evaluation.md) · [Methods and limits](docs/evaluation-methods.md) · [Model details](docs/model.md) · [Data sources](docs/data-sources.md) · [Content audit](docs/content-audit.md) · [Clinical review register](docs/clinical-review.md)
 
@@ -107,6 +122,7 @@ FastAPI serves the built React interface and the API together. With the backend 
 
 | Task | Windows PowerShell |
 | --- | --- |
+| Test the cycle strip (Node.js 22.6+) | `npm.cmd --prefix frontend test` |
 | Run tests with temporary databases | `.\.venv\Scripts\python.exe -m pytest` |
 | Reproduce the synthetic evaluation | `.\.venv\Scripts\python.exe -m scripts.evaluate_demo` |
 | Start with a separate database and port | `.\.venv\Scripts\python.exe -m app --database tmp/demo.db --port 8010` |

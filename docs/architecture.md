@@ -10,7 +10,7 @@ flowchart TD
     Confirm --> Store[(Local SQLite)]
     API --> Capture[Profile, direct entries and check-ins]
     Capture --> Store
-    Store --> Local[Timeline, gaps and data meter]
+    Store --> Local[Timeline, gaps and cycle strip]
     Store --> Export[JSON export]
     API --> Demo[Fixed invented histories]
     Demo --> Gates[Simulated cues and scope checks]
@@ -26,7 +26,7 @@ The backend owns canonical validation. Exported JSON Schema contracts keep inges
 
 The interface uses React, TypeScript and Vite under `frontend/`. A production build is served at `/` by FastAPI, with hashed bundles and self-hosted font files under `/assets`. Hash navigation keeps API routes, `/docs` and `/health` independent. Vite's development server proxies `/api` to the local backend. Before a build exists, FastAPI serves setup instructions while keeping its APIs usable.
 
-Shared CSS tokens and components implement the [Bearing design guideline](design/bearing-design-guideline.html). The source reference is retained unchanged; [implementation notes](design/implementation.md) distinguish visual instructions from illustrative clinical copy. Confidence wedges are qualitative, and local abstentions remain neutral.
+Shared CSS tokens and components implement the [Bearing design guideline](design/bearing-design-guideline.html). The source reference is retained unchanged; [implementation notes](design/implementation.md) distinguish visual instructions from illustrative clinical copy. The cycle strip combines active starts and derived intervals for local profiles. Invented examples use only the selected snapshot. The interface keeps model levels internal.
 
 Frontend API calls use the same preview/confirm boundary as the backend. When the date column cannot be detected, a structured validation detail returns exact CSV headers for a corrective mapping. No browser-side CSV parser or unconfirmed storage is needed. Only the selected profile UUID may be retained for resume; clinical observations and preview drafts are not persisted in browser storage.
 

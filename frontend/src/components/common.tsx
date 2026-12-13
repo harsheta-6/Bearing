@@ -1,7 +1,6 @@
-import { useEffect, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import type { InferenceOutput, Stage } from "../api/types";
-import { stages, titleCase } from "../display";
+import type { Stage } from "../api/types";
+import { stages } from "../display";
 
 export function Wordmark() {
   return <a className="wordmark" href="#/" aria-label="Bearing welcome">
@@ -80,36 +79,4 @@ export function StageShape({ stage }: { stage: Stage }) {
 
 export function StageChip({ stage }: { stage: Stage }) {
   return <span className={`stage-chip field--${stage}`}><StageShape stage={stage} />{stages[stage]}</span>;
-}
-
-let animatedNeedle = false;
-
-export function Dial({ confidence, decorative = false }: {
-  confidence: InferenceOutput["confidence"]; decorative?: boolean;
-}) {
-  const needle = useRef<SVGGElement>(null);
-  const angle = 20;
-  const width = confidence === "low" ? 99 : confidence === "medium" ? 44 : 16;
-  const endpoint = (degrees: number) => {
-    const radians = (degrees - 90) * Math.PI / 180;
-    return `${120 + 100 * Math.cos(radians)} ${120 + 100 * Math.sin(radians)}`;
-  };
-  const wedge = confidence ? `M120 120 L${endpoint(angle - width / 2)} A100 100 0 0 1 ${endpoint(angle + width / 2)} Z` : "";
-  useEffect(() => {
-    if (!confidence || decorative || animatedNeedle || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    animatedNeedle = true;
-    needle.current?.classList.add("dial-needle--enter");
-  }, [confidence, decorative]);
-  return <svg className={`dial${confidence ? "" : " dial--neutral"}`} viewBox="0 0 240 140"
-    role={decorative ? undefined : "img"} aria-hidden={decorative || undefined}
-    aria-label={decorative ? undefined : confidence ? `${titleCase(confidence)} confidence, shown qualitatively` : "No stage estimate"}>
-    {confidence && <path d={wedge} fill="var(--color-petal)" />}
-    <path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
-    {confidence
-      ? <g ref={needle} className="dial-needle">
-          <path d="m120 22 9 98h-18z" fill="currentColor" />
-          <circle cx="120" cy="120" r="9" fill="currentColor" />
-        </g>
-      : <circle cx="120" cy="120" r="6" fill="currentColor" />}
-  </svg>;
 }

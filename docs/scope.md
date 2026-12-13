@@ -4,8 +4,8 @@ Bearing is a local prototype for reviewing invented period and symptom records. 
 
 ## What the app can show
 
-- **Local profiles** show saved observations, gaps, source quality, the data meter, optional logging prompts and a one-page PDF. They can be exported as JSON or deleted.
-- **Invented examples** use fixed histories to demonstrate stage estimates, qualitative confidence, explanations and weekly plans. Simulated alerts are confined to these examples.
+- **Local profiles** show saved observations, gaps, source quality, the cycle strip, optional logging prompts and a one-page PDF. They can be exported as JSON or deleted.
+- **Invented examples** use fixed histories to demonstrate stage estimates, uncertainty, explanations and weekly plans. Simulated alerts are confined to these examples.
 - **Clinical limits** apply throughout. Qualified review is pending. The app provides no diagnosis, medication advice or real-time emergency screening. It does not collect height, weight or sexual history or set calorie or weight targets.
 
 ## Eligibility
@@ -18,7 +18,9 @@ Pregnancy status comes from the user. Declared pregnancy, postpartum, breastfeed
 
 A completed cycle is the interval between two starts. A single start contributes no completed interval. The app flags gaps longer than 45 days for review. This is an engineering setting. The app does not classify a gap as medically abnormal.
 
-An eligible interval contributes one effective cycle, or half a cycle if either endpoint includes recall. Unconfirmed gaps contribute zero. The data meter uses the latest 12 completed interval positions.
+The cycle strip compares the latest completed cycle with up to six prior confirmed lengths. Personal comparisons start at three confirmed cycles. Unknown gaps and intervals with approximate dates are excluded. The newest local start gets an open marker until another start supplies its length. Illustrative age bands are display references only and await clinical review.
+
+An eligible interval contributes one effective cycle, or half a cycle if either endpoint includes recall. Unconfirmed gaps contribute zero. The internal model uses the latest 12 completed interval positions.
 
 | Level | Effective cycles |
 | --- | --- |
@@ -27,7 +29,7 @@ An eligible interval contributes one effective cycle, or half a cycle if either 
 | L2 | 3 to below 6 |
 | L3 | 6 or more |
 
-The meter describes the available history. A high count cannot enable a personal stage estimate. See [model details](model.md) for how the invented examples use these levels.
+These levels stay internal. A high count cannot enable a personal stage estimate. See [model details](model.md) for how the invented examples use these levels.
 
 ## Data boundaries
 

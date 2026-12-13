@@ -1,7 +1,9 @@
+import { CycleStrip } from "../components/CycleStrip";
+import { localIntervals } from "../cycleStrip";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
-import type { CandidateEvent, Confirmation, CycleView, CsvPreviewRequest, CsvShape, DateOrder, Preview } from "../api/types";
+import type { CandidateEvent, Confirmation, Timeline, CycleView, CsvPreviewRequest, CsvShape, DateOrder, Preview } from "../api/types";
 import { Button, ButtonLink, Disclosure, Icon, Message } from "../components/common";
 import { dateLabel, daysBetween, errorText, eventSummary, eventTypes, inputText, sources, shiftDate, titleCase, todayIso, wordCount } from "../display";
 import { captureMethods } from "../route";
@@ -25,8 +27,8 @@ const mappingFields = {
   notes: "Notes", symptom: "Symptom name", severity: "Symptom severity", tags: "Symptom tags", sleep_hours: "Sleep hours",
 };
 
-export function Capture({ method, id, dob, onSaved }: {
-  method: CaptureMethod; id: string; dob: string; onSaved: () => void;
+export function Capture({ method, id, dob, age, onSaved }: {
+  method: CaptureMethod; id: string; dob: string; age: number; onSaved: () => void;
 }) {
   return <div className="capture-page">
     <div className="page-heading"><h1>Add data</h1><p className="lede">Choose the format that matches what you have.</p></div>
@@ -36,7 +38,7 @@ export function Capture({ method, id, dob, onSaved }: {
     </nav>
     <section className="capture-content">
       {method === "date" ? <DirectDate id={id} dob={dob} onSaved={onSaved} />
-        : <ImportCapture key={method} method={method} id={id} dob={dob} onSaved={onSaved} />}
+        : <ImportCapture age={age} key={method} method={method} id={id} dob={dob} onSaved={onSaved} />}
     </section>
   </div>;
 }
@@ -165,8 +167,8 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
 
 type ImportMethod = Exclude<CaptureMethod, "date">;
 
-function ImportCapture({ method, id, dob, onSaved }: {
-  method: ImportMethod; id: string; dob: string; onSaved: () => void;
+function ImportCapture({ method, id, dob, age, onSaved }: {
+  method: ImportMethod; id: string; dob: string; age: number; onSaved: () => void;
 }) {
   const [csvMode, setCsvMode] = useState<"file" | "paste">("file");
   const [file, setFile] = useState<File>();
@@ -184,7 +186,8 @@ function ImportCapture({ method, id, dob, onSaved }: {
   const [mappingRequired, setMappingRequired] = useState(false);
   const [automatic, setAutomatic] = useState(false);
   const [undoable, setUndoable] = useState(false);
-  const [cycles, setCycles] = useState<CycleView[]>([]);
+  const [history, setHistory] = useState<{ timeline: Timeline; cycles: CycleView[] }>();
+  const [revision, setRevision] = useState(0);
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState<Preview>();
   const [saved, setSaved] = useState<Confirmation>();
@@ -200,13 +203,19 @@ function ImportCapture({ method, id, dob, onSaved }: {
 
   useEffect(() => {
     if (!saved) return;
-    const controller = new AbortController();
     const timer = window.setTimeout(() => setUndoable(false), 10_000);
-    api.cycles(id, controller.signal).then(setCycles).catch(error => {
+    return () => window.clearTimeout(timer);
+  }, [saved]);
+
+  useEffect(() => {
+    if (!saved) return;
+    const controller = new AbortController();
+    Promise.all([api.timeline(id, controller.signal), api.cycles(id, controller.signal)])
+      .then(([timeline, cycles]) => setHistory({ timeline, cycles })).catch(error => {
       if (!controller.signal.aborted) setError(errorText(error));
     });
-    return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [id, saved]);
+    return () => controller.abort();
+  }, [id, saved, revision]);
 
   async function undo(edit = false) {
     if (!saved || busy) return;
@@ -221,7 +230,7 @@ function ImportCapture({ method, id, dob, onSaved }: {
         setPreview(next);
         setStale(false);
       }
-      setCycles([]);
+      setHistory(undefined);
       onSaved();
     } catch (error) {
       setError(errorText(error));
@@ -333,16 +342,17 @@ function ImportCapture({ method, id, dob, onSaved }: {
     {saved.events.length > 20 && <p>See all entries on your timeline.</p>}
     {error && <Message kind="error">{error}</Message>}
     {notice && <Message>{notice}</Message>}
-    <GapCard cycles={cycles} id={id} onSaved={message => {
+    {history && history.timeline.starts.length > 0 && <CycleStrip age={age} intervals={localIntervals(history.timeline, history.cycles)} />}
+    <GapCard cycles={history?.cycles ?? []} id={id} onSaved={message => {
       setNotice(message);
       onSaved();
-      api.cycles(id).then(setCycles).catch(error => setError(errorText(error)));
+      setRevision(value => value + 1);
     }} />
     <div className="button-row">
       <ButtonLink href="#/local/timeline">View timeline</ButtonLink>
       <Button variant="secondary" onClick={() => {
         setSaved(undefined); setFile(undefined); setText(""); setCsvText(""); setNote(""); setEarliest(""); setLatest("");
-        setNotice(""); setError(""); setCycles([]); resetMapping();
+        setNotice(""); setError(""); setHistory(undefined); resetMapping();
       }}>Add another {method === "csv" ? "CSV" : method === "text" ? "note" : "date range"}</Button>
     </div>
   </div>;

@@ -28,3 +28,13 @@ The Windows frontend production build, 101 automated tests and `git diff --check
 - In the in-app browser with an isolated SQLite database, a fictional profile saved two clear dates automatically. Undo restored the input. A mixed paste displayed repair choices and a date swap. After swapping and saving, choosing Not sure removed the 59-day question. Reloading retained the exclusion and timeline search found the Diwali note.
 
 Browser checks covered text entry. CSV mapping, the later single-date note fallback and the Undo and edit shortcut were not exercised in the browser. Physical phones, other browser engines and usability sessions remain untested. Parsing uses English date and symptom patterns. An undated duration and symptom description proposes today for review. Bare cycle lengths stay grouped as structured note data and do not generate dates. Existing upload size and row limits apply. The cycle strip has its own evaluation scope.
+
+### Cycle strip
+
+The Windows production build, eight Node chart tests (`npm.cmd --prefix frontend test`), 101 Python tests and `git diff --check` passed. Starlette issued one AnyIO deprecation warning.
+
+Four starts supply three completed lengths and an open marker. Automated checks cover that distinction, the three-cycle minimum, shared six-cycle comparison range, age-band endpoints, gaps, approximate dates and separate example snapshots. The spread calculation compares the population standard deviation of the latest six confirmed cycles with the six before them. A longer or shorter latest cycle takes priority over the general spread message.
+
+In an isolated fictional profile, adding four dates updated the strip on the save screen. Returning to the overview showed confirmed lengths of 28, 29, 30 and 41 days, an open start, a previously dismissed unknown gap and two approximate intervals. At a 390 × 844 browser viewport the newest bars were visible and the 41-day bar was marked longer than the previous 28–30 days. The accessibility tree listed dates, lengths and uncertainties in chronological order. The invented example displayed its own history.
+
+The age bands are illustrative and await clinical review. The five-second test with new participants, physical-device testing and spoken screen-reader testing remain outstanding.

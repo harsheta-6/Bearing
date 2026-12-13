@@ -169,7 +169,7 @@ def _describe_feature(name: str, features: Features, coefficient: float) -> str:
         else:
             observation = f"The logs show disrupted sleep on {days.get('poor_sleep', 0)} of the past 28 days."
     if features.maturity == "L0":
-        explanation = "L0 scores use the fixed offset alone."
+        explanation = "There are too few recorded cycles, so this example uses age alone."
     elif name in CYCLE_FEATURES and features.context.cycle_multiplier == 0:
         explanation = "Declared hormonal medication masks this cycle input."
     elif coefficient == 0:

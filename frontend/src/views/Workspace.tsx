@@ -1,7 +1,9 @@
+import { CycleStrip } from "../components/CycleStrip";
+import { localIntervals } from "../cycleStrip";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { CycleView, InferenceRun, Profile, Timeline } from "../api/types";
-import { Button, ButtonLink, Dial, Icon, Message, ScreenStatus } from "../components/common";
+import { Button, ButtonLink, Icon, Message, ScreenStatus } from "../components/common";
 import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase, wordCount } from "../display";
 import type { LocalRoute } from "../route";
 import { Capture } from "./Capture";
@@ -32,8 +34,8 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
           return;
         }
         const [timeline, cycles, run] = await Promise.all([
-          page === "timeline" ? api.timeline(id, request.signal) : undefined,
-          page === "timeline" || page === "checkin" ? api.cycles(id, request.signal) : undefined,
+          page === "timeline" || page === "home" ? api.timeline(id, request.signal) : undefined,
+          page === "timeline" || page === "home" || page === "checkin" ? api.cycles(id, request.signal) : undefined,
           page === "home" ? api.overview(id, request.signal) : undefined,
         ]);
         if (!request.signal.aborted) setData({ profile, timeline, cycles, run });
@@ -72,18 +74,21 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
         <div className="button-row"><ButtonLink href="#/local/profile">View my profile</ButtonLink>
           <ButtonLink variant="secondary" href="#/example/hero">Open the invented example</ButtonLink></div>
       </ScopeNotice>
-      : route.page === "add" ? <Capture key={route.method} method={route.method} id={id} dob={profile.user?.dob ?? ""}
+      : route.page === "add" ? <Capture age={profile.age} key={route.method} method={route.method} id={id} dob={profile.user?.dob ?? ""}
         onSaved={refresh} />
       : route.page === "checkin" && cycles ? <Checkin key={route.cadence} id={id} dob={profile.user?.dob ?? ""} age={profile.age}
         cadence={route.cadence} cycles={cycles} onSaved={refresh} />
       : route.page === "timeline" && timeline && cycles ? <TimelineView timeline={timeline} cycles={cycles} id={id} onSaved={refresh} />
-      : run && <>
-        <div className="page-heading"><h1>Your bearing</h1></div>
+      : run && timeline && cycles && <>
+        <h1 className="sr-only">Your bearing</h1>
+        <CycleStrip intervals={localIntervals(timeline, cycles)} age={profile.age} />
         {profile.age < 18 && <p className="trusted-adult">If you feel comfortable, talk through changes with a trusted adult. You can choose what to share.</p>}
-        <PromptCard key={revision} id={id} />
-        <Overview run={run} profile={profile} localHref="#/local" />
-        <div className="local-actions"><ButtonLink href="#/local/checkin/weekly">Add a check-in</ButtonLink><ButtonLink variant="secondary" href="#/local/checkin/monthly">Review this month</ButtonLink></div>
-        <BriefCard id={id} />
+        {timeline.starts.length > 0 && <>
+          <PromptCard key={revision} id={id} />
+          <Overview run={run} profile={profile} localHref="#/local" />
+          <div className="local-actions"><ButtonLink href="#/local/checkin/weekly">Add a check-in</ButtonLink><ButtonLink variant="secondary" href="#/local/checkin/monthly">Review this month</ButtonLink></div>
+        </>}
+        {timeline.events.length > 0 && <BriefCard id={id} />}
       </>}
   </div>;
 }
@@ -105,7 +110,6 @@ export function TimelineView({ timeline, cycles, id, onSaved }: {
     {notice && <Message kind="success">{notice}</Message>}
     <GapCard cycles={cycles} id={id} onSaved={message => { setNotice(message); onSaved(); }} />
     {!timeline.events.length ? <div className="empty-panel empty-timeline">
-      <Dial confidence={null} decorative />
       <h2>No observations saved yet</h2><p>Add a single period start, a file or a dated note to start your timeline.</p>
       <ButtonLink href="#/local/add/date">Add your first date</ButtonLink>
     </div> : <div className="timeline-grid">

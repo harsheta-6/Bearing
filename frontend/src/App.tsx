@@ -122,7 +122,7 @@ export default function App() {
           </div>
         </ScreenStatus>)}
     </main>
-    <footer className="site-footer page-width"><p>Triage support and education only. Not a medical device. Bearing does not diagnose or give medication advice.</p><p>Local clinical alerts and emergency screening are disabled pending qualified review.</p></footer>
+    <footer className="site-footer page-width"><p>Fictional data only. Triage support and education only. Not a medical device. Bearing does not diagnose or give medication advice.</p><p>Local clinical alerts and emergency screening are disabled pending qualified review.</p></footer>
   </>;
 }
 
