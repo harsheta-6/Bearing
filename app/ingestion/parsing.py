@@ -7,16 +7,25 @@ import csv
 import io
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date
 from typing import Literal
 
+from app.ingestion.dates import MONTHS, WEEKDAYS, infer_order, readings
 from app.ingestion.models import CandidateEvent, CsvPreviewRequest
 from app.ingestion.validation import IDENTIFIER, flow_level, identifier
 
 CsvKind = Literal["starts", "daily", "wide"]
-ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-ISO_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}.*")
-NUMERIC_DATE = re.compile(r"(\d{1,2})([/.-])(\d{1,2})\2(\d{4})")
+MONTH = "(?:" + "|".join(MONTHS) + ")"
+DAY = r"\d{1,2}(?:st|nd|rd|th)?"
+TEXT_DATE = re.compile(
+    rf"""(?<![\w/])(?:
+        \d{{4}}-\d{{2}}-\d{{2}}
+        |\d{{1,2}}[/.-]\d{{1,2}}(?:[/.-](?:\d{{4}}|\d{{2}}))?
+        |(?:{DAY}\s+{MONTH}|{MONTH}\s+{DAY}|(?:early|mid|end)(?:\s+of)?\s+{MONTH})
+            (?:,?\s+(?:\d{{4}}|\d{{2}}))?
+        |yesterday|last\s+(?:{"|".join(WEEKDAYS)})|\d{{1,4}}\s+(?:day|week)s?\s+ago
+    )(?![\w/])""", re.I | re.X,
+)
 DELIMITERS = ",;\t"
 SYMPTOMS = {
     "acne", "bloating", "cramps", "fatigue", "headache", "mood_changes", "night_sweats",
@@ -66,28 +75,7 @@ class CsvInput:
     mapping: dict[str, str]
 
 
-def parse_date(value: str, date_order: str) -> date:
-    value = value.strip()
-    if ISO_DATE.fullmatch(value):
-        return date.fromisoformat(value)
-    if ISO_TIMESTAMP.fullmatch(value):
-        return datetime.fromisoformat(value).date()
-    match = NUMERIC_DATE.fullmatch(value)
-    if not match:
-        raise ValueError("expected an ISO date or a numeric day/month date with a four-digit year")
-    first, second, year = [int(match[index]) for index in (1, 3, 4)]
-    if date_order == "day_first":
-        return date(year, second, first)
-    if date_order == "month_first":
-        return date(year, first, second)
-    if first <= 12 and second <= 12 and first != second and first > 0 and second > 0:
-        raise ValueError("ambiguous date, choose day_first or month_first")
-    if first > 12:
-        return date(year, second, first)
-    return date(year, first, second)
-
-
-def parse_csv(request: CsvPreviewRequest) -> CsvInput:
+def parse_csv(request: CsvPreviewRequest, anchor: date) -> CsvInput:
     content, encoding = _decode(request)
     if not content.strip():
         raise ValueError("CSV is empty")
@@ -105,7 +93,7 @@ def parse_csv(request: CsvPreviewRequest) -> CsvInput:
         raise ValueError("CSV needs a header or a single column of dates")
     headers = [name.strip() for name in raw_rows[0]]
     headerless = len(headers) == 1 and bool(
-        ISO_DATE.fullmatch(headers[0]) or NUMERIC_DATE.fullmatch(headers[0]),
+        readings(headers[0], anchor),
     )
     if headerless:
         headers = ["date"]
@@ -118,8 +106,12 @@ def parse_csv(request: CsvPreviewRequest) -> CsvInput:
         raise ValueError("CSV accepts at most 5000 data rows")
     mapping = _mapping(headers) if request.mapping is None else request.mapping
     shape = _shape(request.shape, mapping, headers)
+    if request.date_order == "auto":
+        column = headers.index(mapping["date"])
+        order = infer_order(row[column] for row in data_rows if len(row) == len(headers))
+        request = request.model_copy(update={"date_order": order})
     rows = [
-        _parse_csv_row(number, fields, headers, mapping, shape, request)
+        _parse_csv_row(number, fields, headers, mapping, shape, request, anchor)
         for number, fields in enumerate(data_rows, start=1 if headerless else 2)
     ]
     return CsvInput(rows, request.filename, shape, encoding, delimiter, headers, mapping)
@@ -199,7 +191,7 @@ def _is_wide_symptom(key: str) -> bool:
 
 def _parse_csv_row(
     number: int, fields: list[str], headers: list[str], mapping: dict[str, str],
-    shape: CsvKind, request: CsvPreviewRequest,
+    shape: CsvKind, request: CsvPreviewRequest, anchor: date,
 ) -> ParsedRow:
     row = ParsedRow(number)
     if not any(field.strip() for field in fields):
@@ -210,12 +202,19 @@ def _parse_csv_row(
         return row
     by_header = dict(zip(headers, fields))
     values = {key: by_header[header].strip() for key, header in mapping.items()}
-    try:
-        event_date = parse_date(values["date"], request.date_order)
-    except ValueError as error:
-        code = "ambiguous_date" if str(error).startswith("ambiguous") else "invalid_date"
-        row.issue(code, str(error))
+    options = readings(values["date"], anchor, request.date_order)
+    if not options:
+        row.issue("invalid_date", "Could not read this date.")
         return row
+    best = options[0]
+    if best.kind == "ambiguous" and request.date_order == "auto":
+        row.issue("ambiguous_date", "Choose day first or month first to interpret this date.")
+        return row
+    if best.kind in ("repair", "approximate"):
+        suggestions = " or ".join(str(option.day) for option in options)
+        row.issue("invalid_date", f"Check this date. Possible reading: {suggestions}")
+        return row
+    event_date = best.day
     start_payload = {"notes": values["notes"]} if values.get("notes") else {}
     for kind in ("period_start", "period_end"):
         marker = values.get(kind, "").casefold()
@@ -265,7 +264,22 @@ def _add_symptom(row: ParsedRow, day: date, name: str, value: str) -> None:
     row.events.append(CandidateEvent(type="symptom", event_date=day, payload_json=payload))
 
 
-def parse_text(note: str) -> list[ParsedRow]:
+def _date_matches(clause: str):
+    for match in TEXT_DATE.finditer(clause):
+        prefix = clause[:match.start()].strip().casefold()
+        if re.fullmatch(r"[1-5]/5", match.group()) and any(
+            identifier(prefix.removesuffix(" severity")).endswith(name) for name in SYMPTOMS
+        ):
+            continue
+        yield match
+
+
+def parse_text(note: str, anchor: date, order: str = "auto") -> list[ParsedRow]:
+    if order == "auto":
+        order = infer_order(
+            match.group() for line in note.splitlines()
+            for clause in line.split(";") for match in _date_matches(clause)
+        )
     rows = []
     for line_number, line in enumerate(note.splitlines(), start=1):
         day = None
@@ -276,25 +290,33 @@ def parse_text(note: str) -> list[ParsedRow]:
                 continue
             row = ParsedRow(len(rows) + 1)
             position = {"line": line_number, "clause": clause_number}
-            dates = list(ISO_DATE.finditer(clause))
+            dates = list(_date_matches(clause))
             if len(dates) > 1:
                 row.issue("multiple_dates", "use one explicit date per clause", **position)
                 day = None
             elif dates:
                 match = dates[0]
-                try:
-                    day = date.fromisoformat(match.group())
-                except ValueError:
-                    row.issue("invalid_date", "invalid ISO date", **position)
-                    day = None
-                clause = re.sub(r"\bon\s*$", "", clause[:match.start()]).strip(" ,:-") + clause[match.end():]
-                clause = clause.strip(" ,:-")
-                if not clause and not row.issues and clause_number < len(clauses):
-                    continue
+                day = None
+                options = readings(" ".join(match.group().split()), anchor, order)
+                if not options:
+                    row.issue("invalid_date", "Check the date on this line.", **position)
+                elif options[0].kind == "repair":
+                    choices = " or ".join(str(option.day) for option in options)
+                    row.issue("invalid_date", f"Did you mean {choices}?", **position)
+                elif options[0].kind == "approximate":
+                    row.issue("approximate_date", f"Use a date range for a start around {options[0].day}.", **position)
+                else:
+                    day = options[0].day
+                before = re.sub(r"\bon\s*$", "", clause[:match.start()], flags=re.I)
+                clause = (before.rstrip(" ,:-") + " " + clause[match.end():].lstrip(" ,:-")).strip(" ,:-.")
+                if not clause and not row.issues:
+                    if clause_number < len(clauses) and clauses[clause_number].strip() and not list(_date_matches(clauses[clause_number])):
+                        continue
+                    clause = "period started"
             if not row.issues:
                 try:
                     if day is None:
-                        raise ValueError("clause needs an explicit YYYY-MM-DD date on the same line")
+                        raise ValueError("Add a date on this line, like 3 March or yesterday.")
                     row.events.append(_text_event(clause, day))
                 except ValueError as error:
                     row.issue("unsupported_text", str(error), **position)
@@ -320,4 +342,4 @@ def _text_event(clause: str, day: date) -> CandidateEvent:
         if match[2]:
             payload["severity"] = int(match[2])
         return CandidateEvent(type="symptom", event_date=day, payload_json=payload)
-    raise ValueError("clause is outside the supported explicit-date vocabulary")
+    raise ValueError("Could not identify an observation in this phrase.")

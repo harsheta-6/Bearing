@@ -60,6 +60,7 @@ class CsvPreviewRequest(Contract):
 
 
 class TextRequest(Contract):
+    date_order: DateOrder = "auto"
     text: NonBlank = Field(max_length=20000)
 
 

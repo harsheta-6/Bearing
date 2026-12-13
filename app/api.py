@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 
 from app.contracts import Event, ImportBatch, Source, User
 from app.cycles import derive_cycles, derive_starts
+from app.ingestion.dates import Reading, readings
 from app.ingestion.models import (
     CandidateEvent, Confirmation, ConfirmationRequest, CsvPreviewRequest, CycleView,
     GapResolutionRequest, OnboardingRequest, Preview, Profile, RecallRequest, TextRequest, Timeline,
@@ -64,7 +65,7 @@ def preview_csv(user_id: UUID, body: CsvPreviewRequest, request: Request) -> Pre
     with state.store.transaction() as connection:
         user = require_capture_user(connection, user_id, today)
         try:
-            parsed = parse_csv(body)
+            parsed = parse_csv(body, as_of)
         except CsvMappingRequired as error:
             raise HTTPException(status_code=422, detail={
                 "code": "csv_date_mapping_required", "headers": error.headers,
@@ -77,14 +78,24 @@ def preview_csv(user_id: UUID, body: CsvPreviewRequest, request: Request) -> Pre
         )
 
 
+@router.post("/{user_id}/date-readings", tags=["Ingestion"])
+def date_readings(user_id: UUID, body: TextRequest, request: Request) -> list[Reading]:
+    """Suggest dates for manual entry without creating observations."""
+    state = request.app.state
+    today = state.today()
+    with state.store.transaction() as connection:
+        require_capture_user(connection, user_id, today)
+    return readings(body.text, today, body.date_order)
+
+
 @router.post("/{user_id}/imports/text/preview", tags=["Ingestion"])
 def preview_text(user_id: UUID, body: TextRequest, request: Request) -> Preview:
-    """Preview notes with explicit YYYY-MM-DD dates and semicolon-separated clauses."""
+    """Preview notes with calendar or relative dates and semicolon-separated clauses."""
     state = request.app.state
     today = state.today()
     with state.store.transaction() as connection:
         user = require_capture_user(connection, user_id, today)
-        rows = parse_text(body.text)
+        rows = parse_text(body.text, today, body.date_order)
         if not rows:
             raise HTTPException(status_code=422, detail="text needs at least one clause")
         return state.ingestion.preview(connection, user, today, Source.EXTRACTED_TEXT, rows)

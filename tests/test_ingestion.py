@@ -93,9 +93,9 @@ def test_starts_csv_mapping_encoding_dates_and_row_accounting(client):
     assert proposed["encoding"] == "cp1252" and proposed["delimiter"] == ";"
     assert proposed["csv_shape"] == "starts"
     report = proposed["report"]
-    assert (report["rows_read"], report["rows_ok"], report["dupes_removed"], report["rejected"]) == (9, 3, 1, 5)
+    assert (report["rows_read"], report["rows_ok"], report["dupes_removed"], report["rejected"]) == (9, 4, 1, 4)
     assert report["flagged"] <= report["rows_ok"]
-    assert {"ambiguous_date", "invalid_date", "future_date", "duplicate", "conflicting_observation",
+    assert {"invalid_date", "future_date", "duplicate", "conflicting_observation",
             "long_outlier", "empty_row"} <= {issue["code"] for issue in report["issues"]}
     resolved = preview(client, user, "csv", fields | {"date_order": "day_first"})
     assert resolved["report"]["rows_ok"] == 4
@@ -199,9 +199,9 @@ def test_text_recall_and_stale_preview(client):
         "2026-11-20: period started; heavy flow; cramps 4/5; no headache; strange description\n"
         "My period started yesterday\n2026-12-02: acne"
     )})
-    assert note["report"]["rows_ok"] == 3
+    assert note["report"]["rows_ok"] == 4
     issues = note["report"]["issues"]
-    assert len([issue for issue in issues if issue["code"] == "unsupported_text"]) == 3
+    assert len([issue for issue in issues if issue["code"] == "unsupported_text"]) == 2
     assert any("negated clause" in issue["message"] for issue in issues)
     assert "future_date" in {issue["code"] for issue in issues}
     recall_fields = {"earliest_date": "2026-10-03", "latest_date": "2026-10-16"}
@@ -307,3 +307,38 @@ def test_checked_in_synthetic_fixtures_complete_ingestion(client, persona, filen
     else:
         assert timeline["starts"] == []
         assert {event["type"] for event in timeline["events"]} == {"symptom", "checkin"}
+
+
+def test_typed_date_options_are_read_only(client):
+    user = onboard(client)
+
+    def options(text):
+        response = client.post(f"{user}/date-readings", json={"text": text})
+        assert response.status_code == 200
+        return response.json()
+
+    assert [r["day"] for r in options("31 Feb")] == ["2026-02-28", "2026-03-03"]
+    assert [r["day"] for r in options("03/04")] == ["2026-04-03", "2026-03-04"]
+    assert options("mid March")[0]["uncertainty_days"] == 5
+    assert options("2 weeks ago")[0]["day"] == "2026-11-17"
+    assert options("after exams") == []
+    assert client.get(f"{user}/timeline").json()["events"] == []
+
+
+def test_flexible_dated_notes(client):
+    user = onboard(client)
+    note = preview(client, user, "text", {"text": (
+        "3rd March 2026: period started; heavy flow; cramps 3/5\n"
+        "last Tuesday headache 2/5\nperiod ended on 2 weeks ago\n"
+        "03/04/26\n31 Feb; acne\nmid March"
+    )})
+    events = [item["event"] for item in note["proposed_events"]]
+    assert [e["event_date"] for e in events] == [
+        "2026-03-03", "2026-03-03", "2026-03-03", "2026-11-24", "2026-11-17", "2026-04-03"
+    ]
+    assert events[2]["payload_json"]["severity"] == 3
+    assert events[-1]["type"] == "period_start"
+    assert note["report"]["rejected"] == 3
+    assert len(confirm(client, user, note).json()["events"]) == 6
+    swapped = preview(client, user, "text", {"text": "03/04", "date_order": "month_first"})
+    assert swapped["proposed_events"][0]["event"]["event_date"] == "2026-03-04"

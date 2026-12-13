@@ -170,7 +170,10 @@ export const api = {
   previewCsv(id: string, body: CsvPreviewRequest): Promise<Preview> {
     return request(`${profilePath(id)}/imports/csv/preview`, json("POST", body));
   },
-  previewText(id: string, body: { text: string }): Promise<Preview> {
+  dateReadings(id: string, text: string): Promise<{ day: string; uncertainty_days: number }[]> {
+    return request(`${profilePath(id)}/date-readings`, json("POST", { text }));
+  },
+  previewText(id: string, body: { text: string; date_order?: CsvPreviewRequest["date_order"] }): Promise<Preview> {
     return request(`${profilePath(id)}/imports/text/preview`, json("POST", body));
   },
   previewRecall(id: string, bounds: RecallBounds): Promise<Preview> {

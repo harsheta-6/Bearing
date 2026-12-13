@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
 import type { CandidateEvent, Confirmation, CsvPreviewRequest, CsvShape, DateOrder, Preview, QualityReport } from "../api/types";
 import { Button, ButtonLink, Disclosure, Icon, Message } from "../components/common";
-import { dateLabel, daysBetween, errorText, eventSummary, eventTypes, inputText, sources, titleCase, todayIso, wordCount } from "../display";
+import { dateLabel, daysBetween, errorText, eventSummary, eventTypes, inputText, sources, shiftDate, titleCase, todayIso, wordCount } from "../display";
 import { captureMethods } from "../route";
 import type { CaptureMethod } from "../route";
 import { normalizeSymptom, ProposalEditor } from "./ProposalEditor";
@@ -11,7 +11,7 @@ import { normalizeSymptom, ProposalEditor } from "./ProposalEditor";
 const info = {
   date: "Save one period start with a date you know.",
   csv: "Bring in a list of starts, daily flow or a wide symptom log. Review what Bearing finds before saving.",
-  text: "Use explicit dates and one observation per clause. You can edit the suggestions before saving.",
+  text: "Type a period start or a dated observation on each line. Review the dates before saving.",
   recall: "Give a range for when a period might have started. Bearing keeps both bounds with the saved date.",
 };
 
@@ -37,11 +37,26 @@ export function Capture({ method, id, dob, onSaved }: {
 }
 
 function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: () => void }) {
+  const [typing, setTyping] = useState(false);
+  const [phrase, setPhrase] = useState("");
+  const [choices, setChoices] = useState<string[]>([]);
+  const [radius, setRadius] = useState(0);
   const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
+  function resetReading() {
+    setDate("");
+    setChoices([]);
+    setRadius(0);
+    setError("");
+    setSaved("");
+  }
+
+  const earliest = radius ? [dob, shiftDate(date, -radius)].sort()[1] : date;
+  const latest = radius ? [todayIso(), shiftDate(date, radius)].sort()[0] : date;
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -49,10 +64,33 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
     setSaved("");
     setBusy(true);
     try {
-      const event = await api.logEvent(id, {
-        type: "period_start", event_date: date, payload_json: notes.trim() ? { notes: notes.trim() } : {},
-      });
-      setSaved(event.event_date);
+      if (typing && !date) {
+        const options = (await api.dateReadings(id, phrase.trim()))
+          .filter(({ day }) => day >= dob && day <= todayIso());
+        if (!options.length) throw new Error("Try a date between your birth date and today, like 3 March or yesterday.");
+        setChoices(options.map(({ day }) => day));
+        if (options.length === 1) {
+          setDate(options[0].day);
+          setRadius(options[0].uncertainty_days);
+        }
+        return;
+      }
+      const note = notes.trim();
+      if (radius) {
+        const preview = await api.previewRecall(id, { earliest_date: earliest, latest_date: latest, notes: note || null });
+        if (!preview.report.rows_ok) throw new Error("Check your timeline for an existing start around this date.");
+        const result = await api.confirm(id, { preview_id: preview.id, confirmed: true });
+        if (!result.events.length) throw new Error("No new start was saved. Check your timeline.");
+        setSaved(`Remembered start saved between ${dateLabel(earliest)} and ${dateLabel(latest)}.`);
+      } else {
+        const event = await api.logEvent(id, {
+          type: "period_start", event_date: date, payload_json: note ? { notes: note } : {},
+        });
+        setSaved(`Period start saved for ${dateLabel(event.event_date)}.`);
+      }
+      setPhrase("");
+      setRadius(0);
+      setChoices([]);
       setDate("");
       setNotes("");
       onSaved();
@@ -65,15 +103,35 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
   return <>
     <h2>Log a period start</h2><p>{info.date}</p>
     <form className="stack-form capture-form" onSubmit={submit}>
-      <label className="form-field">Period start date
+      <div className="button-row">
+        <Button variant="secondary" disabled={busy} onClick={() => { resetReading(); setTyping(!typing); }}>
+          {typing ? "Use calendar" : "Type a date"}
+        </Button>
+      </div>
+      {typing ? <>
+        <label className="form-field">Period start date
+          <input required maxLength={80} disabled={busy} placeholder="3 March, mid March or yesterday"
+            value={phrase} onChange={event => { resetReading(); setPhrase(event.target.value); }} />
+        </label>
+        <div aria-live="polite">
+          {choices.length > 1 && <>
+            <p>Which date did you mean?</p>
+            <div className="button-row">{choices.map(day =>
+              <Button key={day} disabled={busy} variant="secondary" aria-pressed={date === day}
+                onClick={() => setDate(day)}>{dateLabel(day)}</Button>)}</div>
+          </>}
+          {date && <p>{radius ? `Remembered range from ${dateLabel(earliest)} to ${dateLabel(latest)}` : `Read as ${dateLabel(date)}`}</p>}
+        </div>
+      </> : <label className="form-field">Period start date
         <input type="date" required min={dob} max={todayIso()} value={date} onInput={(event) => setDate(event.currentTarget.value)} />
-      </label>
+      </label>}
       <label className="form-field">Note <span className="metadata">(optional)</span>
-        <textarea rows={2} maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} />
+        <textarea rows={2} disabled={busy} maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} />
       </label>
       {error && <Message kind="error">{error}</Message>}
-      {saved && <Message kind="success">Period start saved for {dateLabel(saved)}.</Message>}
-      <div className="button-row"><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save period start"}</Button>
+      {saved && <Message kind="success">{saved}</Message>}
+      <div className="button-row"><Button type="submit" disabled={busy || (choices.length > 1 && !date)}>
+          {typing && !date ? (busy ? "Checking..." : "Check date") : busy ? "Saving..." : "Save period start"}</Button>
         {saved && <ButtonLink variant="secondary" href="#/local/timeline">View timeline</ButtonLink>}</div>
     </form>
   </>;
@@ -141,7 +199,7 @@ function ImportCapture({ method, id, dob, onSaved }: {
         setMapping(next.mapping);
         setMappingRequired(false);
       } else if (method === "text") {
-        next = await api.previewText(id, { text });
+        next = await api.previewText(id, { text, date_order: order });
       } else {
         if (latest < earliest || daysBetween(earliest, latest) > 732) {
           throw new Error("Choose an ordered date range of at most 732 days.");
@@ -254,8 +312,17 @@ function ImportCapture({ method, id, dob, onSaved }: {
         <label className="form-field">Your dated note
           <textarea required rows={6} maxLength={20_000} value={text} onChange={(event) => setText(event.target.value)} />
         </label>
-        <aside className="input-example"><strong>Example format</strong><p>2026-04-02: period started; heavy flow; cramps 3/5</p>
-          <p className="metadata">Use YYYY-MM-DD. A semicolon separates observations on the same date.</p></aside>
+        <aside className="input-example"><strong>Try one of these</strong>
+          <p>3 March: period started; heavy flow</p><p>Yesterday: cramps 3/5</p>
+          <p className="metadata">A date on its own means a period start. For an approximate start, choose Type a date under Single date.</p>
+        </aside>
+        <label className="form-field">Date order
+          <select value={order} onChange={event => setOrder(event.target.value as DateOrder)}>
+            <option value="auto">Automatic · Day first if unclear</option>
+            <option value="day_first">Day first</option>
+            <option value="month_first">Month first</option>
+          </select>
+        </label>
       </>}
       {method === "recall" && <>
         <div className="form-grid">

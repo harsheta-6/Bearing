@@ -17,3 +17,11 @@ The binary Brier score averages the squared difference between the estimated per
 The [setup and walkthrough](../README.md) were checked in an isolated Windows workspace using Python 3.13, Node.js 25.8 and a fresh virtual environment. Python dependency checks, the frontend build and all 82 tests passed. Starlette emitted one AnyIO deprecation warning. The macOS and Linux commands were not run.
 
 The local server returned the built page, its assets, the 11-contract index, API documentation and a successful health check. The CSV walkthrough was checked through the API. The four input rows produced two accepted dates, one duplicate and one invalid date. Adding the missing start split the 59-day gap into 31- and 28-day intervals. PDF and JSON export both succeeded.
+
+### CSV date parsing
+
+The Windows frontend build and 94 tests passed, with one Starlette deprecation warning. Parser and preview tests cover named months, relative dates, inferred date order, approximate dates and repair suggestions. Missing years use the most recent matching date through the preview date. Two-digit years use the nearest century. Conflicting date orders still require a choice. Approximate and impossible dates remain review issues. Browser interaction and note fallback were outside this check.
+
+### Typed dates and text notes
+
+The Windows frontend build and 96 tests passed with one Starlette deprecation warning. Tests used isolated databases to check manual date choices, relative dates, date order, symptom severity, confirmation and read-only suggestions. Browser interactions were not tested. Single date supports remembered ranges. Text note flags approximate dates for separate entry and assumes day first when order is unclear.
