@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
-import type { CandidateEvent, Confirmation, CsvPreviewRequest, CsvShape, DateOrder, Preview, QualityReport } from "../api/types";
+import type { CandidateEvent, Confirmation, CycleView, CsvPreviewRequest, CsvShape, DateOrder, Preview } from "../api/types";
 import { Button, ButtonLink, Disclosure, Icon, Message } from "../components/common";
 import { dateLabel, daysBetween, errorText, eventSummary, eventTypes, inputText, sources, shiftDate, titleCase, todayIso, wordCount } from "../display";
 import { captureMethods } from "../route";
 import type { CaptureMethod } from "../route";
+import { GapCard } from "./GapForm";
 import { normalizeSymptom, ProposalEditor } from "./ProposalEditor";
+
+const fields = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "numeric" }).formatToParts();
+const regionalOrder: DateOrder = fields.find(f => f.type === "day" || f.type === "month")?.type === "month"
+  ? "month_first" : "day_first";
 
 const info = {
   date: "Save one period start with a date you know.",
   csv: "Bring in a list of starts, daily flow or a wide symptom log. Review what Bearing finds before saving.",
-  text: "Type a period start or a dated observation on each line. Review the dates before saving.",
+  text: "Use one line per date. Anything Bearing can’t read will stay as a searchable note.",
   recall: "Give a range for when a period might have started. Bearing keeps both bounds with the saved date.",
 };
 
@@ -39,6 +44,8 @@ export function Capture({ method, id, dob, onSaved }: {
 function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: () => void }) {
   const [typing, setTyping] = useState(false);
   const [phrase, setPhrase] = useState("");
+  const [keepNote, setKeepNote] = useState(false);
+  const [month, setMonth] = useState("");
   const [choices, setChoices] = useState<string[]>([]);
   const [radius, setRadius] = useState(0);
   const [date, setDate] = useState("");
@@ -49,6 +56,8 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
   function resetReading() {
     setDate("");
     setChoices([]);
+    setKeepNote(false);
+    setMonth("");
     setRadius(0);
     setError("");
     setSaved("");
@@ -64,10 +73,21 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
     setSaved("");
     setBusy(true);
     try {
+      if (typing && keepNote && !date) {
+        const payload = { text: [phrase.trim(), notes.trim()].filter(Boolean).join("\n"), undated: true,
+          ...(month ? { month } : {}) };
+        await api.logEvent(id, { type: "note", event_date: todayIso(), payload_json: payload });
+        resetReading();
+        setPhrase("");
+        setNotes("");
+        setSaved("Saved as a searchable note.");
+        onSaved();
+        return;
+      }
       if (typing && !date) {
         const options = (await api.dateReadings(id, phrase.trim()))
           .filter(({ day }) => day >= dob && day <= todayIso());
-        if (!options.length) throw new Error("Try a date between your birth date and today, like 3 March or yesterday.");
+        setKeepNote(options.length !== 1);
         setChoices(options.map(({ day }) => day));
         if (options.length === 1) {
           setDate(options[0].day);
@@ -89,6 +109,8 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
         setSaved(`Period start saved for ${dateLabel(event.event_date)}.`);
       }
       setPhrase("");
+      setKeepNote(false);
+      setMonth("");
       setRadius(0);
       setChoices([]);
       setDate("");
@@ -114,6 +136,10 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
             value={phrase} onChange={event => { resetReading(); setPhrase(event.target.value); }} />
         </label>
         <div aria-live="polite">
+          {keepNote && !date && <label className="form-field">Roughly when? (optional)
+            <input type="month" min={dob.slice(0, 7)} max={todayIso().slice(0, 7)} value={month}
+              onChange={event => setMonth(event.target.value)} />
+          </label>}
           {choices.length > 1 && <>
             <p>Which date did you mean?</p>
             <div className="button-row">{choices.map(day =>
@@ -130,8 +156,8 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
       </label>
       {error && <Message kind="error">{error}</Message>}
       {saved && <Message kind="success">{saved}</Message>}
-      <div className="button-row"><Button type="submit" disabled={busy || (choices.length > 1 && !date)}>
-          {typing && !date ? (busy ? "Checking..." : "Check date") : busy ? "Saving..." : "Save period start"}</Button>
+      <div className="button-row"><Button type="submit" disabled={busy}>
+          {typing && !date ? (keepNote ? "Keep as note" : busy ? "Checking..." : "Check date") : busy ? "Saving..." : "Save period start"}</Button>
         {saved && <ButtonLink variant="secondary" href="#/local/timeline">View timeline</ButtonLink>}</div>
     </form>
   </>;
@@ -156,6 +182,10 @@ function ImportCapture({ method, id, dob, onSaved }: {
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const [customMapping, setCustomMapping] = useState(false);
   const [mappingRequired, setMappingRequired] = useState(false);
+  const [automatic, setAutomatic] = useState(false);
+  const [undoable, setUndoable] = useState(false);
+  const [cycles, setCycles] = useState<CycleView[]>([]);
+  const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState<Preview>();
   const [saved, setSaved] = useState<Confirmation>();
   const [busy, setBusy] = useState(false);
@@ -168,6 +198,38 @@ function ImportCapture({ method, id, dob, onSaved }: {
     if (phase !== "entry") title.current?.focus();
   }, [phase]);
 
+  useEffect(() => {
+    if (!saved) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => setUndoable(false), 10_000);
+    api.cycles(id, controller.signal).then(setCycles).catch(error => {
+      if (!controller.signal.aborted) setError(errorText(error));
+    });
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [id, saved]);
+
+  async function undo(edit = false) {
+    if (!saved || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.undoImport(id, saved.preview_id);
+      setSaved(undefined);
+      setNotice("Save undone. You can edit your input and try again.");
+      if (edit) {
+        const next = await api.previewText(id, { text, date_order: order, regional_order: regionalOrder });
+        setPreview(next);
+        setStale(false);
+      }
+      setCycles([]);
+      onSaved();
+    } catch (error) {
+      setError(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function resetMapping() {
     setHeaders([]);
     setMapping({});
@@ -175,23 +237,24 @@ function ImportCapture({ method, id, dob, onSaved }: {
     setMappingRequired(false);
   }
 
-  async function makePreview() {
+  async function makePreview(reviewOnly = false) {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
+      setNotice("");
       let next: Preview;
       if (method === "csv") {
         if (csvMode === "file" && !file) throw new Error("Choose a CSV file to preview.");
         if (file && csvMode === "file" && file.size > 1_000_000) throw new Error("Choose a file under 1 MB.");
         const body: CsvPreviewRequest = {
           filename: csvMode === "file" ? "imported-records.csv" : "pasted-records.csv",
-          date_order: order, shape, flow_scale: scale,
+          regional_order: regionalOrder, date_order: order, shape, flow_scale: scale,
         };
         if (csvMode === "file" && file) body.base64_data = await encodeFile(file);
         else body.text = csvText;
         if (customMapping || mappingRequired) {
-          if (!mapping.date) throw new Error("Select the date column first.");
+
           body.mapping = Object.fromEntries(Object.entries(mapping).filter(([, header]) => header));
         }
         next = await api.previewCsv(id, body);
@@ -199,12 +262,19 @@ function ImportCapture({ method, id, dob, onSaved }: {
         setMapping(next.mapping);
         setMappingRequired(false);
       } else if (method === "text") {
-        next = await api.previewText(id, { text, date_order: order });
+        if (!text.trim()) return;
+        next = await api.previewText(id, { text, date_order: order, regional_order: regionalOrder });
       } else {
         if (latest < earliest || daysBetween(earliest, latest) > 732) {
           throw new Error("Choose an ordered date range of at most 732 days.");
         }
         next = await api.previewRecall(id, { earliest_date: earliest, latest_date: latest, notes: note.trim() || null });
+      }
+      if (!next.proposed_events.length) return;
+      if (!reviewOnly && method === "text" && next.proposed_events.every(p => ["exact", "duplicate"].includes(p.hint))) {
+        setAutomatic(true);
+        await save(next, {});
+        return;
       }
       setPreview(next);
       setStale(false);
@@ -212,6 +282,8 @@ function ImportCapture({ method, id, dob, onSaved }: {
       if (error instanceof ApiError && error.csvDateMappingRequired) {
         setMappingRequired(true);
         setHeaders(error.csvDateMappingRequired.headers);
+        setMapping(error.csvDateMappingRequired.guesses ?? {});
+        return;
       }
       setError(errorText(error));
     } finally {
@@ -219,22 +291,21 @@ function ImportCapture({ method, id, dob, onSaved }: {
     }
   }
 
+  async function save(source: Preview, edits: Record<number, CandidateEvent | null>) {
+    const result = await api.confirm(id, { preview_id: source.id, confirmed: true, edits });
+    setUndoable(result.events.length > 0);
+    setSaved(result);
+    setPreview(undefined);
+    onSaved();
+  }
+
   async function confirm(edits: Record<number, CandidateEvent | null>) {
     if (!preview || busy || stale) return;
     setBusy(true);
     setError("");
     try {
-      const result = await api.confirm(id, { preview_id: preview.id, confirmed: true, edits });
-      setSaved(result);
-      setPreview(undefined);
-      setFile(undefined);
-      setCsvText("");
-      setText("");
-      setEarliest("");
-      setLatest("");
-      setNote("");
-      resetMapping();
-      onSaved();
+      setAutomatic(false);
+      await save(preview, edits);
     } catch (error) {
       if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
         setStale(true);
@@ -246,25 +317,47 @@ function ImportCapture({ method, id, dob, onSaved }: {
   }
 
   if (saved) return <div className="capture-done">
-    <h2 ref={title} tabIndex={-1}>Saved to your timeline</h2>
-    <Message kind="success">{wordCount(saved.events.length, "observation")} saved.</Message>
-    <Quality report={saved.report} />
+    <h2 ref={title} tabIndex={-1}>{saved.events.length ? "Saved to your timeline" : "Already on your timeline"}</h2>
+    <div className="save-notice" role="status">
+      <span>{wordCount(saved.events.length, "observation")} saved. {saved.report.dupes_removed > 0 && "Matching entries merged."}</span>
+      {automatic && undoable && <Button disabled={busy} variant="secondary" onClick={() => void undo(true)}>Undo and edit</Button>}
+      {undoable && <Button disabled={busy} variant="secondary" onClick={() => void undo()}>Undo</Button>}
+    </div>
+    {saved.events.length > 0 && <h3>Here’s what I understood</h3>}
+    {saved.events.some(e => e.type === "note" && !e.payload_json.lengths) && <p>I kept these as notes. Find them with timeline search.</p>}
+    <div className="reading-chips">
+      {saved.events.slice(0, 20).map(e => <span key={e.id}>
+        {e.payload_json.lengths ? "Cycle lengths in days" : eventTypes[e.type]} {e.payload_json.undated ? String(e.payload_json.month ?? "") : dateLabel(e.event_date, true)} {eventSummary(e)}
+      </span>)}
+    </div>
+    {saved.events.length > 20 && <p>See all entries on your timeline.</p>}
+    {error && <Message kind="error">{error}</Message>}
+    {notice && <Message>{notice}</Message>}
+    <GapCard cycles={cycles} id={id} onSaved={message => {
+      setNotice(message);
+      onSaved();
+      api.cycles(id).then(setCycles).catch(error => setError(errorText(error)));
+    }} />
     <div className="button-row">
       <ButtonLink href="#/local/timeline">View timeline</ButtonLink>
-      <Button variant="secondary" onClick={() => setSaved(undefined)}>Add another {method === "csv" ? "CSV" : method === "text" ? "note" : "date range"}</Button>
+      <Button variant="secondary" onClick={() => {
+        setSaved(undefined); setFile(undefined); setText(""); setCsvText(""); setNote(""); setEarliest(""); setLatest("");
+        setNotice(""); setError(""); setCycles([]); resetMapping();
+      }}>Add another {method === "csv" ? "CSV" : method === "text" ? "note" : "date range"}</Button>
     </div>
   </div>;
   if (preview) return <div className="review-panel">
-    <h2 ref={title} tabIndex={-1}>Review your proposals</h2>
-    <p>These observations are waiting for your confirmation. Edit or leave out anything you don’t want to save.</p>
+    <h2 ref={title} tabIndex={-1}>Here’s what I understood</h2>
+    <p>Check the dates or choose Edit before saving.</p>
     <PreviewReview key={preview.id} preview={preview} dob={dob} busy={busy} stale={stale} error={error}
-      onConfirm={confirm} onRetry={() => void makePreview()}
+      onConfirm={confirm} onRetry={() => void makePreview(true)}
       onBack={() => { setPreview(undefined); setStale(false); setError(""); }} />
   </div>;
 
   return <>
-    <h2>{method === "csv" ? "Import a CSV" : method === "text" ? "Add a dated text note" : "Add a remembered date"}</h2>
+    <h2>{method === "csv" ? "Import a CSV" : method === "text" ? "Type or paste a note" : "Add a remembered date"}</h2>
     <p>{info[method]}</p>
+    {notice && <Message>{notice}</Message>}
     <form className="stack-form capture-form" onSubmit={(event) => { event.preventDefault(); void makePreview(); }}>
       {method === "csv" && <>
         <fieldset className="input-source">
@@ -287,7 +380,7 @@ function ImportCapture({ method, id, dob, onSaved }: {
           <div className="form-grid">
             <label className="form-field">Date order
               <select value={order} onChange={(event) => setOrder(event.target.value as DateOrder)}>
-                <option value="auto">Automatic · Flag ambiguous dates</option>
+                <option value="auto">Automatic · Use regional settings if unclear</option>
                 <option value="day_first">Day first · DD/MM/YYYY</option>
                 <option value="month_first">Month first · MM/DD/YYYY</option>
               </select>
@@ -309,16 +402,16 @@ function ImportCapture({ method, id, dob, onSaved }: {
           onChange={(value) => { setMapping(value); setCustomMapping(true); }} />}
       </>}
       {method === "text" && <>
-        <label className="form-field">Your dated note
-          <textarea required rows={6} maxLength={20_000} value={text} onChange={(event) => setText(event.target.value)} />
+        <label className="form-field">Your text
+          <textarea rows={6} maxLength={20_000} value={text} onChange={(event) => setText(event.target.value)} />
         </label>
         <aside className="input-example"><strong>Try one of these</strong>
           <p>3 March: period started; heavy flow</p><p>Yesterday: cramps 3/5</p>
-          <p className="metadata">A date on its own means a period start. For an approximate start, choose Type a date under Single date.</p>
+          <p className="metadata">A date alone means a period start. Try “mid March” or paste cycle lengths like 28, 29, 31, 26. Clear dates save immediately with 10 seconds to undo.</p>
         </aside>
         <label className="form-field">Date order
           <select value={order} onChange={event => setOrder(event.target.value as DateOrder)}>
-            <option value="auto">Automatic · Day first if unclear</option>
+            <option value="auto">Automatic · Use regional settings if unclear</option>
             <option value="day_first">Day first</option>
             <option value="month_first">Month first</option>
           </select>
@@ -339,7 +432,8 @@ function ImportCapture({ method, id, dob, onSaved }: {
       </>}
       {error && <Message kind="error">{error}</Message>}
       <div className="button-row">
-        <Button type="submit" disabled={busy}>{busy ? "Preparing preview…" : method === "csv" ? "Preview import" : "Preview observations"}</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Preparing preview…" : method === "csv" ? "Preview import" : method === "text" ? "Add to timeline" : "Preview observations"}</Button>
+        {method === "text" && <Button variant="secondary" disabled={busy} onClick={() => void makePreview(true)}>Review first</Button>}
       </div>
     </form>
   </>;
@@ -362,9 +456,9 @@ function Mapping({ headers, value, required, onChange }: {
   const fields = Object.entries(mappingFields).concat(Object.keys(value).filter((key) => key.startsWith("symptom."))
     .map((key) => [key, `Symptom: ${titleCase(key.slice(8))}`]));
   return <details className="disclosure mapping" open={required ? true : undefined}>
-    <summary>{required ? "Choose the date column" : "Map columns"}<Icon name="chevron" /></summary>
+    <summary>{required ? "Check the suggested columns" : "Map columns"}<Icon name="chevron" /></summary>
     <div className="disclosure-body">
-      <p>Match each field to one column in the file. Only the fields you choose will be imported.</p>
+      <p>Match each field to one column in the file. Leave the date blank to save each row as a note.</p>
       <div className="form-grid">
         {fields.map(([key, label]) => <label className="form-field" key={key}>{label}
           <select value={value[key] ?? ""} onChange={(event) => onChange({ ...value, [key]: event.target.value })}>
@@ -400,18 +494,11 @@ function PreviewReview({ preview, dob, busy, stale, error, onConfirm, onRetry, o
   const [omissions, setOmissions] = useState<Set<number>>(() => new Set());
   const [editing, setEditing] = useState<number | null>(null);
   const [limit, setLimit] = useState(12);
-  const count = preview.proposed_events.length;
-  const anyAmbiguous = preview.report.issues.some((issue) => issue.code === "ambiguous_date");
-  const rowIssues = new Map<number, string[]>();
-  for (const issue of preview.report.issues) {
-    const description = titleCase(inputText(issue.message ?? issue.code));
-    if (typeof issue.row !== "number" || !description) continue;
-    const descriptions = rowIssues.get(issue.row) ?? [];
-    descriptions.push(description);
-    rowIssues.set(issue.row, descriptions);
-  }
+  const proposals = preview.proposed_events.filter(p => p.hint !== "duplicate");
+  const count = proposals.length;
   return <>
-    <Quality report={preview.report} preview />
+    {preview.report.dupes_removed > 0 && <p>Matching entries will be merged.</p>}
+    {proposals.some(p => p.hint === "note" || p.hint === "repair") && <p>I kept unrecognized entries as notes.</p>}
     {preview.csv_shape && <Disclosure title="Detected columns and format">
       <p>{titleCase(preview.csv_shape)} format · {preview.encoding} · {preview.delimiter === "\t" ? "Tab" : preview.delimiter === ";" ? "Semicolon" : "Comma"}</p>
       <dl className="mapping-preview">{Object.entries(preview.mapping).map(([field, header]) =>
@@ -419,15 +506,15 @@ function PreviewReview({ preview, dob, busy, stale, error, onConfirm, onRetry, o
       )}</dl>
       {preview.derived_start_dates.length > 0 && <p>{wordCount(preview.derived_start_dates.length, "period start")} may be derived from the flow records.</p>}
     </Disclosure>}
-    {anyAmbiguous && <Message>Some dates could be day-first or month-first. Go back and choose their order under CSV options.</Message>}
     {error && <Message kind="error">{error}</Message>}
     <div className="proposal-heading"><h3>Proposed observations</h3><span className="metadata">{count - omissions.size} of {count} selected for review</span></div>
-    {count === 0 && <p>Nothing is ready to save. Review the issues and adjust your input.</p>}
+    {count === 0 && <p>These entries are already on your timeline.</p>}
     <ol className="proposal-list">
-      {preview.proposed_events.slice(0, limit).map((proposal) => {
+      {proposals.slice(0, limit).map((proposal) => {
         const item = changes[proposal.id] ?? proposal.event;
         const omitted = omissions.has(proposal.id);
-        const issues = rowIssues.get(proposal.row) ?? [];
+        const choices = [proposal.event, ...proposal.alternatives];
+        const update = (value: CandidateEvent) => setChanges({ ...changes, [proposal.id]: value });
         return <li className={`proposal${omitted ? " proposal--omitted" : ""}`} key={proposal.id}>
           <div className="proposal-row">
             <label className="proposal-include">
@@ -437,7 +524,7 @@ function PreviewReview({ preview, dob, busy, stale, error, onConfirm, onRetry, o
                 else { next.add(proposal.id); if (editing === proposal.id) setEditing(null); }
                 setOmissions(next);
               }} />
-              <span><span className="sr-only">Select </span><strong>{eventTypes[item.type]}</strong> <span>{dateLabel(item.event_date, true)}</span>
+              <span><span className="sr-only">Select </span><strong>{item.payload_json?.lengths ? "Cycle lengths in days" : eventTypes[item.type]}</strong> <span>{item.payload_json?.undated ? "Date unknown" : dateLabel(item.event_date, true)}</span>
                 <span className="metadata">Row {proposal.row} · {sources[preview.source]}{changes[proposal.id] ? " · Edited" : ""}</span>
               </span>
             </label>
@@ -447,11 +534,27 @@ function PreviewReview({ preview, dob, busy, stale, error, onConfirm, onRetry, o
             </Button>
           </div>
           {eventSummary(item) && <p className="proposal-context">{eventSummary(item)}</p>}
-          {issues.length > 0 && <div className="proposal-issues">
-            <strong>{changes[proposal.id] ? "Original preview issues for this row" : "Preview issues for this row"}</strong>
-            <ul>{issues.slice(0, 3).map((message, index) => <li key={index}>{message}</li>)}</ul>
+          {proposal.hint === "assumed" && <p>Assumed today. Check this date before saving.</p>}
+          {proposal.hint === "relative" && <p>Check the date I worked out.</p>}
+          {proposal.hint === "approximate" && <p>Approximate date</p>}
+          {choices.length > 1 && <div className="button-row">
+            {choices.filter(choice => choice.event_date !== item.event_date || choice.type !== item.type).map(choice =>
+              <Button key={choice.type + choice.event_date} disabled={busy || omitted} variant="secondary" onClick={() => update(choice)}>
+                {choice.type === "note" ? "Keep as note" : proposal.hint === "ambiguous"
+                  ? "Swap to " + dateLabel(choice.event_date) : "Use " + dateLabel(choice.event_date)}
+              </Button>)}
           </div>}
-          {editing === proposal.id && <ProposalEditor initial={item} recalled={preview.source === "recalled"}
+          {item.payload_json?.undated && !item.payload_json.lengths && <label className="form-field">Roughly when? (optional)
+            <input type="month" min={dob.slice(0, 7)} max={preview.as_of_date.slice(0, 7)}
+              value={inputText(item.payload_json.month)} disabled={busy || omitted}
+              onChange={event => {
+                const payload = { ...item.payload_json };
+                if (event.target.value) payload.month = event.target.value;
+                else delete payload.month;
+                update({ ...item, payload_json: payload });
+              }} />
+          </label>}
+          {editing === proposal.id && <ProposalEditor initial={item} recalled={preview.source === "recalled" || !!item.date_uncertainty_days}
             minDate={dob} maxDate={preview.as_of_date}
             onApply={(updated) => { setChanges({ ...changes, [proposal.id]: updated }); setEditing(null); }}
             onCancel={() => setEditing(null)} />}
@@ -461,7 +564,7 @@ function PreviewReview({ preview, dob, busy, stale, error, onConfirm, onRetry, o
     {limit < count && <Button variant="quiet" onClick={() => setLimit((value) => value + 12)}>Show more proposals</Button>}
     <div className="button-row review-actions">
       {stale ? <Button onClick={onRetry} disabled={busy}>{busy ? "Preparing preview…" : "Preview again"}</Button>
-        : <Button disabled={busy || count === omissions.size || editing !== null} onClick={() => {
+        : <Button disabled={busy || (count > 0 && count === omissions.size) || editing !== null} onClick={() => {
           const edits = { ...changes } as Record<number, CandidateEvent | null>;
           omissions.forEach((value) => { edits[value] = null; });
           void onConfirm(edits);
@@ -469,27 +572,4 @@ function PreviewReview({ preview, dob, busy, stale, error, onConfirm, onRetry, o
       <Button variant="secondary" disabled={busy} onClick={onBack}>{preview.csv_shape ? "Change import settings" : "Back to input"}</Button>
     </div>
   </>;
-}
-
-function Quality({ report, preview = false }: { report: QualityReport; preview?: boolean }) {
-  const counts = [
-    ["Read", report.rows_read], ["Accepted", report.rows_ok], ["Duplicates", report.dupes_removed],
-    ["Rejected", report.rejected], ["Flagged", report.flagged],
-  ] as const;
-  return <div className="quality-report">
-    <dl className="quality-counts">
-      {counts.map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
-    </dl>
-    <p className="metadata">Counts refer to input rows. One row may produce several observations.
-      {report.flagged > 0 ? " Flagged rows are included in the accepted count." : ""}
-      {preview ? " Bearing checks edited and selected proposals again when you confirm." : ""}
-    </p>
-    {report.issues.length > 0 && <Disclosure title={`Review ${wordCount(report.issues.length, "issue")}`}>
-      <ul className="reason-list issue-list">{report.issues.map((issue, index) => <li key={index}>
-        <strong>{issue.line ? `Line ${inputText(issue.line)}, clause ${inputText(issue.clause)}`
-          : issue.row ? `Row ${inputText(issue.row)}` : "Import"}{issue.field ? ` · ${titleCase(inputText(issue.field))}` : ""}</strong>
-        <p>{titleCase(inputText(issue.message ?? issue.code))}</p>
-      </li>)}</ul>
-    </Disclosure>}
-  </div>;
 }

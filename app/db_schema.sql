@@ -118,3 +118,16 @@ CREATE TABLE IF NOT EXISTS prompt_receipts (
     dismissed INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (user_id, kind, period_key)
 );
+
+CREATE TABLE IF NOT EXISTS unknown_gaps (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    start_date TEXT NOT NULL,
+    next_start_date TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, start_date, next_start_date)
+);
+
+CREATE TABLE IF NOT EXISTS undone_events (
+    event_id TEXT PRIMARY KEY REFERENCES events(id) ON DELETE CASCADE,
+    undone_at TEXT NOT NULL
+);

@@ -49,7 +49,10 @@ def validate_candidate(
     if event.date_uncertainty_days:
         raise ValueError("use recall ingestion for uncertain dates")
     if event.type in {"period_start", "period_end"}:
-        _require_keys(payload, set(), {"notes"})
+        _require_keys(payload, set(), {"notes", "duration_days"})
+        if "duration_days" in payload and (event.type != "period_start" or type(payload["duration_days"]) is not int
+                                           or not 1 <= payload["duration_days"] <= 99):
+            raise ValueError("invalid duration")
         if "notes" in payload:
             _validate_text(payload["notes"], "notes", 2000)
     elif event.type == "flow":
@@ -68,8 +71,20 @@ def validate_candidate(
             raise ValueError("symptom severity must be an integer between 1 and 5")
         payload = payload | {"name": identifier(name)}
     elif event.type == "note":
-        _require_keys(payload, {"text"})
-        _validate_text(payload["text"], "text", 2000)
+        _require_keys(payload, {"text"}, {"undated", "month", "lengths"})
+        _validate_text(payload["text"], "text", 1_000_000)
+        if "undated" in payload and payload["undated"] is not True:
+            raise ValueError("invalid note date marker")
+        if "month" in payload:
+            month = payload["month"]
+            if not isinstance(month, str) or not re.fullmatch(r"\d{4}-\d{2}", month) or not (
+                dob.strftime("%Y-%m") <= month <= as_of.strftime("%Y-%m") and 1 <= int(month[-2:]) <= 12
+            ):
+                raise ValueError("invalid note month")
+        if "lengths" in payload:
+            lengths = payload["lengths"]
+            if not isinstance(lengths, list) or not all(type(n) is int and 0 < n <= 999 for n in lengths):
+                raise ValueError("invalid lengths")
     elif event.type == "checkin":
         _require_keys(payload, {"answers"}, {"cadence", "module", "reviewed_dates"})
         answers = payload["answers"]
@@ -95,6 +110,8 @@ def validate_candidate(
 
 
 def event_identity(event: CandidateEvent | Event) -> tuple:
+    if event.type == "note":
+        return event.type, event.event_date, event.payload_json.get("text"), event.payload_json.get("month")
     discriminator = event.payload_json.get("name") if event.type == "symptom" else (
         event.payload_json.get("cadence") if event.type == "checkin" else None
     )

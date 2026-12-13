@@ -20,7 +20,7 @@ export const eventTypes: Record<CandidateEvent["type"], string> = {
   flow: "Flow",
   symptom: "Symptom",
   checkin: "Check-in record",
-  note: "Dated note",
+  note: "Note",
 };
 
 export const scopeMessages: Record<string, string> = {
@@ -85,6 +85,7 @@ export function eventSummary(event: CandidateEvent) {
     const ratings = Object.entries(payload.answers).map(([name, value]) => `${titleCase(name)} ${inputText(value)}`).join(" · ");
     return [payload.cadence ? `${titleCase(inputText(payload.cadence))} check-in` : "", ratings, payload.reviewed_dates ? "Dates reviewed" : ""].filter(Boolean).join(" · ");
   }
+  if (payload.duration_days) return [String(payload.duration_days) + " days", inputText(payload.notes)].filter(Boolean).join(" · ");
   return inputText(payload.notes ?? payload.text);
 }
 

@@ -43,6 +43,7 @@ class RecallRequest(Contract):
 
 
 class CsvPreviewRequest(Contract):
+    regional_order: Literal["day_first", "month_first"] | None = None
     filename: NonBlank = Field(max_length=255)
     text: str | None = Field(default=None, max_length=1_000_000)
     base64_data: str | None = Field(default=None, max_length=1_400_000)
@@ -60,6 +61,7 @@ class CsvPreviewRequest(Contract):
 
 
 class TextRequest(Contract):
+    regional_order: Literal["day_first", "month_first"] | None = None
     date_order: DateOrder = "auto"
     text: NonBlank = Field(max_length=20000)
 
@@ -113,6 +115,8 @@ class Profile(Contract):
 
 
 class Proposal(Contract):
+    alternatives: list[CandidateEvent] = Field(default_factory=list)
+    hint: str = ""
     id: int
     row: int
     event: CandidateEvent
@@ -155,12 +159,13 @@ class Timeline(Contract):
 
 
 class CycleView(Cycle):
+    answered_unknown: bool = False
     eligible: bool
     flags: list[str]
 
 
 class GapResolutionRequest(Contract):
-    resolution: Literal["skipped_confirmed"] | None = None
+    resolution: Literal["skipped_confirmed", "unknown"] | None = None
     missing_start_date: CaptureDate | None = None
 
     @model_validator(mode="after")

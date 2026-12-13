@@ -115,6 +115,7 @@ def get_events(connection: sqlite3.Connection, user_id: UUID, *, history=False) 
     statement = "SELECT event.* FROM events AS event WHERE event.user_id = ?"
     if not history:
         statement += """
+            AND NOT EXISTS (SELECT 1 FROM undone_events WHERE event_id = event.id)
             AND NOT EXISTS (
                 SELECT 1 FROM events AS replacement
                 WHERE replacement.user_id = event.user_id AND replacement.supersedes_id = event.id
@@ -127,7 +128,7 @@ def get_events(connection: sqlite3.Connection, user_id: UUID, *, history=False) 
 
 def event_revision(connection: sqlite3.Connection, user_id: UUID) -> int:
     return connection.execute(
-        "SELECT COUNT(*) FROM events WHERE user_id = ?", (str(user_id),),
+        "SELECT COUNT(*) + COUNT(u.event_id) FROM events e LEFT JOIN undone_events u ON e.id=u.event_id WHERE e.user_id = ?", (str(user_id),),
     ).fetchone()[0]
 
 

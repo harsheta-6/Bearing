@@ -18,7 +18,7 @@
 
 Dates use ISO `YYYY-MM-DD`; stored timestamps use ISO 8601 with a timezone. IDs are UUIDs except stable config/KB entry IDs. Every contract forbids unknown fields. SQLite stores profiles, context, events, confirmed import batches and explicitly saved assessment runs.
 
-`payload_json` is intentionally extensible within the six event types. Ingestion validates type-specific payloads (flow vocabulary, symptom severity, check-in answers, confirmed note extraction). Structural event validity alone does not mean that content is clinically meaningful or accepted for storage. Ingestion also owns future-date rejection, consent and age checks, quality assignment and deduplication. Capture request dates require `YYYY-MM-DD`; CSV date parsing has its own explicit format and ambiguity handling.
+`payload_json` is intentionally extensible within the six event types. Ingestion validates type-specific payloads (flow vocabulary, symptom severity, check-in answers, confirmed note extraction). Structural event validity alone does not mean that content is clinically meaningful or accepted for storage. Ingestion also owns future-date rejection, consent and age checks, quality assignment and deduplication. Structured dates use `YYYY-MM-DD`. CSV and text previews accept natural date expressions. Supply `regional_order` as `day_first` or `month_first` to enable interactive fallbacks and date choices.
 
 The base deduplication key is `(user_id, type, event_date, source)`; symptom events additionally need symptom identity so different symptoms on one day survive. Corrections and cross-source overlaps must be surfaced in the quality report, rather than silently counted as extra starts.
 

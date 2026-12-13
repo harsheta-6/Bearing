@@ -69,6 +69,8 @@ def derive_cycles(
 ) -> list[CycleView]:
     if starts is None:
         starts = derive_starts(events)
+    durations = {event.event_date: event.payload_json["duration_days"] for event in events
+                 if event.type == "period_start" and "duration_days" in event.payload_json}
     ends = sorted({event.event_date for event in events if event.type == "period_end"})
     cycles = []
     end_index = 0
@@ -81,7 +83,7 @@ def derive_cycles(
             status = "skipped_confirmed" if pair in resolved else "unconfirmed"
         while end_index < len(ends) and ends[end_index] < current.date:
             end_index += 1
-        period_days = None
+        period_days = durations.get(current.date)
         if end_index < len(ends) and ends[end_index] < following.date:
             period_days = (ends[end_index] - current.date).days + 1
         cycles.append(CycleView(

@@ -5,7 +5,7 @@ import { Button, ButtonLink, Dial, Icon, Message, ScreenStatus } from "../compon
 import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase, wordCount } from "../display";
 import type { LocalRoute } from "../route";
 import { Capture } from "./Capture";
-import { GapForm } from "./GapForm";
+import { GapCard } from "./GapForm";
 import { Checkin } from "./Checkin";
 import { BriefCard, PromptCard } from "./DecisionOutputs";
 import { Overview, ScopeNotice } from "./Overview";
@@ -94,18 +94,16 @@ export function TimelineView({ timeline, cycles, id, onSaved }: {
   const [visibleEvents, setVisibleEvents] = useState(12);
   const [visibleCycles, setVisibleCycles] = useState(12);
   const [notice, setNotice] = useState("");
-  const pending = cycles.filter((cycle) => cycle.gap_status === "unconfirmed");
-  const newest = [...timeline.events].reverse();
+  const [search, setSearch] = useState("");
+  const newest = [...timeline.events].reverse().filter(event =>
+    [eventTypes[event.type], eventSummary(event), event.payload_json.month].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   return <div className="timeline-page">
     <div className="page-heading heading-with-action">
       <div><h1>Your timeline</h1><p className="lede">Saved observations and the intervals between starts.</p></div>
       {newest.length > 0 && <ButtonLink href="#/local/add/date"><Icon name="plus" /> Add data</ButtonLink>}
     </div>
     {notice && <Message kind="success">{notice}</Message>}
-    {pending.length > 0 && <section className="timeline-gaps" aria-label="Gaps awaiting review">
-      <div className="section-heading"><h2>Gaps to review</h2><p>These intervals stay out of the data meter until you confirm what happened.</p></div>
-      {pending.map((cycle) => <GapForm key={cycle.id} cycle={cycle} id={id} onSaved={(message) => { setNotice(message); onSaved(); }} />)}
-    </section>}
+    <GapCard cycles={cycles} id={id} onSaved={message => { setNotice(message); onSaved(); }} />
     {!timeline.events.length ? <div className="empty-panel empty-timeline">
       <Dial confidence={null} decorative />
       <h2>No observations saved yet</h2><p>Add a single period start, a file or a dated note to start your timeline.</p>
@@ -114,10 +112,15 @@ export function TimelineView({ timeline, cycles, id, onSaved }: {
       <section aria-labelledby="observations-heading">
         <div className="section-heading"><h2 id="observations-heading">Saved observations</h2>
           <p>{wordCount(timeline.events.length, "observation")} · {wordCount(timeline.starts.length, "period start")}</p></div>
+        <label className="form-field">Search notes and observations
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} />
+        </label>
+        {!newest.length && <p>No matching observations.</p>}
         <ol className="timeline-list">
           {newest.slice(0, visibleEvents).map((event) => <li key={event.id}>
-            <time dateTime={event.event_date} className="metadata">{dateLabel(event.event_date, true)}</time>
-            <strong>{eventTypes[event.type]}</strong>
+            {event.payload_json.undated ? <span className="metadata">{String(event.payload_json.month ?? "Date unknown")}</span> :
+            <time dateTime={event.event_date} className="metadata">{dateLabel(event.event_date, true)}</time>}
+            <strong>{event.payload_json.lengths ? "Cycle lengths in days" : eventTypes[event.type]}</strong>
             <span className="metadata">{sources[event.source]}{event.date_uncertainty_days > 0 ? ` · Up to ${wordCount(event.date_uncertainty_days, "day")} uncertain` : ""}</span>
             {eventSummary(event) && <p>{eventSummary(event)}</p>}
           </li>)}
@@ -130,7 +133,7 @@ export function TimelineView({ timeline, cycles, id, onSaved }: {
           {[...cycles].reverse().slice(0, visibleCycles).map((cycle) => <li key={cycle.id}>
             <strong>{wordCount(cycle.length_days, "day")}</strong>
             <p>{dateLabel(cycle.start_date, true)} to {dateLabel(cycle.next_start_date, true)}</p>
-            <span className="metadata">{cycle.gap_status === "unconfirmed" ? "Awaiting gap review"
+            <span className="metadata">{cycle.answered_unknown ? "Unknown · excluded" : cycle.gap_status === "unconfirmed" ? "Awaiting gap review"
               : cycle.gap_status === "skipped_confirmed" ? "Confirmed no intervening start" : "Completed interval"}</span>
           </li>)}
         </ol> : <p>Two distinct period starts make a completed interval.</p>}

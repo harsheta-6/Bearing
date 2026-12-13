@@ -44,6 +44,10 @@ def export_profile(user_id: UUID, request: Request) -> Response:
             "events": [item.model_dump(mode="json")
                        for item in get_events(connection, user_id, history=True)],
             "imports": [item.model_dump(mode="json") for item in get_batches(connection, user_id)],
+            "undone_events": [dict(row) for row in connection.execute(
+                "SELECT event_id, undone_at FROM undone_events JOIN events ON id=event_id WHERE user_id=?", params)],
+            "unknown_gaps": [dict(row) for row in connection.execute(
+                "SELECT start_date, next_start_date, recorded_at FROM unknown_gaps WHERE user_id=?", params)],
             "gap_resolutions": [
                 {"start_date": gap.start_date.isoformat(), "next_start_date": gap.next_start_date.isoformat(),
                  "recorded_at": gap.recorded_at.isoformat()}

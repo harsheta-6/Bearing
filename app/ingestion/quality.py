@@ -21,9 +21,9 @@ class Classified:
 
 def proposals_for(rows: list[ParsedRow]) -> list[Proposal]:
     return [
-        Proposal(id=index, row=number, event=event)
-        for index, (number, event) in enumerate(
-            ((row.number, event) for row in rows for event in row.events), start=1,
+        Proposal(id=index, row=row.number, event=event, alternatives=row.alternatives, hint=row.hint)
+        for index, (row, event) in enumerate(
+            ((row, event) for row in rows for event in row.events), start=1,
         )
     ]
 
@@ -58,11 +58,16 @@ def classify(
         failed = bool(issues)
         for candidate in by_row[row.number]:
             try:
-                candidate = validate_candidate(candidate, user.dob, as_of, recalled=source == Source.RECALLED)
+                candidate = validate_candidate(
+                    candidate, user.dob, as_of, recalled=source == Source.RECALLED or bool(candidate.date_uncertainty_days),
+                )
             except ValueError as error:
                 code = "future_date" if candidate.event_date > as_of else "invalid_event"
                 _issue(issues, row.number, code, str(error))
                 failed = True
+                continue
+            if row.hint == "duplicate" and candidate == row.events[0]:
+                repeated = True
                 continue
             identity = event_identity(candidate)
             observations = by_identity[identity]
@@ -82,7 +87,8 @@ def classify(
                 if any(not _same_observation(candidate, prior) for prior in observations):
                     _issue(issues, row.number, "cross_source_conflict",
                            "sources disagree on the value or date uncertainty")
-            event = make_event(candidate, user.id, source, weight, batch_id=batch_id)
+            event = make_event(candidate, user.id, Source.RECALLED if candidate.date_uncertainty_days else source,
+                               0.5 if candidate.date_uncertainty_days else weight, batch_id=batch_id)
             accepted_by_row[row.number].append(event)
             observations.append(event)
         if row.number not in accepted_by_row:

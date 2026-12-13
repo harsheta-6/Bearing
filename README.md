@@ -66,11 +66,26 @@ The examples use fixed, invented histories. Imports only change the local profil
    2026-03-01
    ```
 
-3. Select **Preview import**. On an empty timeline, expect **2 accepted, 1 duplicate and 1 rejected**. Both accepted rows are also flagged because the dates are 59 days apart. Previewing saves nothing to the timeline.
-4. Choose **Confirm and save** and open **Timeline**. Under **Review this gap**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
+3. Select **Preview import**. On an empty timeline, the duplicate merges. You should see two period starts and a note for the impossible date. Leave the note unchanged for this walkthrough.
+4. Choose **Confirm and save** and open **Timeline**. Under **Yes, a period**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
 5. Return to **Overview** to download the PDF, or open **Profile** to export the full history as JSON.
 
 To try a larger file, choose **Upload a file** and select one of the samples above from your checkout. For the mixed-date file, set **CSV options → Date order → Day first**. The [sample data guide](data/synthetic/README.md) explains the file formats and deliberate errors.
+
+## Type or paste a note
+
+In **Add data → Text note**, try the following fictional entries.
+
+```text
+3 March: period started; heavy flow; cramps 3/5
+mid April
+around Diwali
+28, 29, 31, 26
+```
+
+Choose **Review first** to edit the readings. **Add to timeline** saves clear dates immediately and shows **Undo** for ten seconds. Uncertain entries open for review first. A date by itself means a period start. Lengths without dates stay in a separate note and never create starts. Search **Timeline** for “Diwali” to find the original text.
+
+**Not sure** and **Skip** leave an interval out of calculations and dismiss the question for that date pair. Adding a missing start changes the intervals. Undo removes new entries from the active timeline. The full JSON export retains their history and undo markers.
 
 ## Privacy and storage
 

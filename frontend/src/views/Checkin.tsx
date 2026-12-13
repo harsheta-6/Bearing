@@ -4,7 +4,7 @@ import { api } from "../api/client";
 import type { CheckinCadence, CheckinModule, CheckinResponse, CycleView, PromptPreferences } from "../api/types";
 import { Button, ButtonLink, Disclosure, Message } from "../components/common";
 import { errorText, todayIso, wordCount } from "../display";
-import { GapForm } from "./GapForm";
+import { GapCard } from "./GapForm";
 
 const symptomLabels: Record<string, string> = {
   cramps: "Cramps", pain: "Pain", tiredness: "Tiredness", dizziness: "Dizziness", acne: "Acne",
@@ -35,7 +35,7 @@ export function Checkin({ id, dob, age, cadence, cycles, onSaved }: {
   const requestId = useRef(crypto.randomUUID());
   const status = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (saved) status.current?.focus(); }, [saved]);
-  const pendingGaps = cycles.filter(item => item.gap_status === "unconfirmed");
+  const pendingGaps = cycles.filter(item => item.gap_status === "unconfirmed" && !item.answered_unknown);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -104,7 +104,7 @@ export function Checkin({ id, dob, age, cadence, cycles, onSaved }: {
     </form>}
     {cadence === "monthly" && <section className="monthly-gaps"><h2>Gaps to review</h2>
       {gapNotice && <Message kind="success">{gapNotice}</Message>}
-      {pendingGaps.length ? pendingGaps.map(cycle => <GapForm key={cycle.id} cycle={cycle} id={id} onSaved={message => { setGapNotice(message); onSaved(); }} />) : <p>No gaps awaiting review in the saved timeline.</p>}
+      {pendingGaps.length ? <GapCard cycles={pendingGaps} id={id} onSaved={message => { setGapNotice(message); onSaved(); }} /> : <p>No gaps awaiting review in the saved timeline.</p>}
     </section>}
     <Disclosure title="About emergency screening"><p>Clinical rules are disabled pending qualified review. Check-ins do not identify urgent symptoms or confirm that you are safe.</p>
       <a href="#/example/urgent_out_of_scope" className="text-link">View a separate invented interrupt example</a>

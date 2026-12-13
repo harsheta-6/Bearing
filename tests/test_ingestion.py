@@ -342,3 +342,126 @@ def test_flexible_dated_notes(client):
     assert len(confirm(client, user, note).json()["events"]) == 6
     swapped = preview(client, user, "text", {"text": "03/04", "date_order": "month_first"})
     assert swapped["proposed_events"][0]["event"]["event_date"] == "2026-03-04"
+
+
+def flexible(client, user, text, **fields):
+    return preview(client, user, "text", {"text": text, "regional_order": "day_first", **fields})
+
+
+def test_mixed_paste_and_undo(client):
+    user = onboard(client)
+    lines = [
+        "1 Jan 2026", "1 January 2026", "31 Feb 2026", "03/04/2026", "mid March",
+        "2 weeks ago", "around Diwali", "period 5 days heavy, cramps bad", "28, 29, 31, 26",
+        "...", "", "An unrelated paragraph about a train.", "after exams", "yesterday",
+        "early May", "end of June", "7th July 2026", "last Tuesday", "15 Aug", "2026-09-01",
+    ]
+    batch = flexible(client, user, "\n".join(lines))
+    assert batch["report"]["dupes_removed"] == 1
+    assert batch["report"]["rejected"] == 0
+    proposals = batch["proposed_events"]
+    repair = next(p for p in proposals if p["hint"] == "repair")
+    assert [e["event_date"] for e in repair["alternatives"]] == ["2026-02-28", "2026-03-03"]
+    swap = next(p for p in proposals if p["hint"] == "ambiguous")
+    assert swap["event"]["event_date"] == "2026-04-03"
+    assert swap["alternatives"][0]["event_date"] == "2026-03-04"
+    holiday = next(p for p in proposals if p["event"]["payload_json"].get("text") == "around Diwali")
+    holiday["event"]["payload_json"]["month"] = "2026-11"
+    saved = confirm(client, user, batch, edits={
+        str(swap["id"]): swap["alternatives"][0], str(holiday["id"]): holiday["event"],
+    })
+    assert saved.status_code == 200, saved.text
+    data = client.get(user + "/timeline").json()
+    events = data["events"]
+    assert len(events) == 19
+    assert len({e["batch_id"] for e in events}) == 1 and events[0]["batch_id"]
+    payloads = [e["payload_json"] for e in events]
+    assert any(p.get("lengths") == [28, 29, 31, 26] for p in payloads)
+    assert any(p.get("month") == "2026-11" for p in payloads)
+    assert any(p.get("duration_days") == 5 for p in payloads)
+    assert {"name": "cramps", "severity": 5} in payloads
+    assert {"level": "heavy"} in payloads
+    assert {lines[2], lines[11], lines[12]} <= {p.get("text") for p in payloads}
+    assert any(e["source"] == "recalled" and e["event_date"] == "2026-03-15"
+               and e["date_uncertainty_days"] == 5 for e in events)
+    assert any(e["event_date"] == "2026-11-17" for e in events)
+    url = f"{user}/imports/{batch['id']}/undo"
+    assert client.post(url).json()["removed"] == len(events)
+    assert client.post(url).json()["removed"] == 0
+    assert client.get(user + "/timeline").json()["events"] == []
+    assert confirm(client, user, flexible(client, user, "1 Jan")).status_code == 200
+
+
+def test_gap_answers_survive_reloads(client):
+    user = onboard(client)
+    batch = flexible(client, user, "Jan 1, Mar 1\nMay 1\nJuly 1")
+    assert confirm(client, user, batch).status_code == 200
+    cycles = client.get(user + "/cycles").json()
+    assert len(cycles) == 3 and cycles[0]["length_days"] == 59
+    for cycle, answer in zip(cycles, [{"resolution": "unknown"}, {"resolution": "skipped_confirmed"},
+                                      {"missing_start_date": "2026-06-01"}]):
+        response = client.post(f"{user}/cycles/{cycle['id']}/resolve", json=answer)
+        assert response.status_code == 200, response.text
+    current = client.get(user + "/cycles").json()
+    assert len(current) == 4
+    assert current[0]["answered_unknown"] and not current[0]["eligible"]
+    assert all(c["eligible"] for c in current[1:])
+    assert confirm(client, user, flexible(client, user, "1 Feb")).status_code == 200
+    assert all(not c["answered_unknown"] for c in client.get(user + "/cycles").json())
+
+
+def test_interactive_csv_and_regional_dates(client):
+    user = onboard(client)
+    fields = {"filename": "sample.csv", "regional_order": "month_first",
+              "text": "Day,Bleeding,Tags\n03/04/2026,heavy,cramps"}
+    parsed = preview(client, user, "csv", fields)
+    assert parsed["mapping"] == {"date": "Day", "flow": "Bleeding", "tags": "Tags"}
+    assert parsed["proposed_events"][0]["event"]["event_date"] == "2026-03-04"
+    foreign = fields | {"text": "Fecha;Sangrado;Etiquetas\n13/04/2026;heavy;cramps"}
+    detail = client.post(user + "/imports/csv/preview", json=foreign).json()["detail"]
+    assert detail["guesses"] == {"date": "Fecha", "flow": "Sangrado", "tags": "Etiquetas"}
+    parsed = preview(client, user, "csv", foreign | {"mapping": detail["guesses"]})
+    assert parsed["delimiter"] == ";" and len(parsed["proposed_events"]) == 2
+    parsed = preview(client, user, "csv", fields | {"text": "date\n31 Feb\nmid March\ninvalid\n13/04\n03/04"})
+    assert [p["hint"] for p in parsed["proposed_events"]] == ["repair", "approximate", "note", "exact", "ambiguous"]
+    assert parsed["proposed_events"][-1]["event"]["event_date"] == "2026-04-03"
+    assert confirm(client, user, parsed).status_code == 200
+
+
+def test_note_fallback_and_silent_merges(client):
+    user = onboard(client)
+    first = flexible(client, user, "1 Jan 2026 / 1 January 2026")
+    assert len(confirm(client, user, first).json()["events"]) == 1
+    repeat = flexible(client, user, "1 Jan")
+    assert confirm(client, user, repeat).json()["events"] == []
+    fields = {"filename": "notes.csv", "regional_order": "day_first", "mapping": {},
+              "text": "Unmapped;Fields\nAlpha;Beta\nGamma;Delta"}
+    unmapped = preview(client, user, "csv", fields)
+    assert [p["event"]["payload_json"]["text"] for p in unmapped["proposed_events"]] == [
+        "Alpha;Beta", "Gamma;Delta",
+    ]
+    assert len(confirm(client, user, unmapped).json()["events"]) == 2
+    mixed = flexible(client, user, "1 Jan\n2 Feb\n31 Feb: cramps 3/5\nno pain")
+    repair = mixed["proposed_events"][2]
+    assert all(e["type"] == "symptom" for e in repair["alternatives"])
+    assert len(repair["alternatives"]) == 2
+    saved = confirm(client, user, mixed, edits={str(repair["id"]): repair["alternatives"][0]})
+    assert len(saved.json()["events"]) == 3
+    undo = f"{user}/imports/{mixed['id']}/undo"
+    other = onboard(client, nickname="Other")
+    assert client.post(undo.replace(user, other)).status_code == 404
+    assert client.post(undo).json()["removed"] == 3
+    assert len(client.get(user + "/timeline").json()["events"]) == 3
+
+
+def test_interactive_csv_does_not_discard_bad_rows(client):
+    user = onboard(client)
+    fields = {"filename": "dates.csv", "regional_order": "day_first",
+              "text": "date,flow\n31 Feb,heavy\n2026-01-03,unsure\n2026-01-04,heavy\n,\n"}
+    batch = preview(client, user, "csv", fields)
+    assert len(batch["proposed_events"]) == 3
+    choices = batch["proposed_events"][0]["alternatives"]
+    assert len(choices) == 2 and choices[0]["type"] == "flow"
+    saved = confirm(client, user, batch).json()["events"]
+    assert sum(e["type"] == "note" for e in saved) == 2
+    assert flexible(client, user, "...\n\n!!")["proposed_events"] == []

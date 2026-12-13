@@ -18,10 +18,13 @@ The [setup and walkthrough](../README.md) were checked in an isolated Windows wo
 
 The local server returned the built page, its assets, the 11-contract index, API documentation and a successful health check. The CSV walkthrough was checked through the API. The four input rows produced two accepted dates, one duplicate and one invalid date. Adding the missing start split the 59-day gap into 31- and 28-day intervals. PDF and JSON export both succeeded.
 
-### CSV date parsing
+### Interactive imports and gap review
 
-The Windows frontend build and 94 tests passed, with one Starlette deprecation warning. Parser and preview tests cover named months, relative dates, inferred date order, approximate dates and repair suggestions. Missing years use the most recent matching date through the preview date. Two-digit years use the nearest century. Conflicting date orders still require a choice. Approximate and impossible dates remain review issues. Browser interaction and note fallback were outside this check.
+The Windows frontend production build, 101 automated tests and `git diff --check` passed. Starlette issued one AnyIO deprecation warning. The import tests use temporary databases and a fixed date.
 
-### Typed dates and text notes
+- The mixed paste test sends 20 lines in one request and saves the results in one confirmation. It checks duplicate merging, impossible dates, swapping, recalled bounds, relative dates, undated lengths, the month picker payload, symptoms and notes. Undo retracts all 19 new observations without changing previous records.
+- CSV tests cover Day/Bleeding/Tags, a semicolon file with Spanish headers, manual mapping, empty mappings, malformed rows and date choices. Date order evidence in the file takes priority over the regional default.
+- The three-gap test saves an unknown answer, confirms a gap without a missing start and supplies a missing date in another interval. Reloading excludes the unknown interval. A later start splits it into new intervals.
+- In the in-app browser with an isolated SQLite database, a fictional profile saved two clear dates automatically. Undo restored the input. A mixed paste displayed repair choices and a date swap. After swapping and saving, choosing Not sure removed the 59-day question. Reloading retained the exclusion and timeline search found the Diwali note.
 
-The Windows frontend build and 96 tests passed with one Starlette deprecation warning. Tests used isolated databases to check manual date choices, relative dates, date order, symptom severity, confirmation and read-only suggestions. Browser interactions were not tested. Single date supports remembered ranges. Text note flags approximate dates for separate entry and assumes day first when order is unclear.
+Browser checks covered text entry. CSV mapping, the later single-date note fallback and the Undo and edit shortcut were not exercised in the browser. Physical phones, other browser engines and usability sessions remain untested. Parsing uses English date and symptom patterns. An undated duration and symptom description proposes today for review. Bare cycle lengths stay grouped as structured note data and do not generate dates. Existing upload size and row limits apply. The cycle strip has its own evaluation scope.

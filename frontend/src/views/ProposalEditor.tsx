@@ -43,6 +43,7 @@ export function ProposalEditor({ initial, recalled, minDate, maxDate, onApply, o
       payload.latest_date = latest;
     }
     if ((kind === "period_start" || kind === "period_end") && notes.trim()) payload.notes = notes.trim();
+    if (kind === "period_start" && original.duration_days) payload.duration_days = original.duration_days;
     if (kind === "flow") payload.level = level;
     if (kind === "symptom") {
       const normalized = normalizeSymptom(name);
@@ -59,6 +60,11 @@ export function ProposalEditor({ initial, recalled, minDate, maxDate, onApply, o
         return;
       }
       payload.text = text.trim();
+      if (original.undated && date === initial.event_date) {
+        payload.undated = true;
+        if (original.month) payload.month = original.month;
+        if (original.lengths && text.trim() === original.text) payload.lengths = original.lengths;
+      }
     }
     if (kind === "checkin") {
       const values = Object.fromEntries(Object.entries(answers).filter(([, value]) => value !== "").map(
@@ -110,7 +116,7 @@ export function ProposalEditor({ initial, recalled, minDate, maxDate, onApply, o
       </label>
     </div>}
     {kind === "note" && <label className="form-field">Note
-      <textarea rows={3} maxLength={2000} required value={text} onChange={(event) => setText(event.target.value)} />
+      <textarea rows={3} maxLength={1000000} required value={text} onChange={(event) => setText(event.target.value)} />
     </label>}
     {kind === "checkin" && <div className="form-grid">
       {ratings.map((key) => <label className="form-field" key={key}>{titleCase(key)}

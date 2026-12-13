@@ -47,6 +47,7 @@ NO = {"", "0", "n", "no", "false"}
 
 
 class CsvMappingRequired(ValueError):
+    guesses: dict[str, str] | None = None
     """Expose exact column names so the interface can recover without reparsing CSV."""
 
     def __init__(self, headers: list[str]):
@@ -59,6 +60,11 @@ class ParsedRow:
     number: int
     events: list[CandidateEvent] = field(default_factory=list)
     issues: list[dict] = field(default_factory=list)
+
+    alternatives: list[CandidateEvent] = field(default_factory=list)
+    hint: str = ""
+    raw: str = ""
+    date_text: str = ""
 
     def issue(self, code: str, message: str, **context):
         self.issues.append({"row": self.number, "code": code, "message": message} | context)
@@ -87,8 +93,8 @@ def parse_csv(request: CsvPreviewRequest, anchor: date) -> CsvInput:
         raw_rows = [row for row in reader]
     except csv.Error as error:
         raise ValueError(f"malformed CSV: {error}") from None
-    while raw_rows and not raw_rows[0]:
-        raw_rows.pop(0)
+    first = next((i for i, row in enumerate(raw_rows) if row), len(raw_rows))
+    raw_rows = raw_rows[first:]
     if not raw_rows:
         raise ValueError("CSV needs a header or a single column of dates")
     headers = [name.strip() for name in raw_rows[0]]
@@ -105,15 +111,60 @@ def parse_csv(request: CsvPreviewRequest, anchor: date) -> CsvInput:
     if len(data_rows) > 5000:
         raise ValueError("CSV accepts at most 5000 data rows")
     mapping = _mapping(headers) if request.mapping is None else request.mapping
+    if request.regional_order and request.mapping is not None and "date" not in mapping:
+        rows = [ParsedRow(i, raw=delimiter.join(fields)) for i, fields in enumerate(data_rows, 2)]
+        return CsvInput(rows, request.filename, "starts", encoding, delimiter, headers, {})
+    if request.regional_order and request.mapping is None:
+        detected = dict(mapping)
+        aliases = {
+            "date": {"fecha", "datum", "data", "jour", "día", "dia", "tag", "when", "तारीख"},
+            "flow": {"sangrado", "flujo", "blutung", "flux", "saignement", "fluss"},
+            "tags": {"etiquetas", "síntomas", "symptômes", "symptome"},
+            "notes": {"notas", "comentarios", "notizen"},
+        }
+        for field_name, names in aliases.items():
+            for header in headers:
+                if header.casefold() in names and header not in mapping.values():
+                    mapping.setdefault(field_name, header)
+        if "date" not in mapping:
+            scores = {h: sum(bool(readings(row[i], anchor)) for row in data_rows[:20] if i < len(row))
+                      for i, h in enumerate(headers) if h not in mapping.values()}
+            if scores and max(scores.values()):
+                mapping["date"] = max(scores, key=scores.get)
+        if "date" not in mapping or mapping != detected:
+            error = CsvMappingRequired(headers)
+            error.guesses = mapping
+            raise error
     shape = _shape(request.shape, mapping, headers)
     if request.date_order == "auto":
         column = headers.index(mapping["date"])
         order = infer_order(row[column] for row in data_rows if len(row) == len(headers))
+        if order == "auto" and request.regional_order:
+            order = request.regional_order
         request = request.model_copy(update={"date_order": order})
     rows = [
         _parse_csv_row(number, fields, headers, mapping, shape, request, anchor)
         for number, fields in enumerate(data_rows, start=1 if headerless else 2)
     ]
+    if request.regional_order:
+        for row, fields in zip(rows, data_rows):
+            row.raw = delimiter.join(fields)
+            if len(fields) == len(headers):
+                column = headers.index(mapping["date"])
+                row.date_text = fields[column]
+                options = readings(row.date_text, anchor, request.date_order)
+                if options:
+                    row.hint = options[0].kind
+                    if row.hint == "repair":
+                        for option in options:
+                            fixed = fields.copy()
+                            fixed[column] = option.day.isoformat()
+                            repaired = _parse_csv_row(row.number, fixed, headers, mapping, shape, request, anchor)
+                            if len(repaired.events) == 1 and not repaired.issues:
+                                row.alternatives.extend(repaired.events)
+                    if row.hint == "ambiguous":
+                        row.alternatives = [event.model_copy(update={"event_date": options[1].day})
+                                            for event in row.events]
     return CsvInput(rows, request.filename, shape, encoding, delimiter, headers, mapping)
 
 
@@ -283,6 +334,7 @@ def parse_text(note: str, anchor: date, order: str = "auto") -> list[ParsedRow]:
     rows = []
     for line_number, line in enumerate(note.splitlines(), start=1):
         day = None
+        current = ""
         clauses = line.split(";")
         for clause_number, clause in enumerate(clauses, start=1):
             clause = clause.strip()
@@ -290,7 +342,11 @@ def parse_text(note: str, anchor: date, order: str = "auto") -> list[ParsedRow]:
                 continue
             row = ParsedRow(len(rows) + 1)
             position = {"line": line_number, "clause": clause_number}
+            row.raw = clause
             dates = list(_date_matches(clause))
+            if dates:
+                current = dates[0].group() if len(dates) == 1 else ""
+            row.date_text = current
             if len(dates) > 1:
                 row.issue("multiple_dates", "use one explicit date per clause", **position)
                 day = None

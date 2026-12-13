@@ -173,11 +173,14 @@ export const api = {
   dateReadings(id: string, text: string): Promise<{ day: string; uncertainty_days: number }[]> {
     return request(`${profilePath(id)}/date-readings`, json("POST", { text }));
   },
-  previewText(id: string, body: { text: string; date_order?: CsvPreviewRequest["date_order"] }): Promise<Preview> {
+  previewText(id: string, body: { text: string; date_order?: CsvPreviewRequest["date_order"]; regional_order?: CsvPreviewRequest["regional_order"] }): Promise<Preview> {
     return request(`${profilePath(id)}/imports/text/preview`, json("POST", body));
   },
   previewRecall(id: string, bounds: RecallBounds): Promise<Preview> {
     return request(`${profilePath(id)}/imports/recall/preview`, json("POST", bounds));
+  },
+  undoImport(id: string, preview: string): Promise<{ removed: number }> {
+    return request(`${profilePath(id)}/imports/${preview}/undo`, json("POST", {}));
   },
   confirm(id: string, body: ConfirmationRequest): Promise<Confirmation> {
     return request(`${profilePath(id)}/imports/confirm`, json("POST", body));

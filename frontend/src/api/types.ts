@@ -79,6 +79,8 @@ export interface QualityReport {
 }
 
 export interface Proposal {
+  hint: string;
+  alternatives: CandidateEvent[];
   id: number;
   row: number;
   event: CandidateEvent;
@@ -130,6 +132,7 @@ export interface StartBoundary {
 }
 
 export interface CycleView {
+  answered_unknown: boolean;
   id: string;
   user_id: string;
   start_event_id: string;
@@ -272,6 +275,7 @@ export interface CsvPreviewRequest {
   text?: string;
   base64_data?: string;
   date_order?: DateOrder;
+  regional_order?: DateOrder;
   shape?: CsvShape;
   mapping?: Record<string, string> | null;
   flow_scale?: "0-4" | "0-3";
@@ -291,11 +295,12 @@ export interface ConfirmationRequest {
 }
 
 export type GapResolutionRequest =
-  | { resolution: "skipped_confirmed" }
+  | { resolution: "skipped_confirmed" | "unknown" }
   | { missing_start_date: string };
 
 export type CsvDateMappingRequired = {
   code: "csv_date_mapping_required";
+  guesses?: Record<string, string>;
   headers: string[];
   message: string;
 };

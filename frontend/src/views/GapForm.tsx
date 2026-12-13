@@ -5,7 +5,7 @@ import type { CycleView, GapResolutionRequest } from "../api/types";
 import { Button, Disclosure, Message } from "../components/common";
 import { dateLabel, errorText, shiftDate, wordCount } from "../display";
 
-export function GapForm({ cycle, id, onSaved }: {
+function GapForm({ cycle, id, onSaved }: {
   cycle: CycleView; id: string; onSaved: (message: string) => void;
 }) {
   const [date, setDate] = useState("");
@@ -33,10 +33,16 @@ export function GapForm({ cycle, id, onSaved }: {
   return <article className="gap-row">
     <div><h3>{wordCount(cycle.length_days, "day")} between starts</h3>
       <p>{dateLabel(cycle.start_date, true)} to {dateLabel(cycle.next_start_date, true)}</p></div>
-    <Disclosure title="Review this gap">
-      <p>Was there another period start between these dates?</p>
+    <div className="button-row">
       <Button variant="secondary" disabled={working || done}
-        onClick={() => void resolve({ resolution: "skipped_confirmed" })}>Confirm no intervening start</Button>
+        onClick={() => void resolve({ resolution: "skipped_confirmed" })}>No period</Button>
+      <Button variant="secondary" disabled={working || done}
+        onClick={() => void resolve({ resolution: "unknown" })}>Not sure</Button>
+      <Button variant="quiet" disabled={working || done}
+        onClick={() => void resolve({ resolution: "unknown" })}>Skip</Button>
+    </div>
+    {error && <Message kind="error">{error}</Message>}
+    <Disclosure title="Yes, a period">
       <form className="gap-date-form" onSubmit={addDate}>
         <label className="form-field">Missing start date
           <input type="date" required value={date} min={shiftDate(cycle.start_date, 1)} max={shiftDate(cycle.next_start_date, -1)}
@@ -44,8 +50,19 @@ export function GapForm({ cycle, id, onSaved }: {
         </label>
         <Button type="submit" disabled={working || done}>Save missing start</Button>
       </form>
-      {error && <Message kind="error">{error}</Message>}
     </Disclosure>
   </article>;
 }
 
+
+export function GapCard({ cycles, id, onSaved }: {
+  cycles: CycleView[]; id: string; onSaved: (message: string) => void;
+}) {
+  const pending = cycles.filter(c => c.gap_status === "unconfirmed" && !c.answered_unknown);
+  if (!pending.length) return null;
+  return <section className="timeline-gaps" aria-label="Gaps awaiting review">
+    <h2>A quick check</h2>
+    <p>Did you have a period between these dates? Choose Not sure or Skip to leave the gap out of calculations. We won’t ask again.</p>
+    {pending.map(cycle => <GapForm key={cycle.id} cycle={cycle} id={id} onSaved={onSaved} />)}
+  </section>;
+}

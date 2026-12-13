@@ -67,9 +67,12 @@ class Ingestion:
             headers=csv_input.headers if csv_input else [],
             mapping=csv_input.mapping if csv_input else {},
         )
+        filename = csv_input.filename if csv_input else None
+        if source == Source.EXTRACTED_TEXT and any(row.hint for row in rows):
+            filename = "Text note"
         pending = PendingPreview(
             user.id, response, rows, event_revision(connection, user.id),
-            csv_input.filename if csv_input else None, monotonic() + PREVIEW_TTL_SECONDS,
+            filename, monotonic() + PREVIEW_TTL_SECONDS,
         )
         with self._lock:
             now = monotonic()
@@ -117,21 +120,24 @@ class Ingestion:
             if proposal.id in request.edits:
                 try:
                     edited = validate_candidate(
-                        edited, user.dob, preview.as_of_date, recalled=preview.source == Source.RECALLED,
+                        edited, user.dob, preview.as_of_date,
+                        recalled=preview.source == Source.RECALLED or bool(edited.date_uncertainty_days),
                     )
                 except ValueError as error:
                     raise HTTPException(status_code=422, detail=f"proposal {proposal.id}: {error}") from None
             proposals.append(proposal.model_copy(update={"event": edited}))
 
-        batch_id = uuid4() if pending.filename is not None else None
+        batch_id = uuid4() if pending.filename is not None and proposals else None
         classified = classify(
             pending.rows, proposals, get_events(connection, user.id), user,
             preview.as_of_date, preview.source, self.weights[preview.source],
             self.gap_threshold, batch_id=batch_id,
         )
-        if not classified.events:
+        if not classified.events and not classified.report.dupes_removed:
             raise HTTPException(status_code=422, detail="confirmation has no new valid observations")
         batch = None
+        if not classified.events:
+            batch_id = None
         if batch_id is not None:
             batch = ImportBatch(
                 id=batch_id, user_id=user.id, filename=pending.filename, mapping_json=preview.mapping,
@@ -175,6 +181,8 @@ def _restore_receipt(
     saved = json.loads(saved_json)
     by_id = {str(event.id): event for event in get_events(connection, user.id, history=True)}
     batch = None
+    if saved.get("undone"):
+        raise HTTPException(409, "This save was undone.")
     if saved["batch_id"] is not None:
         batch = next(batch for batch in get_batches(connection, user.id) if str(batch.id) == saved["batch_id"])
     report = batch.quality_report_json if batch else QualityReport.model_validate(saved["report"])

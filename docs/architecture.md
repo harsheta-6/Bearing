@@ -40,7 +40,9 @@ Raw events remain append-only at the API. Corrections create replacement events 
 
 The example viewer uses deterministic rules for simulated escalation. The intelligence prototype uses a fixed-offset logistic model with exact per-feature contributions. Its fitted artifact is trained on invented trajectories, and its age offsets describe the artificial training composition. It is available only to closed synthetic scenarios, not ordinary health records. Clinical prior calibration remains pending.
 
-Text extraction uses a deterministic explicit-date parser and proposes structured events; it cannot save them automatically. Unsupported or negated clauses are reported for review. There is no model-provider integration yet. Any future provider must use the same schema validation and confirmation boundary.
+The app sends the regional date order with interactive imports. Explicit order takes priority, then consistent numeric evidence across the input, then the regional order. API clients that omit the regional order retain the strict preview behavior. The text form confirms clear, exact entries on submission unless the user requests review. Uncertain entries and unparsed text open for review. Undated notes use the capture date for storage and carry an undated flag. They never supply cycle boundaries.
+
+Undo records a retraction for each event created by the confirmation. The control lasts ten seconds and the server allows thirty seconds for delivery. History and exports retain retracted records. Unknown gap answers are stored separately from confirmed intervals so they remain excluded across calculations. There is no model-provider integration yet. Any future provider must use the same schema validation and confirmation boundary.
 
 An explicit assessment request stores local feature snapshots and inference-result wrappers in one transaction, including source/context inputs, gap status and configuration digest. Replay returns the saved response. It does not rerun the current model or read corrected events to reconstruct a past result.
 

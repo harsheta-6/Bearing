@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, date, datetime
 from sqlite3 import Connection
 from uuid import UUID
@@ -6,12 +7,13 @@ from fastapi import APIRouter, HTTPException, Request, Response
 
 from app.contracts import Event, ImportBatch, Source, User
 from app.cycles import derive_cycles, derive_starts
+from app.ingestion.flexible import prepare, text_rows
 from app.ingestion.dates import Reading, readings
 from app.ingestion.models import (
     CandidateEvent, Confirmation, ConfirmationRequest, CsvPreviewRequest, CycleView,
     GapResolutionRequest, OnboardingRequest, Preview, Profile, RecallRequest, TextRequest, Timeline,
 )
-from app.ingestion.parsing import CsvMappingRequired, parse_csv, parse_text
+from app.ingestion.parsing import CsvInput, CsvMappingRequired, ParsedRow, _decode, parse_csv, parse_text
 from app.ingestion.quality import make_event
 from app.ingestion.validation import event_identity, validate_candidate
 from app.ingestion.workflows import recall_rows
@@ -68,11 +70,22 @@ def preview_csv(user_id: UUID, body: CsvPreviewRequest, request: Request) -> Pre
             parsed = parse_csv(body, as_of)
         except CsvMappingRequired as error:
             raise HTTPException(status_code=422, detail={
+                "guesses": error.guesses,
                 "code": "csv_date_mapping_required", "headers": error.headers,
                 "message": str(error),
             }) from None
         except ValueError as error:
-            raise HTTPException(status_code=422, detail=str(error)) from None
+            if not body.regional_order or "5000" in str(error):
+                raise HTTPException(status_code=422, detail=str(error)) from None
+            try:
+                raw, encoding = _decode(body)
+            except ValueError:
+                raise HTTPException(422, str(error)) from None
+            lines = raw.splitlines()
+            rows = [ParsedRow(i, raw=line) for i, line in enumerate(lines, 1)] if len(lines) <= 5000 else [ParsedRow(1, raw=raw)]
+            parsed = CsvInput(rows, body.filename, "starts", encoding, ",", [], {})
+        if body.regional_order:
+            parsed.rows = prepare(parsed.rows, as_of, user.dob, get_events(connection, user_id))
         return state.ingestion.preview(
             connection, user, as_of, Source.IMPORTED, parsed.rows, csv_input=parsed,
         )
@@ -95,8 +108,11 @@ def preview_text(user_id: UUID, body: TextRequest, request: Request) -> Preview:
     today = state.today()
     with state.store.transaction() as connection:
         user = require_capture_user(connection, user_id, today)
-        rows = parse_text(body.text, today, body.date_order)
-        if not rows:
+        if body.regional_order:
+            rows = prepare(text_rows(body, today), today, user.dob, get_events(connection, user_id))
+        else:
+            rows = parse_text(body.text, today, body.date_order)
+        if not rows and not body.regional_order:
             raise HTTPException(status_code=422, detail="text needs at least one clause")
         return state.ingestion.preview(connection, user, today, Source.EXTRACTED_TEXT, rows)
 
@@ -170,9 +186,13 @@ def correct_event(user_id: UUID, event_id: UUID, body: CandidateEvent, request: 
         user = require_capture_user(connection, user_id, today)
         history = get_events(connection, user_id, history=True)
         original = next((event for event in history if event.id == event_id), None)
+        if connection.execute("SELECT 1 FROM undone_events WHERE event_id=?", (str(event_id),)).fetchone():
+            raise HTTPException(409, "Observation was undone.")
         if original is None:
             raise HTTPException(status_code=404, detail="unknown event")
         superseded = {event.supersedes_id for event in history}
+        superseded.update(UUID(row[0]) for row in connection.execute(
+            "SELECT event_id FROM undone_events JOIN events ON events.id=event_id WHERE user_id=?", (str(user_id),)))
         if event_id in superseded:
             raise HTTPException(status_code=409, detail="event has already been superseded")
         candidate = validate_observation(body, user, today, recalled=original.source == Source.RECALLED)
@@ -223,7 +243,19 @@ def resolve_gap(
                 CandidateEvent(type="period_start", event_date=body.missing_start_date), user, today,
             )
             save_events(connection, [logged_event(candidate, user, state.ingestion.weights, today)])
+        elif body.resolution == "unknown":
+            if interval.eligible:
+                raise HTTPException(409, "This gap is already confirmed.")
+            connection.execute(
+                "INSERT OR IGNORE INTO unknown_gaps VALUES (?, ?, ?, ?)",
+                (str(user_id), interval.start_date.isoformat(), interval.next_start_date.isoformat(),
+                 datetime.now(UTC).isoformat()),
+            )
         else:
+            connection.execute(
+                "DELETE FROM unknown_gaps WHERE user_id=? AND start_date=? AND next_start_date=?",
+                (str(user_id), interval.start_date.isoformat(), interval.next_start_date.isoformat()),
+            )
             connection.execute(
                 """INSERT INTO gap_resolutions (user_id, start_date, next_start_date, recorded_at)
                    VALUES (?, ?, ?, ?) ON CONFLICT (user_id, start_date, next_start_date) DO NOTHING""",
@@ -235,7 +267,13 @@ def resolve_gap(
 
 def _cycles(connection: Connection, user_id: UUID, gap_threshold: int) -> list[CycleView]:
     resolved = {row.interval for row in get_gap_resolutions(connection, user_id)}
-    return derive_cycles(user_id, get_events(connection, user_id), resolved, gap_threshold)
+    unknown = {tuple(row) for row in connection.execute(
+        "SELECT start_date, next_start_date FROM unknown_gaps WHERE user_id=?", (str(user_id),))}
+    cycles = derive_cycles(user_id, get_events(connection, user_id), resolved, gap_threshold)
+    for cycle in cycles:
+        if (cycle.start_date.isoformat(), cycle.next_start_date.isoformat()) in unknown:
+            cycle.answered_unknown = True
+    return cycles
 
 
 def require_user(connection: Connection, user_id: UUID) -> User:
@@ -266,3 +304,33 @@ def validate_observation(candidate: CandidateEvent, user: User, today: date, *, 
 def logged_event(candidate: CandidateEvent, user: User, weights: dict, today: date) -> Event:
     source = Source.LOGGED_SAME_DAY if candidate.event_date == today else Source.LOGGED_LATE
     return make_event(candidate, user.id, source, weights[source])
+
+
+@router.post("/{user_id}/imports/{preview_id}/undo", tags=["Ingestion"])
+def undo_import(user_id: UUID, preview_id: UUID, request: Request) -> dict[str, int]:
+    """Retract only observations created by this confirmation, preserving history."""
+    state = request.app.state
+    with state.store.transaction(write=True) as connection:
+        require_capture_user(connection, user_id, state.today())
+        params = (str(user_id), str(preview_id))
+        row = connection.execute(
+            "SELECT response_json FROM confirmation_receipts WHERE user_id=? AND id=?", params,
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Unknown save.")
+        receipt = json.loads(row[0])
+        if receipt.get("undone"):
+            return {"removed": 0}
+        ids = set(receipt["event_ids"])
+        active = {str(event.id): event for event in get_events(connection, user_id)}
+        if ids - active.keys():
+            raise HTTPException(409, "A saved item has already changed.")
+        now = datetime.now(UTC)
+        if any((now - active[key].recorded_at).total_seconds() > 30 for key in ids):
+            raise HTTPException(409, "The undo window has closed.")
+        connection.executemany("INSERT INTO undone_events VALUES (?, ?)",
+                               [(key, now.isoformat()) for key in ids])
+        receipt["undone"] = True
+        connection.execute("UPDATE confirmation_receipts SET response_json=? WHERE user_id=? AND id=?",
+                           (json.dumps(receipt), *params))
+        return {"removed": len(ids)}
