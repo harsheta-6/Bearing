@@ -37,7 +37,7 @@ npm --prefix frontend run build
 .venv/bin/python -m app
 ```
 
-Open [Bearing](http://127.0.0.1:8000/) and create a vault passphrase and a fictional profile. On subsequent visits, run the last command for your platform and unlock the vault. To try the app, save several period starts and a symptom check-in, then compare **Saved logs** with **This week**. [Fictional CSV fixtures](data/synthetic/README.md)
+Open [Bearing](http://127.0.0.1:8000/) and create a fictional profile. On subsequent visits, run the last command for your platform. To try the app, save several period starts and a symptom check-in, then compare **Saved logs** with **This week**. [Fictional CSV fixtures](data/synthetic/README.md)
 
 ## Architecture
 
@@ -46,7 +46,7 @@ flowchart LR
     UI["React and TypeScript UI"] -->|Same-origin API| API["FastAPI"]
     API --> Capture["Validation and import preview"]
     Capture -->|Validated entries| DB[("Local SQLite")]
-    DB <-->|Encrypted snapshots| Vault[("Vault on disk")]
+    DB <-->|Optional encrypted snapshots| Vault[("Vault on disk")]
     DB --> Cycles["Cycle history and gap review"]
     DB --> Reading["Local education matcher"]
     Catalog["Evidence catalog and claim ledger"] --> Reading
@@ -72,7 +72,7 @@ sequenceDiagram
     API-->>UI: Return saved results
 ```
 
-The default CLI stores an encrypted snapshot at `data/local/bearing.vault`. Only the active profile ID is retained in browser storage. An encrypted workspace backup includes every local profile. Downloaded PDFs and profile JSON are plaintext. Existing plaintext databases require a separate migration. [Vault and backup guide](docs/vault-and-demo.md)
+The default CLI stores records in unencrypted SQLite at `data/local/bearing.db`. Encrypted vaults are available through an explicit launch flag. Only the active profile ID is retained in browser storage. An encrypted workspace backup includes every local profile. Downloaded PDFs and profile JSON are plaintext. Existing vault files open separately with `--vault` and their original passphrase. [Vault and backup guide](docs/vault-and-demo.md)
 
 ## Development and evaluation
 
@@ -82,7 +82,7 @@ The default CLI stores an encrypted snapshot at `data/local/bearing.vault`. Only
 | Run frontend tests | `npm --prefix frontend test` |
 | Run backend tests | `python -m pytest` |
 | Check evidence metadata | `python -m scripts.check_claim_ledger` |
-| Start an isolated workspace | `python -m app --vault tmp/review.vault --port 8001` |
+| Start an isolated workspace | `python -m app --database tmp/review.db --port 8001` |
 | Start the fictional sample viewer | `python -m app --public-samples --port 8002` |
 
 Run Python commands with the virtual environment active. On Windows PowerShell, use `npm.cmd` if PowerShell blocks `npm`. The local server also exposes [API documentation](http://127.0.0.1:8000/docs) and a [health check](http://127.0.0.1:8000/health).

@@ -1,5 +1,6 @@
 from datetime import date
 import json
+import runpy
 import sqlite3
 
 import pytest
@@ -12,6 +13,20 @@ from app.vault import decode, validate_snapshot
 from scripts.vault_backup import main as backup_command
 
 PASSPHRASE = "fictional test passphrase"
+
+
+def test_default_launch_opens_local_workspace_without_passphrase(tmp_path, monkeypatch):
+    def check_server(app, *, host, **options):
+        assert host == "127.0.0.1"
+        with TestClient(app, base_url="http://127.0.0.1") as client:
+            assert client.get("/", follow_redirects=False).status_code == 200
+            assert not client.get("/api/runtime").json()["vault"]
+            assert client.get("/unlock", follow_redirects=False).headers["location"] == "/"
+
+    monkeypatch.setattr("app.storage.DEFAULT_DATABASE", tmp_path / "records.db")
+    monkeypatch.setattr("uvicorn.run", check_server)
+    monkeypatch.setattr("sys.argv", ["app"])
+    runpy.run_module("app.__main__", run_name="__main__")
 
 
 def test_vault_unlock_write_lock_and_reopen(tmp_path, monkeypatch):

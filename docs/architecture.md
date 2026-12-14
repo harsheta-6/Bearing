@@ -1,6 +1,6 @@
 # Architecture
 
-FastAPI serves a React interface and two separate data paths. The local workspace uses SQLite and defaults to an encrypted vault. The example viewer accepts only a scenario name and a point in the invented history. Local imports cannot change an example or enter the demonstration model.
+FastAPI serves a React interface and two separate data paths. The local workspace defaults to plaintext SQLite and can open a separate encrypted vault. The example viewer accepts only a scenario name and a point in the invented history. Local imports cannot change an example or enter the demonstration model.
 
 ```mermaid
 flowchart TD
@@ -10,7 +10,7 @@ flowchart TD
     Confirm --> Store[(Local SQLite)]
     API --> Capture[Profile, direct entries and check-ins]
     Capture --> Store
-    Store <-->|Encrypted snapshot| Vault[(Local vault)]
+    Store <-->|Optional encrypted snapshot| Vault[(Local vault)]
     Store --> Local[Timeline, gaps and cycle strip]
     Store --> Reading[Local education matcher]
     Catalog[Evidence catalog and claim ledger] --> Reading
@@ -33,7 +33,7 @@ Shared CSS tokens and components implement the [Bearing design guideline](design
 
 Frontend API calls use the same preview/confirm boundary as the backend. When the date column cannot be detected, a structured validation detail returns exact CSV headers for a corrective mapping. No browser-side CSV parser or unconfirmed storage is needed. Only the selected profile UUID may be retained for resume; clinical observations and preview drafts are not persisted in browser storage.
 
-SQLite avoids external infrastructure for a local synthetic demo. Profiles, temporal context, confirmed events, import batches, gap resolutions and confirmation receipts persist in the encrypted snapshot at `data/local/bearing.vault` by default. Explicit plaintext development runs use a separate SQLite database. Synthetic fixtures have a separate tracked location. Tests inject an isolated database path and evaluation clock through `create_app`.
+SQLite avoids external infrastructure for a local synthetic demo. Profiles, temporal context, confirmed events, import batches, gap resolutions and confirmation receipts persist in `data/local/bearing.db` by default. Vault mode persists an encrypted snapshot at the chosen path. Synthetic fixtures have a separate tracked location. Tests inject an isolated database path and evaluation clock through `create_app`.
 
 Unconfirmed proposals remain in process memory for up to 30 minutes, with a bounded cache. A restart or eviction requires another preview. Confirmation revalidates proposals against the unchanged event revision and writes the batch, events and retry receipt in one transaction. A confirmed request can be retried after a restart using its durable receipt. The local server binds to localhost. Vault sessions require a passphrase and profile IDs scope queries.
 
@@ -64,4 +64,4 @@ Profile views load only the data needed by each route. Opening Overview computes
 
 JSON export reads one profile in a single SQLite transaction. The server builds the response in memory and creates no export file. A confirmed profile deletion overrides append-only retention. SQLite foreign keys cascade to context, events and revisions, batches, gap decisions, inference history, settings and receipts. The delete connection enables SQLite secure deletion. After commit, the running process discards matching previews. Successful confirmations also release their previews after commit, with retries served by the stored receipt. Other abandoned previews expire for use after 30 minutes and are pruned on new previews, eviction or process exit.
 
-The browser clears the active ID after successful removal and responds to storage changes in other tabs of the same origin. The CLI suppresses access logs that would include UUID paths. Profile responses request no caching. The default local process opens SQLite in memory and persists encrypted snapshots. Explicit plaintext development databases are readable by anyone with file access. A UUID is a lookup key. Copies, backups, open documents, memory and filesystem remnants are outside the database deletion guarantee.
+The browser clears the active ID after successful removal and responds to storage changes in other tabs of the same origin. The CLI suppresses access logs that would include UUID paths. Profile responses request no caching. Vault mode opens SQLite in memory and persists encrypted snapshots. The default plaintext database is readable by anyone with file access. A UUID is a lookup key. Copies, backups, open documents, memory and filesystem remnants are outside the database deletion guarantee.

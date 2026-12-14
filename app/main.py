@@ -159,6 +159,10 @@ def create_app(
             response = RedirectResponse("/unlock", 303)
             response.delete_cookie("bearing_vault")
             return response
+    elif not sample_only:
+        @application.get("/unlock", include_in_schema=False)
+        def resume_workspace():
+            return RedirectResponse("/", 303, headers={"Cache-Control": "no-store"})
 
     if sample_only:
         feedback_counts = {"clear": 0, "unclear": 0}

@@ -5,10 +5,10 @@
 Install the updated Python dependencies with `python -m pip install -e ".[dev]"`. From the repository root run the following command, then open localhost on port 8000.
 
 ```powershell
-.\.venv\Scripts\python.exe -m app
+.\.venv\Scripts\python.exe -m app --vault data/local/bearing.vault
 ```
 
-Create a passphrase in the browser. The command uses `data/local/bearing.vault` by default. Existing SQLite records require a separate migration. Use `--vault` to specify another vault. Explicit `--database` and direct app-factory use can open a plaintext development workspace. Unlocking derives an AES-256-GCM key with scrypt and stores the key in process memory. SQLite works in memory and each committed write atomically replaces the encrypted snapshot. Requests use a local HttpOnly session cookie. The workspace locks after 15 minutes without profile requests, or when you select Lock. Failed unlocks impose a retry delay.
+Create a passphrase in the browser. Run `python -m app` for the passphrase-free SQLite workspace. Use `--vault` to open a separate encrypted workspace. Records are stored separately across the two modes. Unlocking derives an AES-256-GCM key with scrypt and stores the key in process memory. SQLite works in memory and each committed write atomically replaces the encrypted snapshot. Requests use a local HttpOnly session cookie. The workspace locks after 15 minutes without profile requests, or when you select Lock. Failed unlocks impose a retry delay.
 
 ## Back up and restore
 
