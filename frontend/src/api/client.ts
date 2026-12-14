@@ -16,6 +16,7 @@ import type {
   Preview,
   Profile,
   PromptPreferences,
+  ReadingContext,
   RecallBounds,
   Scenario,
   Timeline,
@@ -175,6 +176,12 @@ export const api = {
   },
   overview(id: string, signal?: AbortSignal): Promise<InferenceRun> {
     return request(`${profilePath(id)}/overview`, { signal });
+  },
+  readingContext(id: string, signal: AbortSignal): Promise<ReadingContext> {
+    return request(`${profilePath(id)}/reading-context`, { signal });
+  },
+  saveReadingContext(id: string, diet: ReadingContext["diet"]): Promise<ReadingContext> {
+    return request(`${profilePath(id)}/reading-context`, json("PUT", { diet }));
   },
   previewCsv(id: string, body: CsvPreviewRequest): Promise<Preview> {
     return request(`${profilePath(id)}/imports/csv/preview`, json("POST", body));

@@ -7,7 +7,11 @@ import { createServer } from "vite";
 test("weekly plans render older cards alongside cards with myth checks", async () => {
   const server = await createServer({ server: { middlewareMode: true, ws: false } });
   try {
-    const { WeeklyPlan } = await server.ssrLoadModule("/src/views/Plan.tsx");
+    const { ReadingLibrary, WeeklyPlan } = await server.ssrLoadModule("/src/views/Plan.tsx");
+    const library = renderToStaticMarkup(createElement(ReadingLibrary, { id: "fictional" }));
+    assert.deepEqual([...library.matchAll(/role="tab"[^>]*>([^<]+)</g)].map(match => match[1]),
+      ["Food", "Movement", "What to watch", "Myths"]);
+    assert.equal((library.match(/aria-selected="true"/g) ?? []).length, 1);
     const legacy = {
       id: "legacy", category: "food", title: "Try lentils", body: "Add lentils to lunch.",
       rationale: "Lentils supply fibre.", evidence_level: "general_wellness",

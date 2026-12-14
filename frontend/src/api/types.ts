@@ -197,9 +197,18 @@ export interface Myth {
   checked_at: string;
 }
 
+export type ReadingContext = {
+  diet: "vegan" | "vegetarian" | "omnivore" | null;
+  answered: boolean;
+};
+
 export interface KnowledgeBaseEntry {
   matched_because?: string | null;
   observation_days?: string[];
+  observation_groups?: { label: string; dates: string[] }[];
+  timing_note?: string | null;
+  history_note?: string | null;
+  observation_note?: string | null;
   evidence?: {
     title: string;
     kind: string;

@@ -5,14 +5,14 @@
 Install the updated Python dependencies with `python -m pip install -e ".[dev]"`. From the repository root run the following command, then open localhost on port 8000.
 
 ```powershell
-.\.venv\Scripts\python.exe -m app --vault data/local/bearing.vault
+.\.venv\Scripts\python.exe -m app
 ```
 
-Create a passphrase in the browser. The vault is separate from the existing SQLite workspace. It starts empty, and it does not migrate the original database. Unlocking derives an AES-256-GCM key with scrypt and stores the key in process memory. SQLite works in memory and each committed write atomically replaces the encrypted snapshot. Requests use a local HttpOnly session cookie. The workspace locks after 15 minutes without profile requests, or when you select Lock. Failed unlocks impose a retry delay.
+Create a passphrase in the browser. The command uses `data/local/bearing.vault` by default. Existing SQLite records require a separate migration. Use `--vault` to specify another vault. Explicit `--database` and direct app-factory use can open a plaintext development workspace. Unlocking derives an AES-256-GCM key with scrypt and stores the key in process memory. SQLite works in memory and each committed write atomically replaces the encrypted snapshot. Requests use a local HttpOnly session cookie. The workspace locks after 15 minutes without profile requests, or when you select Lock. Failed unlocks impose a retry delay.
 
 ## Back up and restore
 
-Stop Bearing before running an offline backup or restore. The backup is a JSON envelope containing an encrypted SQLite snapshot and requires its source passphrase. The restore checks authentication, the schema, and SQLite integrity. Choose a new file for each backup.
+Choose **Profile → Download encrypted workspace** to save the latest encrypted snapshot of every local profile. Stop Bearing before running an offline backup or restore. Either backup method produces a JSON envelope containing an encrypted SQLite snapshot and requires its source passphrase. The restore checks authentication, the schema, and SQLite integrity. Choose a new file for each backup.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.vault_backup export data/local/bearing.vault data/local/bearing-backup.json

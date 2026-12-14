@@ -319,8 +319,14 @@ def _add_symptom(row: ParsedRow, day: date, name: str, value: str) -> None:
 def _date_matches(clause: str):
     for match in TEXT_DATE.finditer(clause):
         prefix = clause[:match.start()].strip().casefold()
-        if re.fullmatch(r"[1-5]/5", match.group()) and any(
-            identifier(prefix.removesuffix(" severity")).endswith(name) for name in SYMPTOMS
+        if "." in match.group() and re.search(r"\b(?:slept|sleep)$", prefix) and re.match(
+            r"\s*(?:hours?|h)\b", clause[match.end():], re.I,
+        ):
+            continue
+        if re.fullmatch(r"[1-5]/5", match.group()) and (
+            re.search(r"\benergy$", prefix) or any(
+                identifier(prefix.removesuffix(" severity")).endswith(name) for name in SYMPTOMS
+            )
         ):
             continue
         yield match
@@ -407,6 +413,12 @@ def _text_event(clause: str, day: date) -> CandidateEvent:
         return CandidateEvent(type="period_start", event_date=day)
     if clause in {"period ended", "my period ended", "period end", "period stopped", "ended my period"}:
         return CandidateEvent(type="period_end", event_date=day)
+    sleep = re.fullmatch(r"(?:slept|sleep)\s+(\d{1,2}(?:\.\d+)?)\s*(?:hours?|h)", clause)
+    if sleep and 0 <= (hours := float(sleep[1])) <= 24:
+        return CandidateEvent(type="checkin", event_date=day, payload_json={"answers": {"sleep_hours": hours}})
+    energy = re.fullmatch(r"energy\s+([1-5])/5", clause)
+    if energy:
+        return CandidateEvent(type="checkin", event_date=day, payload_json={"answers": {"energy": int(energy[1])}})
     match = re.fullmatch(r"(.+) (?:flow|bleeding)|(?:flow|bleeding)(?: was)?\s*:?\s+(.+)", clause)
     if match or clause in {"spotting", "spotted"}:
         level = flow_level((match[1] or match[2]) if match else "spotting")

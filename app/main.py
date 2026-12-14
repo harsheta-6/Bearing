@@ -12,7 +12,7 @@ from urllib.parse import parse_qs
 from cryptography.exceptions import InvalidTag
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
@@ -92,7 +92,7 @@ def create_app(
                 origin = request.headers.get("origin")
                 if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
                     return JSONResponse({"detail": "Cross-origin request rejected."}, 403)
-            if path == "/" or path.startswith("/api/users"):
+            if path == "/" or path.startswith(("/api/users", "/api/vault/")):
                 if not vault.authorize(request.cookies.get("bearing_vault")):
                     if path == "/":
                         return RedirectResponse("/unlock", 303, headers={"Cache-Control": "no-store"})
@@ -103,11 +103,24 @@ def create_app(
             response.headers["Cache-Control"] = "no-store"
             response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Content-Security-Policy"] = "connect-src 'self'; form-action 'self'; base-uri 'self'"
         if sample_only:
             response.headers["X-Robots-Tag"] = "noindex"
         return response
 
     if vault is not None:
+        @application.get("/api/vault/backup", include_in_schema=False)
+        def encrypted_backup(request: Request):
+            with vault.lock:
+                if not vault.authorize(request.cookies.get("bearing_vault"), refresh=False):
+                    raise HTTPException(401, "Workspace locked.")
+                if not vault.path.is_file():
+                    raise HTTPException(404, "No vault is available.")
+                return Response(vault.path.read_bytes(), media_type="application/json", headers={
+                    "Content-Disposition": 'attachment; filename="bearing-vault-backup.json"',
+                    "Cache-Control": "no-store",
+                })
+
         @application.get("/unlock", response_class=HTMLResponse, include_in_schema=False)
         def unlock_page():
             return vault_page("Enter your passphrase" if vault.path.exists() else "Create a passphrase")

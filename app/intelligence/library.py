@@ -28,11 +28,20 @@ class Evidence(Contract):
     limitation: str = Field(min_length=1)
 
 
+class ReadingObservation(Contract):
+    label: str
+    dates: list[date]
+
+
 class Reading(KnowledgeBaseEntry):
+    history_note: str | None = None
+    observation_note: str | None = None
     additional_source: HttpUrl | None = None
     matched_because: str | None = None
     evidence: Evidence | None = None
     observation_days: list[date] = Field(default_factory=list)
+    observation_groups: list[ReadingObservation] = Field(default_factory=list)
+    timing_note: str | None = None
     source_status: Literal["source_checked", "clinician_approved"]
     checked_at: date
     reviewer: str | None = None

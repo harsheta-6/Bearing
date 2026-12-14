@@ -1,0 +1,671 @@
+{
+  "version": 1,
+  "sources": {
+    "iron": {
+      "url": "https://ods.od.nih.gov/factsheets/iron-consumer/",
+      "host": "ods.od.nih.gov"
+    },
+    "calcium": {
+      "url": "https://ods.od.nih.gov/factsheets/Calcium-Consumer/",
+      "host": "ods.od.nih.gov"
+    },
+    "vitd": {
+      "url": "https://ods.od.nih.gov/factsheets/VitaminD-Consumer/",
+      "host": "ods.od.nih.gov"
+    },
+    "sleep": {
+      "url": "https://www.cdc.gov/sleep/about/index.html",
+      "host": "www.cdc.gov"
+    },
+    "food": {
+      "url": "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/",
+      "host": "www.nhs.uk"
+    },
+    "menopause": {
+      "url": "https://www.nhs.uk/conditions/menopause-and-perimenopause/things-you-can-do/",
+      "host": "www.nhs.uk"
+    },
+    "pain": {
+      "url": "https://www.nhs.uk/symptoms/period-pain/",
+      "host": "www.nhs.uk"
+    },
+    "heavy": {
+      "url": "https://www.nhs.uk/conditions/heavy-periods/",
+      "host": "www.nhs.uk"
+    },
+    "miss": {
+      "url": "https://www.nhs.uk/symptoms/missed-or-late-periods/",
+      "host": "www.nhs.uk"
+    },
+    "pcos": {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534/",
+      "host": "pmc.ncbi.nlm.nih.gov"
+    },
+    "pcos_guideline": {
+      "url": "https://integration.asrm.org/globalassets/_asrm/practice-guidance/practice-guidelines/pdf/recommendations_from_the_2023_int_evidence-based_guideline_on_pcos.pdf#page=12",
+      "host": "integration.asrm.org"
+    },
+    "sport": {
+      "url": "https://www.healthychildren.org/english/health-issues/injuries-emergencies/sports-injuries/pages/female-athlete-triad.aspx?form=HealthyChildren",
+      "host": "www.healthychildren.org"
+    },
+    "mood": {
+      "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/",
+      "host": "www.nhs.uk"
+    },
+    "exercise": {
+      "url": "https://www.cochrane.org/evidence/CD004142_exercise-dysmenorrhoea",
+      "host": "www.cochrane.org"
+    },
+    "who": {
+      "url": "https://www.who.int/europe/publications/i/item/9789240014886",
+      "host": "www.who.int"
+    },
+    "heart": {
+      "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/nutrition-basics/suggested-servings-from-each-food-group",
+      "host": "www.heart.org"
+    },
+    "teen": {
+      "url": "https://www.niddk.nih.gov/health-information/weight-management/take-charge-health-guide-teenagers",
+      "host": "www.niddk.nih.gov"
+    }
+  },
+  "claims": {
+    "school_iron": {
+      "source_ids": [
+        "iron"
+      ],
+      "content_sha256": "a90a6099298d0a0c1b0ecff1d7843f617ce491f8ae52d865c1be82db0dcf610e",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "breakfast": {
+      "source_ids": [
+        "teen"
+      ],
+      "content_sha256": "43e766ec5a7d0a1f1ce0b2eeb1e2e7baf541f0b5d7c754240cee3655cd76f435",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "sports_fuel": {
+      "source_ids": [
+        "sport"
+      ],
+      "content_sha256": "e9e73089480dda984f6aba831c52bf80a47867e2794d2275d57126c33eea997c",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_calcium": {
+      "source_ids": [
+        "calcium"
+      ],
+      "content_sha256": "a390201fa7273a4d21a8221c135e5b1ee3c224c809fbad18c795205c57c39498",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_dairy": {
+      "source_ids": [
+        "calcium"
+      ],
+      "content_sha256": "7f4e78135c50699b2b877b4286079503e658b9a7b7ccbbdc6da77a379140fe7c",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_water": {
+      "source_ids": [
+        "teen"
+      ],
+      "content_sha256": "ddd44cca513540bcaf0e92e3b2361def6a3dcefc8757d6bff397a279d672715e",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_energy": {
+      "source_ids": [
+        "food"
+      ],
+      "content_sha256": "b2195ad02b9907e46f9a2f73e2bae77b47ddbc375698b0afc09a458cfc75e3a3",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_minutes": {
+      "source_ids": [
+        "who"
+      ],
+      "content_sha256": "5118db20465312072b9360fc98f871f8d7b5e03bf3f498386c2595d2d74328e1",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_game": {
+      "source_ids": [
+        "who"
+      ],
+      "content_sha256": "0fa553d275dd15b77cea415db18017864439336dbe1065c1a4f9274fab46d662",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_bone": {
+      "source_ids": [
+        "who"
+      ],
+      "content_sha256": "9e2a7d830a5c489c51497163247931a58f949f2ec1788949d26b43b0df4bdaf9",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_cramps": {
+      "source_ids": [
+        "pain"
+      ],
+      "content_sha256": "c3973136ad3b608c5bcaedf1f5cbdae6bb357b59f9d1d6f653f272e3da89b6bd",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_sleep": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "e6207a1b41c104c3a8962c4928a9e4dec73840fdc0cc924430f704dabe229981",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_help": {
+      "source_ids": [
+        "heavy"
+      ],
+      "content_sha256": "bfbed527c1b425b0382ffe9ae044cb222c25f2564d4498eab121012e9f2514da",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "teen_rest": {
+      "source_ids": [
+        "sport"
+      ],
+      "content_sha256": "e98a28778e61c8522f5b101455428d3d14f41b3c7564beb9782fccac57582d60",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "pcos_plate": {
+      "source_ids": [
+        "pcos_guideline"
+      ],
+      "content_sha256": "d73fca3d7d52769acf8b5797f8715cd119df18d4a99e44fe93b20f8ac32c5df7",
+      "source_checked": "2026-12-13",
+      "section": "Recommendation 3.3.1",
+      "status": "source_checked"
+    },
+    "pcos_flex": {
+      "source_ids": [
+        "pcos"
+      ],
+      "content_sha256": "b290f3b29e198378b0030d95123ca751efcb68259c32b3600422566994d98518",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_iron": {
+      "source_ids": [
+        "iron"
+      ],
+      "content_sha256": "a272fd1d9fef58ff13f671c2cf7313290c5159ac3121940ed3fece8f46e6de9f",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_calcium": {
+      "source_ids": [
+        "calcium"
+      ],
+      "content_sha256": "7d2e11412bb9ac2339c8d3f2e394c3aa44f7d41c007e55d50ba502e8af4da316",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_protein": {
+      "source_ids": [
+        "food"
+      ],
+      "content_sha256": "619906d2841770b851a9a6bc240f69bbe66fd5259d0bb9344695bfe7729982dc",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_fish": {
+      "source_ids": [
+        "heart"
+      ],
+      "content_sha256": "df373d2ef039bc354df0f36c523d4a085ff8989b282c6ef003a6c4fe4a76c787",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_sleep": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "853b0d856ce410a824c152f67639b04dd02d6ca4f0fb56a02912ea91b54b6519",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_walk": {
+      "source_ids": [
+        "who"
+      ],
+      "content_sha256": "0dc5e6a3721bc6c2acf0b6c762eeebfd691f8f39feb0319f91e617ae4d970e92",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "pcos_activity": {
+      "source_ids": [
+        "pcos_guideline"
+      ],
+      "content_sha256": "9218d09b181adff86d448760e652dd4593b4ed6682ed8f4a09983e75aaa5aa75",
+      "source_checked": "2026-12-13",
+      "section": "Recommendations 3.1 and 3.4",
+      "status": "source_checked"
+    },
+    "pcos_break": {
+      "source_ids": [
+        "pcos"
+      ],
+      "content_sha256": "c70a58962a23ffe88246814ebb27b94baf51e1ec0494f853bda2bc791250e797",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "pain_swim": {
+      "source_ids": [
+        "pain"
+      ],
+      "content_sha256": "930afd498063238a5147edd3569462d9d25bf6d71e1f3723f50f235eacc7979b",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_mood": {
+      "source_ids": [
+        "mood"
+      ],
+      "content_sha256": "6ddf80625753b8f8e477b0f1b0fcd8022404ef166f25774738898674ff9159cb",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_heat": {
+      "source_ids": [
+        "pain"
+      ],
+      "content_sha256": "9dbfbddd01b7bf52a27178bf80d600b5d610089c83ebf65d02ad52afb7e6e1ea",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_irregular": {
+      "source_ids": [
+        "miss"
+      ],
+      "content_sha256": "d99e5c0ba75d28ae9f1777fe695e8f817c305b7e95bb4a371a84dabf2c2309c5",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "pcos_sleep": {
+      "source_ids": [
+        "pcos"
+      ],
+      "content_sha256": "228464a1affc07cdfc083b504cada19ba05f8acbc6de2e9aefa225d520cea35a",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_stress": {
+      "source_ids": [
+        "mood"
+      ],
+      "content_sha256": "fd79c248af7afbd000f8583ab2f24dd161a597b0d1bd45145758ad2a6d378bad",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "bone_tofu": {
+      "source_ids": [
+        "calcium"
+      ],
+      "content_sha256": "82ce22a3fdc20ef7b1061510e8ca5766866ce9359fb5b4e27ad82c0733fe1fbd",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "bone_d": {
+      "source_ids": [
+        "vitd"
+      ],
+      "content_sha256": "86c447ce3724d882279a6608d6d9eca9bb5e02387208fa51309c2c64a7c87102",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "bone_protein": {
+      "source_ids": [
+        "food"
+      ],
+      "content_sha256": "c4b3f4d2304588d84129732044a4d22f0034517d5f6ee2dd6ee0c5c8e6229eb9",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "bone_dairy": {
+      "source_ids": [
+        "calcium"
+      ],
+      "content_sha256": "6eee9a7c93fd9c1b76eb43d039027486093426c756ab18d5a1bc7e346a6d704e",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "bone_mushroom": {
+      "source_ids": [
+        "vitd"
+      ],
+      "content_sha256": "9e62e2d965e09641216f9e728affddf9c17da107e2b84039ed45dc85f9337e71",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "heart_oil": {
+      "source_ids": [
+        "heart"
+      ],
+      "content_sha256": "bf8be4f9a6a7018a5a1bc63148b32a4de5870b52a2dc5e6c52c45a4f200cf901",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "heart_grain": {
+      "source_ids": [
+        "heart"
+      ],
+      "content_sha256": "da65058a5540f85ad1fd2272ccf0227b6467fbeb1156a57c0b529c77cf240b1f",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "cool_drink": {
+      "source_ids": [
+        "menopause"
+      ],
+      "content_sha256": "016cb98e7dde571c81b90abf5fa05b572283e02efcc086c3e36678596e8c1d64",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "evening_drink": {
+      "source_ids": [
+        "menopause"
+      ],
+      "content_sha256": "d74ba4282aac96b64e6b3c141df65268accc9c3b551e6e64bd61b51ef8d3c0ac",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "regular_strength": {
+      "source_ids": [
+        "who"
+      ],
+      "content_sha256": "485b6a6bd406329603dc5c40ccdd0a45b225510e94832a2265d2f7f8e6107436",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "mid_walk": {
+      "source_ids": [
+        "menopause"
+      ],
+      "content_sha256": "7ff5eda7da71b4e7f2b25dee93b8ebd125718bc46b245d70ece3bb6f4605af1e",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "mid_heart": {
+      "source_ids": [
+        "who"
+      ],
+      "content_sha256": "861b4488a206938f21daa239d2e1d612281a1e7aa77a43cca5d3795b8199672d",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "mid_relax": {
+      "source_ids": [
+        "menopause"
+      ],
+      "content_sha256": "ee4ec5e5f5dcbfff833de94dbb0cfcae126fee58c8c7c4312d49f3527b5db290",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "mid_social": {
+      "source_ids": [
+        "mood"
+      ],
+      "content_sha256": "d53fffeb607ec844bce26de246c1dd6c130fc24152ae06a70b6339dc8cc3701d",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "cool_room": {
+      "source_ids": [
+        "menopause"
+      ],
+      "content_sha256": "113c90d99c33ed5eea71a198e258f3346c76c80adeb90ef7f95ce013467c3dd8",
+      "source_checked": "2026-12-13",
+      "section": "How to ease hot flushes and night sweats",
+      "status": "source_checked"
+    },
+    "mid_sleep": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "47a9bb591c3600078d8cd87789261f7c53b4c889a8b98f3ef46f32de560c3245",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "mid_mood": {
+      "source_ids": [
+        "menopause"
+      ],
+      "content_sha256": "1206ae304016a6bafa384fc3f35cb7bac9eee1957f61a29f24b353cfb655445f",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "mid_rest": {
+      "source_ids": [
+        "menopause"
+      ],
+      "content_sha256": "d5d3fc22be6757b09113b7a6da3e972bba91081fdf7ed0b9e55e0b2946e8c946",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "iron_pair": {
+      "source_ids": [
+        "iron",
+        "heavy"
+      ],
+      "content_sha256": "20ba581f5ac51e9f915c08f968677664f1dfb07b50532dec40041ce05fb53565",
+      "source_checked": "2026-12-13",
+      "section": "What foods provide iron?",
+      "status": "source_checked"
+    },
+    "iron_food": {
+      "source_ids": [
+        "iron"
+      ],
+      "content_sha256": "83a0d565180aaa321d4bbbae78878ef68814c576f3f77fa6fa167a70bf239931",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "water": {
+      "source_ids": [
+        "food"
+      ],
+      "content_sha256": "83fe3a88bdbe6d33ce95320e0fcff1c72f5111cb64b37d58fbe393d750bca81c",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "variety": {
+      "source_ids": [
+        "food"
+      ],
+      "content_sha256": "b977145998e7d822d1fb6fb639f8686f6c7e5ec0836333debd114ccfc9762b67",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "wholegrain": {
+      "source_ids": [
+        "food"
+      ],
+      "content_sha256": "c85cfc3618520c77d108ae1ce65d801428b3359842fb279a1c3ea3d2c60b5a21",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "pulses": {
+      "source_ids": [
+        "food"
+      ],
+      "content_sha256": "7e4bca4c058a1061b7a826aaf153e56664801fd3933fbfea232812c9e1b713ec",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "fruit": {
+      "source_ids": [
+        "food"
+      ],
+      "content_sha256": "112a8de74fa065dc3606b9fa2cd9c6bc6afb19b695a1632298049ab30cce1d04",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "gentle_period_movement": {
+      "source_ids": [
+        "exercise"
+      ],
+      "content_sha256": "989c7a51f5e55474e56c124dbdc8a03c12ff1ecbebf3ffbfc7404b775693a00f",
+      "source_checked": "2026-12-13",
+      "section": "Main results / Authors’ conclusions",
+      "status": "source_checked"
+    },
+    "active_trip": {
+      "source_ids": [
+        "who"
+      ],
+      "content_sha256": "942e96002fc52cc2ccead8f77006fc5710fb73f4fbfac92bc5f30f91ba2a5ce0",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "active_break": {
+      "source_ids": [
+        "who"
+      ],
+      "content_sha256": "5c5555543505b08548e8d82dcfb051395292d815dd89d340a91c0eac2e768d32",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "sleep_activity": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "756880ad1916c46fcdd5335ddad1d674cfa3f355fc0ba431a40040ab062e89cd",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "heavy_help": {
+      "source_ids": [
+        "heavy"
+      ],
+      "content_sha256": "733a6aad33ef3fc040e557fd5320bf40fe1afad9be56eac5e964ebb72f61d8da",
+      "source_checked": "2026-12-13",
+      "section": "See a GP if / Tests for heavy periods",
+      "status": "source_checked"
+    },
+    "cramp_help": {
+      "source_ids": [
+        "pain"
+      ],
+      "content_sha256": "0dab51c7ebca06379d80e6a9e4a9ff789078d2b314c06393427126ab26ac1452",
+      "source_checked": "2026-12-13",
+      "section": "How you can ease period pain",
+      "status": "source_checked"
+    },
+    "sleep_routine": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "f537c2acb379fe5db7322bbd3894adc25839181777aa38fd210885f2b7a4a2fc",
+      "source_checked": "2026-12-13",
+      "section": "Better sleep habits",
+      "status": "source_checked"
+    },
+    "mood_help": {
+      "source_ids": [
+        "mood"
+      ],
+      "content_sha256": "c532ef283bc28d5360eb98befcea44cefdd8d204f321edb2aa1a951c5d3d977c",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "sleep_space": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "e7c1bab955dac0b55c390dd54200babca4d91c962e6abddea8c98f132c51c811",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "care": {
+      "source_ids": [
+        "miss",
+        "sport"
+      ],
+      "content_sha256": "f764d37143b40c49ddf221d5b23fc1eec38cb1c490401220c2c77309cc46ad7a",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    },
+    "adult_cool": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "1952348f3f214b1d60f2692956a0e36c0301598574458fdf8aa37f7686036263",
+      "source_checked": "2026-12-13",
+      "section": null,
+      "status": "source_checked"
+    }
+  }
+}

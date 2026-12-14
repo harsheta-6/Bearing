@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { api } from "../api/client";
+import { useEffect, useId, useState } from "react";
+import { api, ApiError } from "../api/client";
 import { dateLabel, errorText } from "../display";
-import type { InferenceRun, KnowledgeBaseEntry, Myth } from "../api/types";
-import { ButtonLink, Disclosure, Message, StageChip } from "../components/common";
+import type { InferenceRun, KnowledgeBaseEntry, Myth, ReadingContext } from "../api/types";
+import { Button, ButtonLink, Disclosure, Message, StageChip } from "../components/common";
 
 const categoryLabels: Record<KnowledgeBaseEntry["category"], string> = {
   food: "Food",
@@ -44,7 +44,7 @@ export function WeeklyPlan({ run }: { run: InferenceRun }) {
   </section>;
 }
 
-function PlanItem({ item }: { item: KnowledgeBaseEntry }) {
+function PlanItem({ item, showMyths = true }: { item: KnowledgeBaseEntry; showMyths?: boolean }) {
   const domain = new URL(item.source_citation).hostname.replace(/^www\./, "");
   return <article className="plan-item">
     <div className="plan-item-title">
@@ -60,25 +60,35 @@ function PlanItem({ item }: { item: KnowledgeBaseEntry }) {
         ? `Reviewed by ${item.reviewer} on ${dateLabel(item.reviewed_at)}` : "Awaiting clinical review"}
     </p>
     <Disclosure title="Why this?">
-      {item.matched_because && <p>{item.matched_because}</p>}
-      {!!item.observation_days?.length && <p className="metadata">
+      {item.matched_because && <p><strong>Seen</strong> · {item.matched_because}</p>}
+      {!!item.observation_groups?.length && <dl className="observation-groups">
+        {item.observation_groups.map(group => <div key={group.label}>
+          <dt>{group.label}</dt>
+          <dd>{group.dates.length} {group.dates.length === 1 ? "day" : "days"} · {group.dates.slice(-4).map(day => dateLabel(day, true)).join(", ")}
+            {group.dates.length > 4 && " · Most recent four shown"}</dd>
+        </div>)}
+      </dl>}
+      {!item.observation_groups?.length && !!item.observation_days?.length && <p className="metadata">
         {item.observation_days.length} recorded {item.observation_days.length === 1 ? "day" : "days"}
         {" · "}{item.observation_days.slice(-4).map(day => dateLabel(day, true)).join(", ")}
       </p>}
+      {item.timing_note && <p>{item.timing_note}</p>}
+      {item.observation_note && <p>{item.observation_note}</p>}
+      {item.history_note && <p>{item.history_note}</p>}
       {item.evidence ? <div className="evidence-detail">
-        <h4>What the source found</h4>
+        <h4>Because</h4>
         <p>{item.evidence.finding}</p>
         <h4>Limits of the evidence</h4>
         <p>{item.evidence.limitation}</p>
         <p className="metadata">{item.evidence.kind} · {item.evidence.section}</p>
-      </div> : <p>{item.rationale}</p>}
+      </div> : <p><strong>Because</strong> · {item.rationale}</p>}
       {item.cautions.map(caution => <p key={caution}>{caution}</p>)}
       {item.checked_at && <p className="metadata">Source checked {dateLabel(item.checked_at)}</p>}
       <a href={item.source_citation} target="_blank" rel="noopener noreferrer" className="text-link">{item.evidence?.title ?? "Read the source on " + domain}</a>
       {item.additional_source && <a href={item.additional_source} className="text-link" target="_blank" rel="noopener noreferrer">
         Additional source · {new URL(item.additional_source).hostname}
       </a>}
-      {(item.myths ?? []).map(myth => <MythCard myth={myth} key={myth.url} />)}
+      {showMyths && (item.myths ?? []).map(myth => <MythCard myth={myth} key={myth.url} />)}
     </Disclosure>
   </article>;
 }
@@ -99,12 +109,38 @@ function MythChecks({ items }: { items: KnowledgeBaseEntry[] }) {
   </section> : null;
 }
 
+const readingTabs = [
+  ["food", "Food"], ["movement", "Movement"], ["watch", "What to watch"], ["myths", "Myths"],
+] as const;
+
 export function ReadingLibrary({ id }: { id: string }) {
-  const [diet, setDiet] = useState("");
+  const tabId = useId();
+  const [active, setActive] = useState(0);
+  const [context, setContext] = useState<ReadingContext>();
+  const [legacy, setLegacy] = useState(false);
   const [pause, setPause] = useState(false);
-  const [filter, setFilter] = useState("");
   const [items, setItems] = useState<KnowledgeBaseEntry[]>();
   const [error, setError] = useState("");
+  const [contextError, setContextError] = useState("");
+  const [savingContext, setSavingContext] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.readingContext(id, controller.signal).then(data => {
+      if (!controller.signal.aborted) setContext(data);
+    }).catch(reason => {
+      if (controller.signal.aborted) return;
+      if (reason instanceof ApiError && reason.status === 404 && reason.detail === "Not Found") {
+        setLegacy(true);
+        setContext({ diet: null, answered: false });
+      } else {
+        setContextError("Food preferences are unavailable. You can still browse reading.");
+      }
+    });
+    return () => controller.abort();
+  }, [id]);
+
+  const diet = context?.diet ?? "";
   useEffect(() => {
     const controller = new AbortController();
     api.reading(id, diet, pause, controller.signal).then(data => {
@@ -114,57 +150,100 @@ export function ReadingLibrary({ id }: { id: string }) {
     });
     return () => controller.abort();
   }, [id, diet, pause]);
-  function refresh() {
-    setItems(undefined);
-    setError("");
-    setFilter("");
-  }
-  const care = items?.some(item => item.id === "care");
-  const visible = items?.filter(item => !filter || item.category === filter) ?? [];
-  const matched = visible.filter(item => item.matched_because);
-  const grouped = (["food", "movement", "watch"] as const).flatMap(category =>
-    matched.filter(item => item.category === category)
-      .sort((left, right) => Number(Boolean(right.evidence)) - Number(Boolean(left.evidence))).slice(0, category === "food" ? 3 : category === "movement" ? 2 : 1),
-  );
-  const starterReading = matched.length ? [] : visible.slice(0, 3);
-  const featured = matched.length ? grouped : starterReading;
-  const remaining = visible.filter(item => !featured.includes(item));
-  return <section className="reading-library weekly-reading" aria-label="Weekly suggestions">
-    <h2>Suggestions for your record</h2>
-    <p>Source-linked food, movement and wellbeing ideas based on your profile and your last 28 days of logs.</p>
 
-    <Disclosure title="Reading preferences">
-    <label className="choice">
-      <input type="checkbox" checked={pause} onChange={e => { refresh(); setPause(e.target.checked); }} />
-      No period for three months or more with heavy training or restricted eating
-    </label>
-    {!pause && !care && <div className="form-grid">
-      <label className="form-field">Food preferences
-        <select value={diet} onChange={e => { refresh(); setDiet(e.target.value); }}>
-          <option value="">Profile or plant-based</option><option value="vegan">Vegan</option>
-          <option value="vegetarian">Vegetarian</option><option value="omnivore">All foods</option>
-        </select>
+  async function saveDiet(diet: ReadingContext["diet"]) {
+    setContextError("");
+    setSavingContext(true);
+    try {
+      const saved = legacy ? { diet, answered: true } : await api.saveReadingContext(id, diet);
+      if (saved.diet !== context?.diet) {
+        setItems(undefined);
+        setError("");
+      }
+      setContext(saved);
+    } catch {
+      setContextError("Bearing couldn’t save your food preference. Try again.");
+    } finally {
+      setSavingContext(false);
+    }
+  }
+
+  const topic = readingTabs[active][0];
+  const care = items?.find(item => item.id === "care");
+  const visible = items?.filter(item => item.category === topic) ?? [];
+  const matched = visible.filter(item => item.matched_because);
+  const general = visible.filter(item => !item.matched_because);
+  const myths = new Map((items ?? []).flatMap(item => item.myths ?? []).map(myth => [myth.question, myth]));
+  const askDiet = context && !context.answered && matched.length > 0;
+
+  return <section className="weekly-reading" aria-label="Weekly suggestions">
+    <h2>Suggestions for your record</h2>
+    <div className="reading-tabs" role="tablist" aria-label="Reading topics">
+      {readingTabs.map(([key, label], index) => <button type="button" role="tab" key={key}
+        id={tabId + "-" + key} aria-controls={tabId + "-panel-" + key}
+        aria-selected={active === index} tabIndex={active === index ? 0 : -1}
+        onClick={() => setActive(index)}
+        onKeyDown={event => {
+          const last = readingTabs.length - 1;
+          const next = event.key === "ArrowRight" ? (index + 1) % readingTabs.length
+            : event.key === "ArrowLeft" ? (index + last) % readingTabs.length
+            : event.key === "Home" ? 0 : event.key === "End" ? last : null;
+          if (next === null) return;
+          event.preventDefault();
+          setActive(next);
+          document.getElementById(tabId + "-" + readingTabs[next][0])?.focus();
+        }}>{label}</button>)}
+    </div>
+    <Disclosure title="Reading settings">
+      <label className="choice">
+        <input type="checkbox" checked={pause} onChange={event => {
+          setItems(undefined);
+          setError("");
+          setPause(event.target.checked);
+        }} />
+        No period for three months or more with heavy training or restricted eating
       </label>
-      <label className="form-field">Browse by topic
-        <select value={filter} onChange={e => setFilter(e.target.value)}>
-          <option value="">All topics</option>
-          {Object.entries(categoryLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
-      </label>
-    </div>}
-    <p className="metadata">These filters reset when you leave. Strong means guideline-backed. Some evidence means research is limited. Common advice describes practical ideas with less direct evidence.</p>
     </Disclosure>
-    {error ? <Message kind="error">{error}</Message> : !items ? <p role="status">Loading reading…</p> : <>
-      {!matched.length && <p>No matching observations for this view yet. Start with general reading or record how you felt.</p>}
-      {featured.map(item => <PlanItem item={item} key={item.id} />)}
-      {remaining.length > 0 && <Disclosure title="Browse more ideas">
-        {remaining.map(item => <PlanItem item={item} key={item.id} />)}
-      </Disclosure>}
-      <MythChecks items={items} />
-    </>}
+    {care && <div className="reading-content"><PlanItem item={care} showMyths={false} /></div>}
+    {readingTabs.map(([key]) => <div key={key} id={tabId + "-panel-" + key} role="tabpanel"
+      aria-labelledby={tabId + "-" + key} hidden={key !== topic} tabIndex={key === topic ? 0 : -1}
+      className="reading-content">
+      {key === topic && (error ? <Message kind="error">{error}</Message> : !items
+        ? <p role="status">Loading reading…</p> : care ? null : topic === "myths"
+        ? myths.size ? [...myths.values()].map(myth => <MythCard myth={myth} key={myth.question} />)
+          : <p>No myth checks are available for this reading yet.</p>
+        : <>
+          {topic === "food" && <div className="reading-food">
+            {context && <label className="form-field">
+              {askDiet ? "What kinds of food would you like to see?" : "Food preference"}
+              <select value={diet} disabled={savingContext}
+                onChange={event => saveDiet((event.target.value || null) as ReadingContext["diet"])}>
+                <option value="">No preference provided</option><option value="vegan">Vegan</option>
+                <option value="vegetarian">Vegetarian</option><option value="omnivore">All foods</option>
+              </select>
+            </label>}
+            {askDiet && <Button variant="quiet" disabled={savingContext} onClick={() => saveDiet(null)}>Skip</Button>}
+            {legacy && <p className="metadata">Food preferences apply for this visit.</p>}
+            {contextError && <Message kind="error">{contextError}</Message>}
+          </div>}
+          {matched.length > 0 && <>
+            <h3>Based on your record</h3>
+            {matched.map(item => <PlanItem item={item} key={item.id} showMyths={false} />)}
+          </>}
+          {general.length > 0 && (matched.length ? <Disclosure title="General reading">
+            {general.map(item => <PlanItem item={item} key={item.id} showMyths={false} />)}
+          </Disclosure> : <>
+            <h3>General reading</h3>
+            {general.slice(0, 3).map(item => <PlanItem item={item} key={item.id} showMyths={false} />)}
+            {general.length > 3 && <Disclosure title="More general reading">
+              {general.slice(3).map(item => <PlanItem item={item} key={item.id} showMyths={false} />)}
+            </Disclosure>}
+          </>)}
+          {!visible.length && <p>No reading is available in this topic yet.</p>}
+        </>)}
+    </div>)}
   </section>;
 }
-
 
 type Meal = { title: string; ingredients: Record<string, number> };
 type MealPreview = {

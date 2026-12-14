@@ -41,13 +41,13 @@ Open [Bearing](http://127.0.0.1:8000/) in a browser. Keep the terminal open whil
 
 ## Set up a local profile
 
-Enter a fictional birth date and consent to local storage. Choose **Skip** for any optional question or **Skip the rest** to open the workspace. The default nickname is **Me**. Use **Complete your profile** if you later want to add missing details.
+Create a vault passphrase on first launch, then enter a fictional birth date and consent to local storage. Choose **Skip** for any optional question or **Skip the rest** to open the workspace. The default nickname is **Me**. Use **Complete your profile** if you later want to add missing details.
 
 ## Get suggestions from your logs
 
 Start by creating a profile. Open **Add log → Symptoms and flow**. For a fictional test, save a check-in with heavy flow and tiredness. Open **This week** to see iron-related educational material. A separate profile with a cramps check-in can see movement and heat information. Open **Why this?** to see the matching observations, their recorded dates, and the sources. Eight entries include the source type, section, finding and limits. Selection uses local rules and authored material. It sends no profile records to a model or external service.
 
-With no matching logs or profile context, the section offers general reading and a way to record an observation. Each profile is evaluated independently using its declarations and supported observations from the last 28 days. Pending clinical features remain gated. The source-linked library offers education and self-care information.
+With no matching logs or profile context, the section offers general reading and a way to record an observation. Each profile is evaluated independently using its declarations, observations from the last 28 days, and supported patterns across completed cycles within roughly six months. An optional food preference can be saved or skipped. Pending clinical features remain gated. The source-linked library offers education and self-care information.
 
 The developer sample server remains available as a separate mode. Standard and vault modes open profile setup or the saved workspace.
 
@@ -102,7 +102,7 @@ Choose **Review first** to edit the readings. **Add to timeline** saves clear da
 
 ## Privacy and storage
 
-An opt-in encrypted workspace and a sample-only server are available for fictional testing. See [vault setup, backup and demo deployment](docs/vault-and-demo.md).
+The default local workspace uses an encrypted vault. A separate sample-only server is available for fictional testing. See [vault setup, backup and demo deployment](docs/vault-and-demo.md).
 
 FastAPI listens on `127.0.0.1` and stores confirmed records in `data/local/bearing.db`. The app saves only the active profile ID in browser storage. Clearing browser data removes that link but leaves the database record intact.
 

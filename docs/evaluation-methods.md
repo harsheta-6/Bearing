@@ -92,3 +92,13 @@ The production build and automated checks were run. Browser interaction for the 
 ### Separate workspace screens
 
 Add log contains period and note entry plus symptom and flow entry. Saved logs contains the cycle strip, gap review, searchable observations, and the PDF. This week contains the educational suggestions. Existing overview and timeline links reach Saved logs. Browser layout verification remains outstanding.
+
+## Roadmap v5 evaluation
+
+The weekly reading view keeps Food, Movement, What to watch and Myths visible as tabs. The frontend render test checks that all four tabs render during loading and that only one is initially selected. Live browser layout and keyboard interaction remain unverified.
+
+- The education regression suite exercises 150 fictional combinations of five ages, three diets and ten scenarios. Separate API fixtures verify historical date traces, saved and skipped preferences, and isolation between profiles.
+- The note benchmark exercises 21 fictional notes. All represented extraction fields returned an F1 of 1.0 on this fixture. Negation passed 5 of 5, missing fields 3 of 3, and ambiguous dates 1 of 1. This small corpus can catch regressions. It cannot establish language coverage or a model promotion decision.
+- The vault test covers locked access, wrong passphrase, idle expiry, ciphertext tampering, authenticated backup and offline restore. An API test blocks socket connections while creating a fictional profile, previewing and confirming a text import, and fetching local reading. The app also serves a same-origin browser connection policy.
+- The evidence check verifies that the source registry and 66 card fingerprints agree with the educational catalog. It does not attest to live link availability or independently verify individual claims.
+- A 144-row review package was generated locally. It remains pending clinician and dietitian review. There was no independent security review, human participant study, target-device or assistive technology verification, local model comparison, or browser verification in this update.

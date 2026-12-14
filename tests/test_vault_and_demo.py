@@ -21,6 +21,7 @@ def test_vault_unlock_write_lock_and_reopen(tmp_path, monkeypatch):
     app = create_app(vault_path=path, today=lambda: date(2026, 12, 14))
     with TestClient(app, base_url="http://127.0.0.1") as client:
         assert client.post("/api/users", json={}).status_code == 401
+        assert client.get("/api/vault/backup").status_code == 401
         assert client.get("/", follow_redirects=False).headers["location"] == "/unlock"
         assert client.post("/unlock", data={"passphrase": PASSPHRASE},
                            headers={"origin": "https://other.invalid"}).status_code == 403
@@ -31,6 +32,12 @@ def test_vault_unlock_write_lock_and_reopen(tmp_path, monkeypatch):
         root = "/api/users/" + profile.json()["user"]["id"]
         assert b"Secret fixture" not in path.read_bytes()
         assert client.get(root).is_success
+        exported = client.get("/api/vault/backup")
+        assert exported.content == path.read_bytes()
+        assert exported.headers["cache-control"] == "no-store"
+        assert "connect-src 'self'" in exported.headers["content-security-policy"]
+        assert "attachment;" in exported.headers["content-disposition"]
+        assert b"Secret fixture" not in exported.content
         preview = client.post(root + "/imports/text/preview", json={
             "text": "3 de febrero de 2026: empezó mi período\n10 août 2026: mes règles ont commencé",
             "regional_order": "day_first",
@@ -41,6 +48,7 @@ def test_vault_unlock_write_lock_and_reopen(tmp_path, monkeypatch):
         ]
         assert client.post("/lock", follow_redirects=False).status_code == 303
         assert client.get(root).status_code == 401
+        assert client.get("/api/vault/backup").status_code == 401
         now[0] += 4
         assert client.post("/unlock", data={"passphrase": "incorrect passphrase"}).status_code == 401
         assert client.post("/unlock", data={"passphrase": PASSPHRASE}).status_code == 401

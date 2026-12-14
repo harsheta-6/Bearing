@@ -17,8 +17,8 @@ import { PrivacyControls } from "./PrivacyControls";
 
 type WorkspaceData = { profile: Profile; timeline?: Timeline; cycles?: CycleView[] };
 
-export function Workspace({ id, route, onMissing, onDeleted }: {
-  id: string; route: LocalRoute; onMissing: () => void; onDeleted: () => void;
+export function Workspace({ id, route, vault, onMissing, onDeleted }: {
+  id: string; route: LocalRoute; vault: boolean; onMissing: () => void; onDeleted: () => void;
 }) {
   const [data, setData] = useState<WorkspaceData>();
   const [completing, setCompleting] = useState(false);
@@ -77,7 +77,7 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
       <Message kind="error">The displayed data could not refresh. {error}</Message><Button variant="secondary" onClick={refresh}>Refresh data</Button>
     </div>}
     {route.page === "profile" ? <>
-        <ProfileView profile={profile} onMissing={onMissing} onDeleted={onDeleted} />
+        <ProfileView profile={profile} vault={vault} onMissing={onMissing} onDeleted={onDeleted} />
         {!blocked && (!knownKinds.has("period_status") || !knownKinds.has("pregnancy_status") || !knownKinds.has("medication")) &&
           <section className="profile-completion">
             <h2>Complete your profile</h2>
@@ -150,8 +150,8 @@ const contextValues: Record<string, string> = {
   oophorectomy: "Surgery to remove an ovary or ovaries",
 };
 
-function ProfileView({ profile, onMissing, onDeleted }: {
-  profile: Profile; onMissing: () => void; onDeleted: () => void;
+function ProfileView({ profile, vault, onMissing, onDeleted }: {
+  profile: Profile; vault: boolean; onMissing: () => void; onDeleted: () => void;
 }) {
   const user = profile.user;
   if (!user) return null;
@@ -160,7 +160,7 @@ function ProfileView({ profile, onMissing, onDeleted }: {
   }
   return <div className="profile-page">
     <div className="page-heading"><h1>Your profile</h1><p className="lede">Review your details or manage your local records.</p></div>
-    <PrivacyControls user={user} onMissing={onMissing} onDeleted={onDeleted} />
+    <PrivacyControls user={user} vault={vault} onMissing={onMissing} onDeleted={onDeleted} />
     {profile.scope_reasons.length > 0 && <Message>
       {profile.scope_reasons.map((reason) => <p key={reason}>{scopeMessages[reason] ?? titleCase(reason)}</p>)}
     </Message>}

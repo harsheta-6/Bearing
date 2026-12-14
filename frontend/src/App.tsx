@@ -124,7 +124,7 @@ export default function App() {
         <Example route={route} localHref="" />
       </>}
       {runtime && !sampleOnly && (profileId
-        ? <Workspace key={profileId + "/" + localRoute.page} id={profileId} route={localRoute}
+        ? <Workspace key={profileId + "/" + localRoute.page} id={profileId} route={localRoute} vault={runtime.vault}
             onMissing={clearMissingProfile} onDeleted={() => updateProfile("")} />
         : <Onboarding onComplete={finishSetup} />)}
     </main>

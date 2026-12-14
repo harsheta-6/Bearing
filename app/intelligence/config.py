@@ -1,11 +1,14 @@
 """Load and validate isolated, pending simulation content."""
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
 
+from app.intelligence.claim_ledger import check_ledger
 from app.intelligence.library import Reading, load_library
+from app.intelligence.reading_graph import ReadingNode, compile_graph
 from app.intelligence.features import feature_config_digest
 from app.intelligence.model import ModelArtifact, digest
 from app.intelligence.models import DemoKnowledgeBase, DemoRules, EvidenceSource, EvidenceSources
@@ -18,6 +21,7 @@ class IntelligenceConfig:
     rules: DemoRules
     knowledge: DemoKnowledgeBase
     library: list[Reading]
+    reading_graph: tuple[ReadingNode, ...]
     model: ModelArtifact
     ordinary_digest: str
     demo_digest: str
@@ -36,7 +40,10 @@ def load_intelligence_config(folder: Path, foundation: dict) -> IntelligenceConf
         if item.source_id is not None and item.source_id not in sources:
             raise ValueError(f"unknown evidence source {item.source_id}")
 
-    library = load_library(_yaml(folder, "library"))
+    library_catalog = _yaml(folder, "library")
+    ledger = json.loads((folder / "claim_ledger.json").read_text(encoding="utf-8"))
+    check_ledger(library_catalog, ledger)
+    library = load_library(library_catalog)
     raw_knowledge = _yaml(folder, "demo_kb")
     knowledge = DemoKnowledgeBase.model_validate(
         raw_knowledge | {"entries": [_attach_source(item, sources) for item in raw_knowledge["entries"]]},
@@ -55,7 +62,7 @@ def load_intelligence_config(folder: Path, foundation: dict) -> IntelligenceConf
         "library": [item.model_dump(mode="json") for item in library],
         "model_digest": artifact.artifact_digest,
     })
-    return IntelligenceConfig(foundation["quality"], sources, rules, knowledge, library, artifact,
+    return IntelligenceConfig(foundation["quality"], sources, rules, knowledge, library, compile_graph(library, ledger), artifact,
                               ordinary_digest, demo_digest)
 
 

@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 from io import BytesIO
+import socket
 from uuid import uuid4
 
 import pytest
@@ -259,12 +260,75 @@ def test_new_profile_suggestions_change_after_dates_and_observations(api):
     assert after_heavy_flow["iron_pair"]["source_citation"] == "https://ods.od.nih.gov/factsheets/iron-consumer/"
     assert after_heavy_flow["iron_pair"]["additional_source"] == "https://www.nhs.uk/conditions/heavy-periods/"
     assert after_heavy_flow["iron_pair"]["observation_days"] == ["2026-12-10"]
+    assert "Tiredness reached 3 out of 5" in after_heavy_flow["iron_pair"]["observation_note"]
     assert "sleep_routine" not in after_heavy_flow
 
     assert client.post(root + "/checkins", json=checkin(
         answers={"sleep": 1}, symptoms=[{"name": "poor_sleep", "severity": 3}],
     )).is_success
     assert suggestions()["sleep_routine"]["source_citation"] == "https://www.cdc.gov/sleep/about/index.html"
+
+
+def test_reading_uses_repeated_completed_cycles_outside_28_days(api):
+    client, _ = api
+    root = profile(client)
+    for start in ("2026-07-01", "2026-07-31", "2026-08-30", "2026-09-29", "2026-10-29"):
+        assert client.post(root + "/events", json={
+            "type": "period_start", "event_date": start, "payload_json": {},
+        }).is_success
+    for day in ("2026-08-30", "2026-09-29"):
+        assert client.post(root + "/checkins", json=checkin(
+            event_date=day, flow="heavy",
+            symptoms=[{"name": "tiredness", "severity": 3}, {"name": "cramps", "severity": 3}],
+        )).is_success
+    response = client.post(root + "/reading", json={})
+    assert response.is_success, response.text
+    reading = {item["id"]: item for item in response.json()}
+    assert "2 of 3 comparable recent cycles" in reading["iron_pair"]["matched_because"]
+    assert reading["iron_pair"]["observation_days"] == ["2026-08-30", "2026-09-29"]
+    assert "cycle day(s) 1" in reading["gentle_period_movement"]["matched_because"]
+    assert "ranged from 30 to 30 days" in reading["iron_pair"]["history_note"]
+    assert not reading["iron_pair"]["enabled"]
+
+
+def test_local_food_context_persists_skip_and_updates_reading(api):
+    client, clock = api
+    root = profile(client)
+    endpoint = root + "/reading-context"
+    assert client.get(endpoint).json() == {"diet": None, "answered": False}
+    assert client.put(endpoint, json={"diet": None}).json() == {"diet": None, "answered": True}
+    assert client.get(endpoint).json() == {"diet": None, "answered": True}
+    assert client.put(endpoint, json={"diet": "omnivore"}).is_success
+    clock[0] += timedelta(days=1)
+    assert client.get(endpoint).json() == {"diet": "omnivore", "answered": True}
+    assert "adult_fish" in {i["id"] for i in client.post(root + "/reading", json={}).json()}
+    assert client.put(endpoint, json={"diet": "vegan"}).is_success
+    assert "adult_fish" not in {i["id"] for i in client.post(root + "/reading", json={}).json()}
+    assert client.get(profile(client) + "/reading-context").json() == {"diet": None, "answered": False}
+
+
+def test_dated_sleep_and_energy_notes_preview_before_saving(api, monkeypatch):
+    client, _ = api
+
+    def offline(*args, **kwargs):
+        pytest.fail("Local profile operations attempted to open a network connection")
+
+    monkeypatch.setattr(socket.socket, "connect", offline)
+    monkeypatch.setattr(socket.socket, "connect_ex", offline)
+    root = profile(client)
+    preview = client.post(root + "/imports/text/preview", json={
+        "text": "2026-12-09: slept 6.5 hours\n2026-12-10: energy 2/5\n2026-12-11: no cramps",
+        "regional_order": "day_first",
+    })
+    assert preview.is_success, preview.text
+    events = [row["event"] for row in preview.json()["proposed_events"]]
+    assert [event["type"] for event in events] == ["checkin", "checkin", "note"]
+    assert [event["payload_json"]["answers"] for event in events[:2]] == [{"sleep_hours": 6.5}, {"energy": 2}]
+    assert client.get(root + "/timeline").json()["events"] == []
+    assert client.post(root + "/imports/confirm", json={
+        "preview_id": preview.json()["id"], "confirmed": True,
+    }).is_success
+    assert client.post(root + "/reading", json={}).is_success
 
 
 def test_generic_pain_requires_menstrual_context_for_education(api):
@@ -284,6 +348,30 @@ def test_generic_pain_requires_menstrual_context_for_education(api):
         "type": "flow", "event_date": "2026-12-11", "payload_json": {"level": "light"},
     }).is_success
     assert reading()["cramp_help"]["observation_days"] == ["2026-12-11"]
+
+
+def test_same_symptoms_preserve_different_timing(api):
+    client, _ = api
+    separate = profile(client, nickname="Separate dates")
+    together = profile(client, nickname="Same date")
+    for root in (separate, together):
+        assert client.post(root + "/events", json={
+            "type": "flow", "event_date": "2026-12-01", "payload_json": {"level": "heavy"},
+        }).is_success
+    for root, day in ((separate, "2026-12-10"), (together, "2026-12-01")):
+        assert client.post(root + "/events", json={
+            "type": "symptom", "event_date": day, "payload_json": {"name": "tiredness"},
+        }).is_success
+    first, second = (
+        next(item for item in client.post(root + "/reading", json={}).json() if item["id"] == "iron_pair")
+        for root in (separate, together)
+    )
+    assert first["observation_groups"] == [
+        {"label": "Heavy flow", "dates": ["2026-12-01"]},
+        {"label": "Tiredness", "dates": ["2026-12-10"]},
+    ]
+    assert "different dates" in first["timing_note"]
+    assert "together on 1 day" in second["timing_note"]
 
 
 def test_education_boundaries(api):

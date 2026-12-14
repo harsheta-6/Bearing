@@ -1,20 +1,22 @@
 """Separate interfaces for stored assessments and closed synthetic scenarios."""
 
+from datetime import timedelta
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Request
 
 from app.api import require_capture_user, require_user
-from app.contracts import Contract, FeatureSnapshot
+from app.contracts import Contract, FeatureSnapshot, UserContext
 from app.intelligence.engine import evaluate, evaluate_demo
 from app.intelligence.library import Reading
 from app.intelligence.local_reading import reading_for_profile
+from app.intelligence.reading_history import reading_history
 from app.intelligence.meal_preview import MealPreview, SampleScenario, sample_meals
 from app.intelligence.models import CurrentInferenceRequest, DemoInferenceRequest, InferenceRun
 from app.intelligence.persistence import get_run, get_snapshot, save_run
-from app.profiles import age_at
-from app.storage import get_contexts, get_events, get_gap_resolutions
+from app.profiles import active_declarations, age_at
+from app.storage import get_contexts, get_events, get_gap_resolutions, save_context
 
 router = APIRouter(prefix="/api", tags=["Inference"])
 
@@ -92,6 +94,44 @@ class ReadingFilters(Contract):
     missed_with_training_or_restriction: bool = False
 
 
+class ReadingContextUpdate(Contract):
+    diet: Literal["vegan", "vegetarian", "omnivore"] | None = None
+
+
+class ReadingContext(ReadingContextUpdate):
+    answered: bool = False
+
+
+@router.get("/users/{user_id}/reading-context", tags=["Education"])
+def get_reading_context(user_id: UUID, request: Request) -> ReadingContext:
+    state = request.app.state
+    today = state.today()
+    with state.store.transaction() as connection:
+        require_capture_user(connection, user_id, today)
+        declarations = active_declarations(get_contexts(connection, user_id), today)
+        return ReadingContext(diet=declarations.get("diet"), answered="diet" in declarations)
+
+
+@router.put("/users/{user_id}/reading-context", tags=["Education"])
+def save_reading_context(user_id: UUID, body: ReadingContextUpdate, request: Request) -> ReadingContext:
+    state = request.app.state
+    today = state.today()
+    with state.store.transaction(write=True) as connection:
+        require_capture_user(connection, user_id, today)
+        connection.execute("DELETE FROM user_context WHERE user_id=? AND kind='diet' AND valid_from=?",
+                           (str(user_id), today.isoformat()))
+        connection.execute(
+            """UPDATE user_context SET valid_to=? WHERE user_id=? AND kind='diet'
+               AND valid_from<? AND (valid_to IS NULL OR valid_to>=?)""",
+            ((today - timedelta(days=1)).isoformat(), str(user_id), today.isoformat(), today.isoformat()),
+        )
+        save_context(connection, UserContext(
+            id=uuid4(), user_id=user_id, kind="diet", value_json=body.diet,
+            valid_from=today, source="profile_update",
+        ))
+    return ReadingContext(diet=body.diet, answered=True)
+
+
 @router.post("/users/{user_id}/reading", tags=["Education"])
 def reading(user_id: UUID, request: Request, filters: ReadingFilters) -> list[Reading]:
     """Reading topics only. No stage prediction, plan, diagnosis or alert."""
@@ -99,10 +139,12 @@ def reading(user_id: UUID, request: Request, filters: ReadingFilters) -> list[Re
     today = state.today()
     with state.store.transaction() as connection:
         user = require_capture_user(connection, user_id, today)
-        contexts = {c.kind: c.value_json for c in get_contexts(connection, user_id)
-                    if c.valid_from <= today and (c.valid_to is None or today <= c.valid_to)}
+        contexts = active_declarations(get_contexts(connection, user_id), today)
         age = age_at(user.dob, today)
+        events = get_events(connection, user_id)
+        resolved = {gap.interval for gap in get_gap_resolutions(connection, user_id)}
+        history = reading_history(user_id, events, today, resolved, state.ingestion.gap_threshold)
         return reading_for_profile(
-            state.intelligence.library, get_events(connection, user_id), today, age, contexts,
-            filters.diet, filters.missed_with_training_or_restriction,
+            state.intelligence.reading_graph, events, today, age, contexts,
+            filters.diet, filters.missed_with_training_or_restriction, history,
         )

@@ -17,6 +17,8 @@ data/local/
 *.db-journal
 bearing-records*.json
 bearing-record-summary*.pdf
+bearing-vault-backup*.json
+*.vault
 node_modules/
 dist/
 .DS_Store

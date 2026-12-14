@@ -30,7 +30,7 @@ def export(output: Path, plan: Path) -> int:
         add(item.id, "Library entry",
             " | ".join(wording),
             " | ".join(str(link) for link in (item.source_citation, item.additional_source) if link),
-            "Overview / More / Food, movement and wellbeing; sample / This week")
+            "This week / Why this?")
     meals = sample_meals("hero", config("quality"), exclude_soy=False)
     for index, meal in enumerate(meals.meals + meals.swaps, 1):
         portions = ", ".join(f"{cups:g} cup {name}" for name, cups in meal.ingredients.items())
@@ -54,13 +54,19 @@ def export(output: Path, plan: Path) -> int:
         str(config("quality")["gap_review"]["threshold_days"]) + " days",
         "Engineering setting", "Cycle strip / possible missing period")
     text = plan.read_text(encoding="utf-8-sig")
-    section = text[text.index("### 5.2"):text.index("### 5.7")]
-    for index, line in enumerate(section.splitlines(), 1):
-        if line.startswith("|") or (line.startswith("- ") and not line.startswith("---")):
-            if line.startswith("|---"):
-                continue
-            add(f"planned_food_activity_{index}", "Proposed guidance", line.strip("| ").replace(" | ", " / "),
-                "Plan sections 5.2–5.6. Verify primary guidance before approval.", "Future weekly screen")
+    if "## 4. Coverage plan" in text and "## 7. Local LLM" in text:
+        section = text[text.index("## 4. Coverage plan"):text.index("## 7. Local LLM")]
+        proposals = [line for line in section.splitlines()
+                     if line.startswith(("| 1 (", "| 2 |", "| 3 |", "| Out of scope |",
+                                         "1. Ingredient", "2. Recipes", "3. Allergens", "4. Targets",
+                                         "5. Seven-day", "6. Gates", "**Movement:**", "**Outcome loop:**"))]
+    else:
+        section = text[text.index("### 5.2"):text.index("### 5.7")]
+        proposals = [line for line in section.splitlines()
+                     if line.startswith(("|", "- ")) and not line.startswith("|---")]
+    for index, line in enumerate(proposals, 1):
+        add(f"planned_food_activity_{index}", "Proposed guidance", line.strip("| ").replace(" | ", " / "),
+            "Roadmap proposal. Verify primary guidance before approval.", "Future guidance")
     for index, wording in enumerate([
         "Soaking a pad or tampon every hour for several hours",
         "Fainting or severe dizziness with bleeding", "Sudden severe pelvic pain",
