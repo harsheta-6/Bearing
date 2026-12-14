@@ -86,6 +86,22 @@ def _validate_query(request: Request) -> None:
         raise HTTPException(status_code=422, detail="this endpoint does not accept query parameters")
 
 
+READING_REASONS = {
+    "iron": "You logged heavy flow along with tiredness, low energy or dizziness in the last 28 days.",
+    "heavy": "You logged heavy flow in the last 28 days.",
+    "cramps": "You logged cramps or pain in the last 28 days.",
+    "sweats": "You logged night sweats or hot flashes in the last 28 days.",
+    "pcos": "You added a PCOS diagnosis to your profile.",
+    "sleep": "You logged sleep difficulties or high stress in the last 28 days.",
+    "stress": "You logged changes in mood or high stress in the last 28 days.",
+    "bone": "This topic matches the age in your profile.",
+    "fatigue": "You logged tiredness, low energy or dizziness in the last 28 days.",
+    "training": "You logged heavy training in the last 28 days.",
+    "irregular": "You logged irregular or missed periods in the last 28 days.",
+    "care": "You shared information about missed periods and training or restricted eating.",
+}
+
+
 class ReadingFilters(Contract):
     diet: Literal["vegan", "vegetarian", "omnivore"] | None = None
     missed_with_training_or_restriction: bool = False
@@ -104,4 +120,11 @@ def reading(user_id: UUID, request: Request, filters: ReadingFilters) -> list[Re
         signals = topics(get_events(connection, user_id), today, age, "pcos" in contexts.get("condition", []))
         if filters.missed_with_training_or_restriction:
             signals.add("care")
-        return select(state.intelligence.library, signals, age, filters.diet or contexts.get("diet"))
+        selected = select(state.intelligence.library, signals, age, filters.diet or contexts.get("diet"))
+        return [
+            item.model_copy(update={"matched_because": next(
+                (READING_REASONS[tag] for tag in item.symptom_triggers if tag in signals and tag in READING_REASONS),
+                None,
+            )})
+            for item in selected
+        ]

@@ -196,6 +196,15 @@ def test_reading_matches_logs_without_enabling_assessment(api):
     items = client.post(root + "/reading", json={}).json()
     ids = [item["id"] for item in items]
     assert ids[:2] == ["iron_pair", "heavy_help"]
+    assert all("heavy flow" in item["matched_because"] for item in items[:2])
+    comparison = profile(client, condition_context=["pcos"])
+    assert client.post(comparison + "/checkins", json=checkin()).is_success
+    comparison_items = client.post(comparison + "/reading", json={}).json()
+    assert "iron_pair" not in {item["id"] for item in comparison_items}
+    movement = next(item for item in comparison_items if item["id"] == "gentle_period_movement")
+    assert "cramps or pain" in movement["matched_because"]
+    assert all(item["source_citation"].startswith("https://") for item in comparison_items
+               if item["matched_because"])
     assert {"pcos_plate", "pcos_activity", "regular_strength", "bone_d", "bone_protein"} <= set(ids)
     assert "adult_fish" not in ids and "teen_sleep" not in ids
     assert all(i["source_citation"].startswith("https://") and i["checked_at"] for i in items)
@@ -207,6 +216,50 @@ def test_reading_matches_logs_without_enabling_assessment(api):
     later = client.post(root + "/reading", json={"diet": "omnivore"}).json()
     assert "adult_fish" in {i["id"] for i in later}
     assert "iron_pair" not in {i["id"] for i in later}
+
+
+def test_new_profile_suggestions_change_after_dates_and_observations(api):
+    client, _ = api
+    root = profile(client, dob="1996-04-15")
+
+    def suggestions():
+        response = client.post(root + "/reading", json={})
+        assert response.is_success
+        return {item["id"]: item for item in response.json() if item["matched_because"]}
+
+    assert suggestions() == {}
+    imported = client.post(root + "/imports/text/preview", json={
+        "text": "2026-08-23\n2026-09-20\n2026-10-19\n2026-11-19",
+        "regional_order": "day_first",
+    })
+    assert imported.is_success
+    assert client.post(root + "/imports/confirm", json={
+        "preview_id": imported.json()["id"], "confirmed": True,
+    }).is_success
+    assert [cycle["length_days"] for cycle in client.get(root + "/cycles").json()] == [28, 29, 31]
+    assert suggestions() == {}
+
+    assert client.post(root + "/checkins", json=checkin(event_date="2026-12-08")).is_success
+    after_cramps = suggestions()
+    assert after_cramps["gentle_period_movement"]["source_citation"] == (
+        "https://www.cochrane.org/evidence/CD004142_exercise-dysmenorrhoea"
+    )
+    assert after_cramps["cramp_help"]["source_citation"] == "https://www.nhs.uk/symptoms/period-pain/"
+    assert "iron_pair" not in after_cramps
+
+    assert client.post(root + "/checkins", json=checkin(
+        event_date="2026-12-10", flow="heavy",
+        symptoms=[{"name": "tiredness", "severity": 3}],
+    )).is_success
+    after_heavy_flow = suggestions()
+    assert after_heavy_flow["iron_pair"]["source_citation"] == "https://ods.od.nih.gov/factsheets/iron-consumer/"
+    assert after_heavy_flow["iron_pair"]["additional_source"] == "https://www.nhs.uk/conditions/heavy-periods/"
+    assert "sleep_routine" not in after_heavy_flow
+
+    assert client.post(root + "/checkins", json=checkin(
+        answers={"sleep": 1}, symptoms=[{"name": "poor_sleep", "severity": 3}],
+    )).is_success
+    assert suggestions()["sleep_routine"]["source_citation"] == "https://www.cdc.gov/sleep/about/index.html"
 
 
 def test_education_boundaries(api):

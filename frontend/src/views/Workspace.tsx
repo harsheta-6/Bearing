@@ -80,7 +80,7 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
     {route.page === "profile" ? <ProfileView profile={profile} onMissing={onMissing} onDeleted={onDeleted} />
       : blocked ? <ScopeNotice profile={profile}>
         <div className="button-row"><ButtonLink href="#/local/profile">View my profile</ButtonLink>
-          <a className="text-link" href="#/example/hero">Try a sample</a></div>
+        </div>
       </ScopeNotice>
       : route.page === "add" ? <Capture age={profile.age} key={route.method} method={route.method} id={id} dob={profile.user?.dob ?? ""}
         onSaved={refresh} />
@@ -97,6 +97,7 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
             <Button variant="secondary" onClick={() => setCompleting(true)}>Add profile details</Button>
           </section>}
         {route.page === "timeline" && <SavedNotes timeline={timeline} />}
+        {route.page === "home" && <ReadingLibrary key={id + revision} id={id} />}
         <details className="disclosure" onToggle={event => setMoreOpen(event.currentTarget.open)}>
           <summary>More</summary>
           <div className="disclosure-body">
@@ -104,11 +105,9 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
             <a className="text-link" href="#/local/checkin/weekly">Catch up</a>
             {route.page !== "timeline" && <a className="text-link" href="#/local/timeline">Saved dates and notes</a>}
             <a className="text-link" href="#/local/profile">Profile</a>
-            <a className="text-link" href="#/example/hero">Try a sample</a>
           </div>
           {profile.age < 18 && <p className="trusted-adult">A trusted adult can help you talk through changes.</p>}
           {moreOpen && <PromptCard key={revision} id={id} />}
-          <ReadingLibrary key={id + revision} id={id} />
           {timeline.events.length > 0 && <BriefCard id={id} />}
           </div>
         </details>

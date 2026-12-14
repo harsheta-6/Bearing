@@ -22,7 +22,7 @@ const initial: Draft = {
 };
 
 const steps = [
-  { id: "consent", title: "Make it yours.", why: "Use invented details for this demo. Bearing saves records on this computer without a password or encryption. This browser remembers your profile ID." },
+  { id: "consent", title: "Create your profile", why: "Use fictional details while this build is under review. Bearing saves the records you choose to enter on this computer." },
   { id: "dob", title: "When were you born?", why: "Your birth date helps Bearing use the right age safeguards." },
   { id: "nickname", title: "What should we call you?", why: "You can keep the nickname Me." },
   { id: "period_status", title: "What best describes your periods?", why: "The status you share helps Bearing check whether this cycle workflow fits." },

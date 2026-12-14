@@ -6,27 +6,12 @@ import { errorText } from "./display";
 import { readRoute, scenarios } from "./route";
 import type { Route } from "./route";
 import { Onboarding } from "./views/Onboarding";
-import { Overview, Welcome } from "./views/Overview";
+import { Overview } from "./views/Overview";
 import { WeeklyPlan } from "./views/Plan";
 import { Workspace } from "./views/Workspace";
 import { BriefCard, PersonaContext } from "./views/DecisionOutputs";
 
 const profileKey = "bearing.localProfileId";
-const profileMessages = {
-  new: {
-    title: "Start with a local profile.",
-    description: "Set up a profile before adding dates or notes.",
-  },
-  missing: {
-    title: "That local profile is unavailable.",
-    description: "Create a new profile in this workspace or explore the invented example.",
-  },
-  deleted: {
-    title: "Local profile deleted.",
-    description: "Bearing removed the record from this database. Copies you downloaded are still on your device.",
-  },
-};
-
 function screenKey(route: Route) {
   if (route.kind === "example") return `example/${route.page}`;
   if (route.kind !== "local") return route.kind;
@@ -70,9 +55,11 @@ export default function App() {
   }, []);
   const [route, setRoute] = useState(readRoute);
   const [profileId, setProfileId] = useState(savedProfile);
-  const [profileStatus, setProfileStatus] = useState<keyof typeof profileMessages>("new");
   const main = useRef<HTMLElement>(null);
   const screen = screenKey(route);
+  const sampleOnly = runtime?.sample_only === true;
+  const localRoute: Extract<Route, { kind: "local" }> = route.kind === "local" ? route
+    : { kind: "local", page: "home", method: "text", cadence: "weekly" };
 
   useEffect(() => {
     function syncRoute() { setRoute(readRoute()); }
@@ -80,7 +67,6 @@ export default function App() {
       if (event.key !== profileKey && event.key !== null) return;
       const id = savedProfile();
       setProfileId(id);
-      setProfileStatus(id ? "new" : "missing");
     }
     window.addEventListener("hashchange", syncRoute);
     window.addEventListener("storage", syncProfile);
@@ -95,7 +81,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [screen, profileId]);
 
-  const updateProfile = useCallback((id: string, status: keyof typeof profileMessages) => {
+  const updateProfile = useCallback((id: string) => {
     try {
       if (id) localStorage.setItem(profileKey, id);
       else localStorage.removeItem(profileKey);
@@ -103,14 +89,13 @@ export default function App() {
       // Keep the session usable when browser storage is blocked.
     }
     setProfileId(id);
-    setProfileStatus(status);
   }, []);
 
-  const clearMissingProfile = useCallback(() => updateProfile("", "missing"), [updateProfile]);
+  const clearMissingProfile = useCallback(() => updateProfile(""), [updateProfile]);
 
   function finishSetup(profile: Profile) {
     if (!profile.user) return;
-    updateProfile(profile.user.id, "new");
+    updateProfile(profile.user.id);
     window.location.hash = "/local";
   }
 
@@ -122,7 +107,7 @@ export default function App() {
     <header className="site-header">
       <div className="page-width header-inner">
         <Wordmark />
-        {runtime && <Navigation route={route} hasProfile={Boolean(profileId)} sampleOnly={runtime.sample_only} />}
+        {runtime && <Navigation route={sampleOnly ? route : localRoute} hasProfile={Boolean(profileId)} sampleOnly={sampleOnly} />}
         {runtime?.vault && <a className="text-link" href="/lock">Lock</a>}
       </div>
     </header>
@@ -134,25 +119,14 @@ export default function App() {
       {runtime?.sample_only && route.kind !== "example" && <ScreenStatus>
         <h1>Explore fictional records</h1><ButtonLink href="#/example/hero">Try a sample</ButtonLink>
       </ScreenStatus>}
-      {runtime && !runtime.sample_only && route.kind === "welcome" && <Welcome hasProfile={Boolean(profileId)} />}
-      {runtime && !runtime.sample_only && route.kind === "setup" && (profileId ? <ScreenStatus>
-        <h1>You already have a local profile.</h1>
-        <p>This browser remembers one profile at a time. You can export or delete your record from Profile.</p>
-        <ButtonLink href="#/local/profile">Open my profile</ButtonLink>
-      </ScreenStatus> : <Onboarding onComplete={finishSetup} />)}
-      {runtime?.sample_only && route.kind === "example" && <SampleFeedback />}
-      {runtime && route.kind === "example" && <Example route={route} localHref={runtime.sample_only ? "" : profileId ? "#/local" : "#/setup"} />}
-      {runtime && !runtime.sample_only && route.kind === "local" && (profileId
-        ? <Workspace key={profileId + "/" + route.page} id={profileId} route={route} onMissing={clearMissingProfile}
-          onDeleted={() => updateProfile("", "deleted")} />
-        : <ScreenStatus>
-          <h1>{profileMessages[profileStatus].title}</h1>
-          <p>{profileMessages[profileStatus].description}</p>
-          <div className="button-row">
-            <ButtonLink href="#/setup">Create my local profile</ButtonLink>
-            <a className="text-link" href="#/example/hero">Try a sample</a>
-          </div>
-        </ScreenStatus>)}
+      {sampleOnly && route.kind === "example" && <>
+        <SampleFeedback />
+        <Example route={route} localHref="" />
+      </>}
+      {runtime && !sampleOnly && (profileId
+        ? <Workspace key={profileId + "/" + localRoute.page} id={profileId} route={localRoute}
+            onMissing={clearMissingProfile} onDeleted={() => updateProfile("")} />
+        : <Onboarding onComplete={finishSetup} />)}
     </main>
     <footer className="site-footer page-width"><p>Fictional data only. Triage support and education only. Not a medical device. Bearing does not diagnose or give medication advice.</p><p>Local clinical alerts and emergency screening are disabled pending qualified review.</p></footer>
   </>;

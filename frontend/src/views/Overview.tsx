@@ -5,29 +5,6 @@ import type { InferenceOutput, InferenceRun, Profile } from "../api/types";
 import { ButtonLink, Disclosure, StageShape } from "../components/common";
 import { plainText, scopeMessages, stages, titleCase } from "../display";
 
-export function Welcome({ hasProfile }: { hasProfile: boolean }) {
-  return <div className="welcome">
-    <div className="welcome-direct">
-      <h1>Know where<br />you are.</h1>
-      <p className="lede">Bring your period dates and symptom notes together. Get a clearer view of what you’ve logged and what to add next.</p>
-      <div className="welcome-actions">
-        <ButtonLink href={hasProfile ? "#/local" : "#/setup"}>
-          {hasProfile ? "Resume my local profile" : "Create my local profile"}
-        </ButtonLink>
-      </div>
-      <a className="text-link welcome-footnote" href="#/example/hero">Try a sample</a>
-    </div>
-    <div className="welcome-graphic" aria-hidden="true">
-      <svg viewBox="0 0 360 210" width="100%">
-        <rect x="0" y="59" width="360" height="62" rx="6" fill="var(--color-page)" />
-        {[110, 118, 124, 104, 135, 163, 145].map((height, i) =>
-          <rect key={i} x={12 + i * 49} y={190 - height} width="32" height={height} rx="5"
-            className={i === 6 ? "strip-dashed" : i === 5 ? "strip-outside" : "strip-logged"} />)}
-      </svg>
-    </div>
-  </div>;
-}
-
 const confounderText: Record<string, string> = {
   hormonal_medication: "The declared hormonal medication removes cycle effects from this example’s score.",
   recent_hormonal_stop: "A recent medication change limits how much the simulation uses cycle dates.",

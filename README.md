@@ -4,7 +4,7 @@ Bearing brings period dates, symptom notes and check-ins together on one timelin
 
 **Use invented data only.** This local prototype has no authentication or encryption. Bearing is for education and record keeping. It is not a medical device and does not diagnose, recommend medication or screen for emergencies.
 
-[Run locally](#run-locally) · [Explore the examples](#explore-the-examples) · [Try a CSV import](#try-a-csv-import) · [Evaluation](#evaluation)
+[Run locally](#run-locally) · [Get suggestions from your logs](#get-suggestions-from-your-logs) · [Try a CSV import](#try-a-csv-import) · [Evaluation](#evaluation)
 
 ## Run locally
 
@@ -43,24 +43,13 @@ Open [Bearing](http://127.0.0.1:8000/) in a browser. Keep the terminal open whil
 
 Enter a fictional birth date and consent to local storage. Choose **Skip** for any optional question or **Skip the rest** to open the workspace. The default nickname is **Me**. Use **Complete your profile** if you later want to add missing details.
 
-## Explore the examples
+## Get suggestions from your logs
 
-Choose **Try a sample** on the welcome screen. You can try all three stories without creating a profile.
+Start by creating a profile. In **Overview → Suggestions for your record**, select **Record symptoms or flow**. For a fictional test, save a check-in with heavy flow and tiredness. Return to the overview to see iron-related educational material. A separate profile with a cramps check-in can see movement and heat information. Open **Why this?** to see the observation that matched, the explanation, and the sources.
 
-| Example profile | What to try | Sample import for a separate local profile |
-| --- | --- | --- |
-| Changing cycles | Open **Why this result?** and look for changes in cycle lengths on the strip. | [Mixed dates and missing starts](data/synthetic/perimenopause/noisy_starts_missing_30pct.csv) |
-| Adolescent record | Check how remembered starts appear as dashed bars and where the trusted-adult suggestion appears. | [Symptoms and sleep](data/synthetic/adolescent/wide_symptoms.csv) |
-| Irregular cycles · Declared PCOS | Review the declared condition and download the one-page summary. | [Daily flow](data/synthetic/reproductive/daily_flow.csv) |
+With no matching logs or profile context, the section offers general reading and a way to record an observation. Each profile is evaluated independently using its declarations and supported observations from the last 28 days. Pending clinical features remain gated. The source-linked library offers education and self-care information.
 
-
-The examples use fixed, invented histories. Imports only change the local profile. Local profiles show the timeline and cycle strip, while stage estimates, personal plans and clinical alerts remain disabled pending qualified review.
-
-## Explore the health library
-
-Use fictional data. On **Overview → More → Catch up**, record heavy flow and tiredness for today. Return to **Overview → More → Food, movement and wellbeing**. Open **Why this?** on the iron pairing entry to read the explanation, cautions, check date and sources. Browse by topic or choose a food preference. Filters last only for this visit.
-
-The local library matches educational reading to recent structured logs and declared context without estimating a stage. In **Try a sample → This week**, an eligible example has three food ideas, two movement ideas and one thing to watch. Related myth checks link to the evidence. The sample also shows seven meal ideas with household portions, swaps, an updated shopping list, and movement examples. Select **Exclude soy ingredients** to filter the recipes. Clinical and dietitian review is pending.
+The developer sample server remains available as a separate mode. Standard and vault modes open profile setup or the saved workspace.
 
 ## Read the cycle strip
 
@@ -94,7 +83,7 @@ Dashed bars show gaps or approximate intervals. The usual range uses up to six p
 4. Choose **Confirm and save** and use the gap card on the save screen. Under **Yes, a period**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
 5. Return to **Overview** to download the PDF, or open **Profile** to export the full history as JSON.
 
-To try a larger file, choose **Upload a file** and select one of the samples above from your checkout. For the mixed-date file, set **CSV options → Date order → Day first**. The [sample data guide](data/synthetic/README.md) explains the file formats and deliberate errors.
+To try a larger file, choose **Upload a file** and select a fictional fixture from the sample data guide. For the mixed-date file, set **CSV options → Date order → Day first**. The [sample data guide](data/synthetic/README.md) explains the file formats and deliberate errors.
 
 ## Type or paste a note
 

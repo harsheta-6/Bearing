@@ -60,6 +60,7 @@ function PlanItem({ item }: { item: KnowledgeBaseEntry }) {
         ? `Reviewed by ${item.reviewer} on ${dateLabel(item.reviewed_at)}` : "Awaiting clinical review"}
     </p>
     <Disclosure title="Why this?">
+      {item.matched_because && <p>{item.matched_because}</p>}
       <p>{item.rationale}</p>
       {item.cautions.map(caution => <p key={caution}>{caution}</p>)}
       {item.checked_at && <p className="metadata">Source checked {dateLabel(item.checked_at)}</p>}
@@ -110,9 +111,18 @@ export function ReadingLibrary({ id }: { id: string }) {
   }
   const care = items?.some(item => item.id === "care");
   const visible = items?.filter(item => !filter || item.category === filter) ?? [];
+  const matched = visible.filter(item => item.matched_because);
+  const grouped = (["food", "movement", "watch"] as const).flatMap(category =>
+    matched.filter(item => item.category === category).slice(0, category === "food" ? 3 : category === "movement" ? 2 : 1),
+  );
+  const starterReading = matched.length ? [] : visible.slice(0, 3);
+  const featured = matched.length ? grouped : starterReading;
+  const remaining = visible.filter(item => !featured.includes(item));
   return <section className="reading-library" aria-label="Health library">
-    <h2>Food, movement and wellbeing</h2>
-    <p>Educational reading for fictional profiles. Topics reflect your age, declared context and the last 28 days of logs. No stage estimate is needed.</p>
+    <h2>Suggestions for your record</h2>
+    <p>Source-linked food, movement and wellbeing ideas based on your profile and your last 28 days of logs.</p>
+    <a className="text-link" href="#/local/checkin/weekly">Record symptoms or flow</a>
+    <Disclosure title="Reading preferences">
     <label className="choice">
       <input type="checkbox" checked={pause} onChange={e => { refresh(); setPause(e.target.checked); }} />
       No period for three months or more with heavy training or restricted eating
@@ -132,10 +142,12 @@ export function ReadingLibrary({ id }: { id: string }) {
       </label>
     </div>}
     <p className="metadata">These filters reset when you leave. Strong means guideline-backed. Some evidence means research is limited. Common advice describes practical ideas with less direct evidence.</p>
+    </Disclosure>
     {error ? <Message kind="error">{error}</Message> : !items ? <p role="status">Loading reading…</p> : <>
-      {visible.slice(0, 3).map(item => <PlanItem item={item} key={item.id} />)}
-      {visible.length > 3 && <Disclosure title={`Browse ${visible.length - 3} more ideas`}>
-        {visible.slice(3).map(item => <PlanItem item={item} key={item.id} />)}
+      {!matched.length && <p>No matching observations for this view yet. Start with general reading or record how you felt.</p>}
+      {featured.map(item => <PlanItem item={item} key={item.id} />)}
+      {remaining.length > 0 && <Disclosure title="Browse more ideas">
+        {remaining.map(item => <PlanItem item={item} key={item.id} />)}
       </Disclosure>}
       <MythChecks items={items} />
     </>}
