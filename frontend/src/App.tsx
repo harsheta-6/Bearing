@@ -9,7 +9,7 @@ import { Onboarding } from "./views/Onboarding";
 import { Overview, Welcome } from "./views/Overview";
 import { WeeklyPlan } from "./views/Plan";
 import { Workspace } from "./views/Workspace";
-import { BriefCard, PersonaContext, SimulatedInterrupt } from "./views/DecisionOutputs";
+import { BriefCard, PersonaContext } from "./views/DecisionOutputs";
 
 const profileKey = "bearing.localProfileId";
 const profileMessages = {
@@ -118,7 +118,7 @@ export default function App() {
           <p>{profileMessages[profileStatus].description}</p>
           <div className="button-row">
             <ButtonLink href="#/setup">Create my local profile</ButtonLink>
-            <ButtonLink variant="secondary" href="#/example/hero">Explore an invented example</ButtonLink>
+            <a className="text-link" href="#/example/hero">Try a sample</a>
           </div>
         </ScreenStatus>)}
     </main>
@@ -134,9 +134,7 @@ function Navigation({ route, hasProfile }: { route: Route; hasProfile: boolean }
   </nav>;
   if (route.kind === "local" && hasProfile) {
     const links = [
-      ["home", "#/local", "Overview"], ["add", "#/local/add/date", "Add data"],
-      ["checkin", "#/local/checkin/weekly", "Check-in"],
-      ["timeline", "#/local/timeline", "Timeline"], ["profile", "#/local/profile", "Profile"],
+      ["home", "#/local", "Overview"], ["add", "#/local/add/text", "Add data"],
     ] as const;
     return <nav className="site-nav" aria-label="Local profile navigation">
       {links.map(([page, href, label]) =>
@@ -169,7 +167,7 @@ function Example({ route, localHref }: { route: Extract<Route, { kind: "example"
         <select value={scenario} onChange={(event) => {
           window.location.hash = `/example/${event.target.value}${page === "plan" ? "/plan" : ""}`;
         }}>
-          {scenarios.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {scenarios.filter(([key]) => key !== "urgent_out_of_scope" && key !== "postmenopausal_bleeding").map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
     </div>
@@ -193,7 +191,10 @@ function Example({ route, localHref }: { route: Extract<Route, { kind: "example"
         <h1>The example couldn’t load.</h1>
         <Message kind="error">{current.error}</Message>
         <Button onClick={() => { setLoad(undefined); setAttempt((value) => value + 1); }}>Try again</Button>
-      </ScreenStatus> : current.run && (current.run.result.result_json.status === "urgent_interrupt" ? <SimulatedInterrupt run={current.run} /> : page === "plan" ? <WeeklyPlan run={current.run} />
+      </ScreenStatus> : current.run && (current.run.result.result_json.status === "urgent_interrupt" ? <ScreenStatus>
+        <h1>Choose another sample</h1>
+        <ButtonLink href="#/example/hero">Try changing cycles</ButtonLink>
+      </ScreenStatus> : page === "plan" ? <WeeklyPlan run={current.run} />
         : <>
           <div className="page-heading"><h1>Your bearing</h1></div>
           <Overview run={current.run} localHref={localHref} />

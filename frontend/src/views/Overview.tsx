@@ -2,8 +2,8 @@ import { exampleIntervals } from "../cycleStrip";
 import { CycleStrip } from "../components/CycleStrip";
 import type { ReactNode } from "react";
 import type { InferenceOutput, InferenceRun, Profile } from "../api/types";
-import { ButtonLink, Disclosure, Icon, StageShape } from "../components/common";
-import { inputText, plainText, scopeMessages, stages, titleCase } from "../display";
+import { ButtonLink, Disclosure, StageShape } from "../components/common";
+import { plainText, scopeMessages, stages, titleCase } from "../display";
 
 export function Welcome({ hasProfile }: { hasProfile: boolean }) {
   return <div className="welcome">
@@ -11,12 +11,11 @@ export function Welcome({ hasProfile }: { hasProfile: boolean }) {
       <h1>Know where<br />you are.</h1>
       <p className="lede">Bring your period dates and symptom notes together. Get a clearer view of what you’ve logged and what to add next.</p>
       <div className="welcome-actions">
-        <ButtonLink href="#/example/hero">Explore an invented example</ButtonLink>
-        <ButtonLink variant="secondary" href={hasProfile ? "#/local" : "#/setup"}>
+        <ButtonLink href={hasProfile ? "#/local" : "#/setup"}>
           {hasProfile ? "Resume my local profile" : "Create my local profile"}
         </ButtonLink>
       </div>
-      <p className="metadata welcome-footnote">The example is preloaded. Your own records stay in a separate local workspace.</p>
+      <a className="text-link welcome-footnote" href="#/example/hero">Try a sample</a>
     </div>
     <div className="welcome-graphic" aria-hidden="true">
       <svg viewBox="0 0 360 210" width="100%">
@@ -39,11 +38,10 @@ const confounderText: Record<string, string> = {
 
 type OverviewProps = {
   run: InferenceRun;
-  profile?: Profile;
   localHref: string;
 };
 
-export function Overview({ run, profile, localHref }: OverviewProps) {
+export function Overview({ run, localHref }: OverviewProps) {
   const result = run.result.result_json;
   return <>
     {run.synthetic && <CycleStrip example intervals={exampleIntervals(run.snapshot)} age={Number(run.snapshot.features_json.age)} />}
@@ -53,14 +51,10 @@ export function Overview({ run, profile, localHref }: OverviewProps) {
           <h2>Next step</h2>
           <p>{result.what_would_help[0] ?? "Review the declared context in this example."}</p>
           <ButtonLink variant="secondary" href={localHref}>{localHref === "#/local" ? "Open my local profile" : "Use my own data"}</ButtonLink>
-        </div> : profile && <div className="next-step">
-          <ButtonLink href="#/local/add/text"><Icon name="plus" /> Add period dates</ButtonLink>
-          <a className="text-link standalone-link" href="#/local/timeline">View my timeline</a>
-        </div>}
+        </div> : null}
       </aside>
       <div className="overview-main">
         <StageField result={result} synthetic={run.synthetic} />
-        <ExampleAlerts alerts={run.alerts} />
         <div className="explanations">
           <Disclosure title="Why this result?">
             {result.contributions.length ? <ul className="reason-list">
@@ -84,10 +78,6 @@ export function Overview({ run, profile, localHref }: OverviewProps) {
         {run.synthetic && run.plan.length > 0 && <div className="plan-callout">
           <div><h2>This week</h2><p>Three food ideas, two ways to move and one thing to watch.</p></div>
           <ButtonLink href={`#/example/${run.scenario}/plan?checkpoint=${run.checkpoint ?? "full"}`}>See the example plan</ButtonLink>
-        </div>}
-        {!run.synthetic && <div className="local-plan-note">
-          <h2>This week</h2>
-          <p>Personal plans and clinical alerts are disabled pending review. Browse the educational library below.</p>
         </div>}
       </div>
     </div>
@@ -119,27 +109,6 @@ function featureLabel(value: string) {
   if (value === "vasomotor_signal") return "Hot flashes and night sweats";
   if (value === "sleep_disruption_signal") return "Interrupted sleep";
   return titleCase(value);
-}
-
-export function ExampleAlerts({ alerts }: { alerts: InferenceRun["alerts"] }) {
-  if (!alerts.length) return null;
-  const alertName = {
-    seek_care_now: "Simulated urgent cue",
-    see_doctor_soon: "Simulated prompt for review",
-    mention_at_checkup: "Simulated checkup note",
-    none: "Simulated alert",
-  };
-  return <section className="example-alerts" aria-label="Example alerts">
-    {alerts.map((alert) => {
-      const source = inputText(alert.evidence_json.source_citation);
-      return <div className="example-alert" key={alert.id}>
-        <Icon name="info" />
-        <div><strong>{alertName[alert.level]}</strong><p>{inputText(alert.evidence_json.message)}</p>
-          {source && <a href={source} target="_blank" rel="noopener noreferrer" className="text-link">Read the source <span className="sr-only">(new tab)</span></a>}
-        </div>
-      </div>;
-    })}
-  </section>;
 }
 
 export function ScopeNotice({ profile, children }: { profile: Profile; children?: ReactNode }) {

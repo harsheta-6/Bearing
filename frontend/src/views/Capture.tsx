@@ -1,7 +1,7 @@
 import { CycleStrip } from "../components/CycleStrip";
 import { localIntervals } from "../cycleStrip";
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { api, ApiError } from "../api/client";
 import type { CandidateEvent, Confirmation, Timeline, CycleView, CsvPreviewRequest, CsvShape, DateOrder, Preview } from "../api/types";
 import { Button, ButtonLink, Disclosure, Icon, Message } from "../components/common";
@@ -15,13 +15,6 @@ const fields = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "nume
 const regionalOrder: DateOrder = fields.find(f => f.type === "day" || f.type === "month")?.type === "month"
   ? "month_first" : "day_first";
 
-const info = {
-  date: "Save one period start with a date you know.",
-  csv: "Bring in a list of starts, daily flow or a wide symptom log. Review what Bearing finds before saving.",
-  text: "Use one line per date. Anything Bearing can’t read will stay as a searchable note.",
-  recall: "Give a range for when a period might have started. Bearing keeps both bounds with the saved date.",
-};
-
 const mappingFields = {
   date: "Date", flow: "Flow", period_start: "Period start marker", period_end: "Period end marker",
   notes: "Notes", symptom: "Symptom name", severity: "Symptom severity", tags: "Symptom tags", sleep_hours: "Sleep hours",
@@ -31,16 +24,22 @@ export function Capture({ method, id, dob, age, onSaved }: {
   method: CaptureMethod; id: string; dob: string; age: number; onSaved: () => void;
 }) {
   return <div className="capture-page">
-    <div className="page-heading"><h1>Add data</h1><p className="lede">Choose the format that matches what you have.</p></div>
-    <nav className="capture-nav" aria-label="Ways to add data">
-      {captureMethods.map(({ id, label, icon }) => <a href={`#/local/add/${id}`} key={id}
-        aria-current={method === id ? "page" : undefined}><Icon name={icon} />{label}</a>)}
-    </nav>
+    <div className="page-heading"><h1>{method === "text" ? "Add dates or notes" : method === "csv" ? "Import a CSV" : method === "recall" ? "Add an approximate date" : "Log a period start"}</h1></div>
     <section className="capture-content">
       {method === "date" ? <DirectDate id={id} dob={dob} onSaved={onSaved} />
         : <ImportCapture age={age} key={method} method={method} id={id} dob={dob} onSaved={onSaved} />}
     </section>
   </div>;
+}
+
+function CaptureOptions({ method, children }: { method: CaptureMethod; children?: ReactNode }) {
+  return <Disclosure title="More">
+    <nav className="capture-nav" aria-label="Ways to add data">
+      {captureMethods.filter(option => option.id !== method).map(({ id, label, icon }) =>
+        <a href={`#/local/add/${id}`} key={id}><Icon name={icon} />{label}</a>)}
+    </nav>
+    {children}
+  </Disclosure>;
 }
 
 function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: () => void }) {
@@ -125,7 +124,7 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
     }
   }
   return <>
-    <h2>Log a period start</h2><p>{info.date}</p>
+
     <form className="stack-form capture-form" onSubmit={submit}>
       <div className="button-row">
         <Button variant="secondary" disabled={busy} onClick={() => { resetReading(); setTyping(!typing); }}>
@@ -162,6 +161,7 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
           {typing && !date ? (keepNote ? "Keep as note" : busy ? "Checking..." : "Check date") : busy ? "Saving..." : "Save period start"}</Button>
         {saved && <ButtonLink variant="secondary" href="#/local/timeline">View timeline</ButtonLink>}</div>
     </form>
+    <CaptureOptions method="date" />
   </>;
 }
 
@@ -342,7 +342,7 @@ function ImportCapture({ method, id, dob, age, onSaved }: {
     {saved.events.length > 20 && <p>See all entries on your timeline.</p>}
     {error && <Message kind="error">{error}</Message>}
     {notice && <Message>{notice}</Message>}
-    {history && history.timeline.starts.length > 0 && <CycleStrip age={age} intervals={localIntervals(history.timeline, history.cycles)} />}
+    {history && history.timeline.starts.length > 0 && <CycleStrip actions={false} age={age} intervals={localIntervals(history.timeline, history.cycles)} />}
     <GapCard cycles={history?.cycles ?? []} id={id} onSaved={message => {
       setNotice(message);
       onSaved();
@@ -365,8 +365,6 @@ function ImportCapture({ method, id, dob, age, onSaved }: {
   </div>;
 
   return <>
-    <h2>{method === "csv" ? "Import a CSV" : method === "text" ? "Type or paste a note" : "Add a remembered date"}</h2>
-    <p>{info[method]}</p>
     {notice && <Message>{notice}</Message>}
     <form className="stack-form capture-form" onSubmit={(event) => { event.preventDefault(); void makePreview(); }}>
       {method === "csv" && <>
@@ -443,9 +441,12 @@ function ImportCapture({ method, id, dob, age, onSaved }: {
       {error && <Message kind="error">{error}</Message>}
       <div className="button-row">
         <Button type="submit" disabled={busy}>{busy ? "Preparing preview…" : method === "csv" ? "Preview import" : method === "text" ? "Add to timeline" : "Preview observations"}</Button>
-        {method === "text" && <Button variant="secondary" disabled={busy} onClick={() => void makePreview(true)}>Review first</Button>}
+
       </div>
     </form>
+    <CaptureOptions method={method}>
+      {method === "text" && <Button variant="quiet" disabled={busy} onClick={() => void makePreview(true)}>Review before saving</Button>}
+    </CaptureOptions>
   </>;
 }
 
@@ -508,7 +509,7 @@ function PreviewReview({ preview, dob, busy, stale, error, onConfirm, onRetry, o
   const count = proposals.length;
   return <>
     {preview.report.dupes_removed > 0 && <p>Matching entries will be merged.</p>}
-    {proposals.some(p => p.hint === "note" || p.hint === "repair") && <p>I kept unrecognized entries as notes.</p>}
+    {proposals.some(p => p.hint === "note" || p.hint === "repair") && <p>I kept these lines as notes.</p>}
     {preview.csv_shape && <Disclosure title="Detected columns and format">
       <p>{titleCase(preview.csv_shape)} format · {preview.encoding} · {preview.delimiter === "\t" ? "Tab" : preview.delimiter === ";" ? "Semicolon" : "Comma"}</p>
       <dl className="mapping-preview">{Object.entries(preview.mapping).map(([field, header]) =>

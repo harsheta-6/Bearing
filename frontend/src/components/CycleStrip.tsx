@@ -6,8 +6,8 @@ import { ButtonLink } from "./common";
 const baseline = 192;
 const month = new Intl.DateTimeFormat("en", { month: "short" });
 
-export function CycleStrip({ intervals, age, example = false }: {
-  intervals: Interval[]; age: number; example?: boolean;
+export function CycleStrip({ intervals, age, example = false, actions = true }: {
+  intervals: Interval[]; age: number; example?: boolean; actions?: boolean;
 }) {
   const { bars, band, takeaway, needsReview } = summarize(intervals, age, example);
   const rail = useRef<HTMLDivElement>(null);
@@ -82,6 +82,11 @@ export function CycleStrip({ intervals, age, example = false }: {
       {!example && <span>Open · Waiting for the next start</span>}
     </div>
     <p className="metadata">The shaded band is illustrative and awaiting clinical review.</p>
-    {!example && needsReview && <a className="text-link" href="#/local/timeline">Review gaps</a>}
+    {actions && !example && (needsReview
+      ? <ButtonLink href="#/local/timeline" onClick={event => {
+        const target = document.getElementById("possible-missing-period");
+        if (target) { event.preventDefault(); target.focus(); target.scrollIntoView(); }
+      }}>Review a possible missing period</ButtonLink>
+      : <ButtonLink href="#/local/add/text">Add a period date</ButtonLink>)}
   </section>;
 }

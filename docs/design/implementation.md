@@ -21,7 +21,7 @@ All motion respects `prefers-reduced-motion`. Dialogs or expanding details must 
 
 Omit unavailable controls. Use the same design system for new screens.
 
-Check-ins, prompt settings, PDF actions and persona context share the same tokens. Weekly topic selection chooses questions, not a stage. All example checkpoint controls are explicitly labelled invented. The synthetic urgent screen interrupts the stage/plan flow without impersonating a clinical detector. A visible footer carries the not-a-medical-device and disabled-screening statements throughout the app.
+Check-ins, prompt settings, PDF actions and persona context share the same tokens. Weekly topic selection chooses questions, not a stage. All example checkpoint controls are explicitly labelled invented. Sample screens omit simulated clinical alerts. A legacy interrupted sample links back to the sample picker. A visible footer carries the not-a-medical-device and disabled-screening statements throughout the app.
 
 PDF summaries use the same peach, ink and embedded Fraunces/Figtree typography, with smaller print-appropriate text. Clinical review status remains visible on the PDF. They describe observed symptom-days rather than implied population frequency, and uncertainty/gap labels remain part of the chart and quality line.
 

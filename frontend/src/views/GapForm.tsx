@@ -60,8 +60,8 @@ export function GapCard({ cycles, id, onSaved }: {
 }) {
   const pending = cycles.filter(c => c.gap_status === "unconfirmed" && !c.answered_unknown);
   if (!pending.length) return null;
-  return <section className="timeline-gaps" aria-label="Gaps awaiting review">
-    <h2>A quick check</h2>
+  return <section id="possible-missing-period" tabIndex={-1} className="timeline-gaps" aria-label="Gaps awaiting review">
+    <h2>A possible missing period</h2>
     <p>Did you have a period between these dates? Choose Not sure or Skip to leave the gap out of calculations. We won’t ask again.</p>
     {pending.map(cycle => <GapForm key={cycle.id} cycle={cycle} id={id} onSaved={onSaved} />)}
   </section>;

@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api/users", tags=["Logging prompts"])
 class PromptPreferences(Contract):
     enabled: bool = Field(default=False, strict=True)
     weekday: int = Field(default=0, ge=0, le=6, strict=True)
-    weekly_cap: int = Field(default=2, ge=1, le=3, strict=True)
+    weekly_cap: int = Field(default=1, ge=1, le=3, strict=True)
 
 
 class LoggingPrompt(Contract):
@@ -109,21 +109,10 @@ def next_prompt(user_id: UUID, request: Request) -> LoggingPrompt | None:
         period = _period_prompt(connection, user_id, events, today, state.ingestion.gap_threshold)
         candidates = [period] if period else []
         checkins = [item for item in events if item.type == "checkin"]
-        month_start = today.replace(day=1)
-        reviewed_month = any(
-            item.event_date >= month_start and item.payload_json.get("cadence") == "monthly" for item in checkins
-        )
-        if not reviewed_month:
-            candidates.append(LoggingPrompt(
-                kind="monthly", title="Take a look at your dates", href="#/local/checkin/monthly",
-                reason=("An optional monthly review helps you confirm saved dates and resolve gaps. "
-                        "It does not assess symptoms."),
-                period_key=today.strftime("%Y-%m"),
-            ))
         if today.weekday() >= prefs.weekday and not any(item.event_date >= week_start for item in checkins):
             candidates.append(LoggingPrompt(
-                kind="weekly", title="A moment for a check-in?", href="#/local/checkin/weekly",
-                reason="Your weekly check-in is available. Share only the observations you want to record.",
+                kind="weekly", title="Catch up on your record", href="#/local/checkin/weekly",
+                reason="Add a note about today or review your dates.",
                 period_key=week_start.isoformat(),
             ))
 
@@ -138,7 +127,7 @@ def next_prompt(user_id: UUID, request: Request) -> LoggingPrompt | None:
             if match and match["shown_on"] == today_key and not match["dismissed"]:
                 return candidate
         this_week = sum(week_start.isoformat() <= row["shown_on"] <= today_key for row in delivered.values())
-        if this_week >= prefs.weekly_cap:
+        if this_week >= 1:
             return None
         for candidate in candidates:
             if (candidate.kind, candidate.period_key) in delivered:

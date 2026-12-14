@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, profilePath } from "../api/client";
 import type { InferenceRun, LoggingPrompt } from "../api/types";
 import { Button, ButtonLink, Disclosure, Icon, Message } from "../components/common";
-import { errorText, inputText } from "../display";
+import { errorText } from "../display";
 
 export function BriefCard({ id, run }: { id?: string; run?: InferenceRun }) {
   const href = id ? `${profilePath(id)}/brief.pdf`
@@ -26,18 +26,6 @@ export function PersonaContext({ run }: { run: InferenceRun }) {
   </section>;
 }
 
-export function SimulatedInterrupt({ run }: { run: InferenceRun }) {
-  return <section className="simulated-interrupt">
-    <p className="metadata">Invented interrupt · clinical rules remain disabled</p>
-    <h1>A simulated urgent cue</h1>
-    <p className="lede">The demonstration pauses before stage scoring and the weekly plan.</p>
-    {run.alerts.map(alert => <Message key={alert.id}>{inputText(alert.evidence_json.message)}</Message>)}
-    <p>This tests decision priority using a fixed invented cue. It does not screen your symptoms or offer personal triage.</p>
-    <div className="button-row"><ButtonLink href="#/example/hero">Return to the changing-cycles example</ButtonLink></div>
-    <BriefCard run={run} />
-  </section>;
-}
-
 export function PromptCard({ id }: { id: string }) {
   const [prompt, setPrompt] = useState<LoggingPrompt | null>(null);
   const [error, setError] = useState("");
@@ -51,7 +39,7 @@ export function PromptCard({ id }: { id: string }) {
   if (!prompt) return error ? <Message>Optional prompt unavailable. {error}</Message> : null;
   return <aside className="logging-prompt" aria-label="Optional logging prompt">
     <h2>{prompt.title}</h2><p>{prompt.reason}</p>
-    <div className="button-row"><ButtonLink href={prompt.href}>Open {prompt.kind === "period" ? "period logging" : prompt.kind === "weekly" ? "weekly check-in" : "monthly review"}</ButtonLink>
+    <div className="button-row"><a className="text-link" href={prompt.href}>{prompt.kind === "period" ? "Add a period" : "Catch up"}</a>
       <Button variant="quiet" disabled={working} onClick={async () => {
         setWorking(true); setError("");
         try { await api.dismissPrompt(id, prompt); setPrompt(null); }

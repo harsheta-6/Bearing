@@ -56,11 +56,11 @@ def test_portable_history_and_cascade_are_profile_scoped(api):
     assert api.post(first + f"/events/{original['id']}/corrections", json={
         "event_date": original["event_date"], "type": "period_start", "payload_json": {"notes": "Corrected"},
     }).is_success
+    assert api.put(first + "/prompt-preferences", json={"enabled": True}).is_success
+    assert api.post(first + "/prompts/next").json()
     assert api.post(first + "/checkins", json={
         "request_id": str(uuid4()), "event_date": "2026-12-12", "cadence": "daily", "answers": {"energy": 2},
     }).is_success
-    assert api.put(first + "/prompt-preferences", json={"enabled": True}).is_success
-    assert api.post(first + "/prompts/next").json()
     assessment = api.post(first + "/inference").json()
     pending = preview(api, first)
     assert len(api.app.state.ingestion._pending) == 2

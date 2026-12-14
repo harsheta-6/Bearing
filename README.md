@@ -41,7 +41,7 @@ Open [Bearing](http://127.0.0.1:8000/) in a browser. Keep the terminal open whil
 
 ## Explore the examples
 
-Choose **Explore an invented example** on the welcome screen. You can try all three stories without creating a profile.
+Choose **Try a sample** on the welcome screen. You can try all three stories without creating a profile.
 
 | Example profile | What to try | Sample import for a separate local profile |
 | --- | --- | --- |
@@ -55,9 +55,9 @@ The examples use fixed, invented histories. Imports only change the local profil
 
 ## Explore the health library
 
-Use fictional data. On **Check-in**, record heavy flow and tiredness for today. Return to **Overview → Food, movement and wellbeing**. Open **Why this?** on the iron pairing entry to read the explanation, cautions, check date and sources. Browse by topic or choose a food preference. Filters last only for this visit.
+Use fictional data. On **Overview → More → Catch up**, record heavy flow and tiredness for today. Return to **Overview → More → Food, movement and wellbeing**. Open **Why this?** on the iron pairing entry to read the explanation, cautions, check date and sources. Browse by topic or choose a food preference. Filters last only for this visit.
 
-The local library matches educational reading to recent structured logs and declared context without estimating a stage. In **Explore an invented example → This week**, an eligible example has three food ideas, two movement ideas and one thing to watch. Related myth checks link to the evidence. Clinical review is pending for every item.
+The local library matches educational reading to recent structured logs and declared context without estimating a stage. In **Try a sample → This week**, an eligible example has three food ideas, two movement ideas and one thing to watch. Related myth checks link to the evidence. Clinical review is pending for every item.
 
 ## Read the cycle strip
 
@@ -88,7 +88,7 @@ Dashed bars show gaps or approximate intervals. The usual range uses up to six p
    ```
 
 3. Select **Preview import**. On an empty timeline, the duplicate merges. You should see two period starts and a note for the impossible date. Leave the note unchanged for this walkthrough.
-4. Choose **Confirm and save** and open **Timeline**. Under **Yes, a period**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
+4. Choose **Confirm and save** and use the gap card on the save screen. Under **Yes, a period**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
 5. Return to **Overview** to download the PDF, or open **Profile** to export the full history as JSON.
 
 To try a larger file, choose **Upload a file** and select one of the samples above from your checkout. For the mixed-date file, set **CSV options → Date order → Day first**. The [sample data guide](data/synthetic/README.md) explains the file formats and deliberate errors.
@@ -104,7 +104,7 @@ around Diwali
 28, 29, 31, 26
 ```
 
-Choose **Review first** to edit the readings. **Add to timeline** saves clear dates immediately and shows **Undo** for ten seconds. Uncertain entries open for review first. A date by itself means a period start. Lengths without dates stay in a separate note and never create starts. Search **Timeline** for “Diwali” to find the original text.
+Choose **Review first** to edit the readings. **Add to timeline** saves clear dates immediately and shows **Undo** for ten seconds. Uncertain entries open for review first. A date by itself means a period start. Lengths without dates stay in a separate note and never create starts. Open **Overview → More → Saved dates and notes** and search for “Diwali” to find the original text.
 
 **Not sure** and **Skip** leave an interval out of calculations and dismiss the question for that date pair. Adding a missing start changes the intervals. Undo removes new entries from the active timeline. The full JSON export retains their history and undo markers.
 

@@ -77,15 +77,20 @@ def test_opt_in_prompt_cap_replay_dismiss_and_week_reset(api):
     client, clock = api
     root = profile(client)
     assert client.post(root + "/prompts/next").json() is None
-    prefs = {"enabled": True, "weekday": 0, "weekly_cap": 1}
+    prefs = {"enabled": True, "weekday": 0, "weekly_cap": 3}
     assert client.put(root + "/prompt-preferences", json=prefs).json() == prefs
     first = client.post(root + "/prompts/next").json()
-    assert first["kind"] == "monthly"
+    assert first["kind"] == "weekly"
     assert client.post(root + "/prompts/next").json() == first
     assert client.post(root + "/prompts/dismiss", json={"kind": first["kind"], "period_key": first["period_key"]}).status_code == 204
     assert client.post(root + "/prompts/next").json() is None
-    clock[0] += timedelta(days=3)
-    assert client.post(root + "/prompts/next").json()["kind"] == "weekly"
+    # A legacy three-card preference cannot allow a second reminder when a period window opens.
+    for day in ("2026-07-25", "2026-08-23", "2026-09-20", "2026-10-18", "2026-11-15"):
+        assert client.post(root + "/events", json={"type": "period_start", "event_date": day}).is_success
+    clock[0] += timedelta(days=2)
+    assert client.post(root + "/prompts/next").json() is None
+    clock[0] += timedelta(days=1)
+    assert client.post(root + "/prompts/next").json()["kind"] == "period"
     client.put(root + "/prompt-preferences", json=prefs | {"enabled": False})
     assert client.post(root + "/prompts/next").json() is None
 
@@ -122,7 +127,7 @@ def test_period_prompt_stays_hidden_despite_three_usable_intervals(api, uncertai
         }).is_success
 
     assert client.put(root + "/prompt-preferences", json={"enabled": True}).is_success
-    assert client.post(root + "/prompts/next").json()["kind"] == "monthly"
+    assert client.post(root + "/prompts/next").json()["kind"] == "weekly"
 
 
 def test_demo_checkpoints_three_personas_and_isolation(api):

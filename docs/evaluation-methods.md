@@ -50,3 +50,9 @@ Reading filters are transient. A logging gap alone cannot establish a missed per
 ### Weekly page compatibility
 
 The production build and all nine frontend tests passed. The weekly page regression test renders older cards without myth or source-check metadata, and a mixed response that includes both card formats. FastAPI served the rebuilt assets and returned six current weekly cards in a test with an isolated database. This check used a render test and the API. The user's browser session was not tested.
+
+### Plain-language review
+
+The Windows production build, nine frontend tests, 104 Python tests and whitespace check passed. Reminder coverage verifies that a saved three-card preference cannot issue a second reminder during the same week, including when a period logging window opens. The older weekly and monthly URLs open the same Catch up form. Date review and optional observations can be saved together.
+
+The five-second acceptance test still requires five new participants. Show each participant the overview with fictional dates, the Add data screen and the sample’s This week screen for five seconds each. Hide each screen and ask what it told them and what they would do next. Record both answers without prompting.
