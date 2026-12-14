@@ -1,6 +1,6 @@
 # Bearing
 
-Bearing is a local period and symptom tracker. It brings dates, flow, symptoms and check-ins into one record, then connects supported patterns to source-linked education. A new workspace starts empty. Fictional examples are available in a separate sample mode.
+Bearing is a local period and symptom tracker. It brings dates, flow, symptoms and check-ins into one record, then connects supported patterns to source-linked education. A new workspace starts empty. 
 
 ## What you can do
 
