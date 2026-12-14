@@ -4,7 +4,7 @@ All clinical reviews below are **pending**. No qualified reviewer has been assig
 
 Source checks are recorded in [the evidence review](evidence-review.md), including eight primary references. Source research and qualified review are distinct tasks: research has progressed, while clinical sign-off remains pending. Ordinary profiles must not receive an estimate or pending clinical rules/recommendations. Closed synthetic scenarios may demonstrate those code paths, explicitly labelled as simulations.
 
-| ID | Content to verify | Source lead from blueprint | Review requirement |
+| ID | Content to verify | Source lead | Review requirement |
 | --- | --- | --- | --- |
 | C01 | Adolescent cycle/duration norms and time since menarche | ACOG menstrual cycle vital-sign guidance | Qualified reviewer, exact population and wording |
 | C02 | Reproductive cycle length, variability and duration | FIGO terminology | Verify current source and thresholds |
@@ -12,7 +12,7 @@ Source checks are recorded in [the evidence review](evidence-review.md), includi
 | C04 | Age-prior probabilities and calibration | SWAN or appropriate cohort | Population limits; no invented probabilities |
 | C05 | Hormonal medication and confounder adjustments | Appropriate clinical guidelines | Gating, unknown-status handling, confidence cap |
 | C06 | Bleeding, fainting, dizziness, chest symptoms, severe pain, pregnancy-related candidates | Appendix A is not a source | Review each trigger, urgency and plain-language message |
-| C07 | Bleeding after 12+ months without periods | Blueprint sections 7.2 and Appendix A conflict | Resolve prompt-review vs urgent-interrupt wording |
+| C07 | Bleeding after 12+ months without periods | Urgency wording requires qualified review | Resolve prompt-review vs urgent-interrupt wording |
 | C08 | Mental-health crisis input handling | Locally appropriate reviewed resources | Routing, jurisdiction and safe wording |
 | C09 | PCOS/endometriosis-type pattern language and escalation | Current relevant guidelines | No diagnosis, contraindications and differentials |
 | C10 | Each food, movement and watch item | Guideline/evidence source per entry | Evidence tag, rationale, cautions and age safety |

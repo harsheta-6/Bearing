@@ -86,7 +86,7 @@ export default function App() {
       if (id) localStorage.setItem(profileKey, id);
       else localStorage.removeItem(profileKey);
     } catch {
-      // Keep the session usable when browser storage is blocked.
+      // Profiles remain usable when browser storage is blocked.
     }
     setProfileId(id);
   }, []);

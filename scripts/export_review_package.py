@@ -66,7 +66,7 @@ def export(output: Path, plan: Path) -> int:
                      if line.startswith(("|", "- ")) and not line.startswith("|---")]
     for index, line in enumerate(proposals, 1):
         add(f"planned_food_activity_{index}", "Proposed guidance", line.strip("| ").replace(" | ", " / "),
-            "Roadmap proposal. Verify primary guidance before approval.", "Future guidance")
+            "Proposed guidance awaiting primary source verification.", "Future guidance")
     for index, wording in enumerate([
         "Soaking a pad or tampon every hour for several hours",
         "Fainting or severe dizziness with bleeding", "Sudden severe pelvic pain",
@@ -74,7 +74,7 @@ def export(output: Path, plan: Path) -> int:
         "Experimental stage estimate thresholds and wording",
     ], 1):
         add(f"proposed_gate_{index}", "Proposed threshold", wording,
-            "Refinement plan. Confirm primary source and decision wording.", "Future clinical workflows")
+            "Confirm the primary source and decision wording.", "Future clinical workflows")
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)

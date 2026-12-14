@@ -1,21 +1,21 @@
 # Bearing
 
-Bearing brings period dates, symptom notes and check-ins together on one timeline. It shows which dates came from a file, which were recalled and where a missing entry could change the picture. You can take a one-page PDF summary into a healthcare conversation.
+Bearing is a local period and symptom tracker. It brings dates, flow, symptoms and check-ins into one record, then connects supported patterns to source-linked education. A new workspace starts empty. Fictional examples are available in a separate sample mode.
 
-**Use invented data only.** This local prototype has no authentication or encryption. Bearing is for education and record keeping. It is not a medical device and does not diagnose, recommend medication or screen for emergencies.
+## What you can do
 
-[Run locally](#run-locally) · [Get suggestions from your logs](#get-suggestions-from-your-logs) · [Try a CSV import](#try-a-csv-import) · [Evaluation](#evaluation)
+| Screen | Purpose |
+| --- | --- |
+| Add log | Enter period dates, flow and symptoms. Preview CSV imports and observations extracted from notes. |
+| Saved logs | Review the timeline, compare completed cycles, resolve gaps and download a one-page PDF. |
+| This week | Explore Food, Movement, What to watch and Myths. Open **Why this?** for matched observations, sources and evidence limits. |
+| Profile | Manage your local records, download a backup, export JSON or delete the profile. |
+
+Bearing is a prototype for record keeping and education. Use fictional data for testing. Stage estimates, personalized clinical plans and emergency screening are disabled for local profiles. The vault and educational content await independent review.
 
 ## Run locally
 
-Install Python 3.11 or newer, Node.js 22.12 or newer with npm, and Git. The first install needs internet access. The examples, model and fonts are included in the repository. No API key or separate database server is required.
-
-If you already have the repository, open the **Bearing** folder in VS Code and choose **Terminal → New Terminal**. Run the commands from the directory containing `pyproject.toml`. For a new checkout, start with these two commands.
-
-```sh
-git clone https://github.com/harsheta-6/Bearing.git
-cd Bearing
-```
+Install Python 3.11 or newer and Node.js 22.12 or newer with npm. Open the repository folder in VS Code and run these commands from the folder containing `pyproject.toml`.
 
 ### Windows PowerShell
 
@@ -37,97 +37,54 @@ npm --prefix frontend run build
 .venv/bin/python -m app
 ```
 
-Open [Bearing](http://127.0.0.1:8000/) in a browser. Keep the terminal open while using the app. Press **Ctrl+C** to stop it. On subsequent visits, run just the last command for your system.
+Open [Bearing](http://127.0.0.1:8000/) and create a vault passphrase and a fictional profile. On subsequent visits, run the last command for your platform and unlock the vault. To try the app, save several period starts and a symptom check-in, then compare **Saved logs** with **This week**. [Fictional CSV fixtures](data/synthetic/README.md)
 
-## Set up a local profile
+## Architecture
 
-Create a vault passphrase on first launch, then enter a fictional birth date and consent to local storage. Choose **Skip** for any optional question or **Skip the rest** to open the workspace. The default nickname is **Me**. Use **Complete your profile** if you later want to add missing details.
-
-## Get suggestions from your logs
-
-Start by creating a profile. Open **Add log → Symptoms and flow**. For a fictional test, save a check-in with heavy flow and tiredness. Open **This week** to see iron-related educational material. A separate profile with a cramps check-in can see movement and heat information. Open **Why this?** to see the matching observations, their recorded dates, and the sources. Eight entries include the source type, section, finding and limits. Selection uses local rules and authored material. It sends no profile records to a model or external service.
-
-With no matching logs or profile context, the section offers general reading and a way to record an observation. Each profile is evaluated independently using its declarations, observations from the last 28 days, and supported patterns across completed cycles within roughly six months. An optional food preference can be saved or skipped. Pending clinical features remain gated. The source-linked library offers education and self-care information.
-
-The developer sample server remains available as a separate mode. Standard and vault modes open profile setup or the saved workspace.
-
-## Read the cycle strip
-
-On an empty fictional profile, choose **Add your last few periods** and paste these dates on separate lines.
-
-```text
-2026-01-01
-2026-01-29
-2026-02-27
-2026-04-09
+```mermaid
+flowchart LR
+    UI["React and TypeScript UI"] -->|Same-origin API| API["FastAPI"]
+    API --> Capture["Validation and import preview"]
+    Capture -->|Validated entries| DB[("Local SQLite")]
+    DB <-->|Encrypted snapshots| Vault[("Vault on disk")]
+    DB --> Cycles["Cycle history and gap review"]
+    DB --> Reading["Local education matcher"]
+    Catalog["Evidence catalog and claim ledger"] --> Reading
+    Cycles --> API
+    Reading --> API
+    DB --> Exports["PDF and JSON exports"]
 ```
 
-Choose **Add to timeline**, then open **Saved logs**. The strip shows 28, 29 and 41 days followed by **Open** for the April start. Bearing compares 41 days with the prior 28–29 days. The open cycle has no known length until another start is recorded.
+FastAPI serves the Vite production build and the API from the same local address. The matcher uses the last 28 days, patterns from up to three comparable completed cycles, and selected comparisons within 183 days. It selects from an authored catalog using recorded observations and profile context. It requires no cloud service or LLM.
 
-Dashed bars show gaps or approximate intervals. The usual range uses up to six previous confirmed cycles. The shaded age band is illustrative and awaits clinical review.
-
-## Try a CSV import
-
-1. Choose **Create my local profile** or **My data**. Use a fictional nickname, a birth date of 1 January 1998, **I have periods** and **None of these apply** for pregnancy and postpartum. Leave the optional last start blank.
-2. Choose **Add data → Import CSV → Paste CSV**. Paste these four rows with the header.
-
-   ```csv
-   date
-   2026-01-01
-   2026-01-01
-   2026-02-31
-   2026-03-01
-   ```
-
-3. Select **Preview import**. On an empty timeline, the duplicate merges. You should see two period starts and a note for the impossible date. Leave the note unchanged for this walkthrough.
-4. Choose **Confirm and save** and open the gap card in **Saved logs**. Under **Yes, a period**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
-5. Open **Saved logs** to download the PDF, or open **Profile** to export the full history as JSON.
-
-To try a larger file, choose **Upload a file** and select a fictional fixture from the sample data guide. For the mixed-date file, set **CSV options → Date order → Day first**. The [sample data guide](data/synthetic/README.md) explains the file formats and deliberate errors.
-
-## Type or paste a note
-
-In **Add data → Text note**, try the following fictional entries.
-
-```text
-3 March: period started; heavy flow; cramps 3/5
-mid April
-around Diwali
-28, 29, 31, 26
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Add log
+    participant API as FastAPI
+    participant DB as Local store
+    User->>UI: Submit CSV or request a note preview
+    UI->>API: Request preview
+    API-->>UI: Proposed entries and validation issues
+    User->>UI: Review and confirm
+    UI->>API: Submit accepted entries
+    API->>DB: Validate and save in one transaction
+    API-->>UI: Return saved results
 ```
 
-Choose **Review first** to edit the readings. **Add to timeline** saves clear dates immediately and shows **Undo** for ten seconds. Uncertain entries open for review first. A date by itself means a period start. Lengths without dates stay in a separate note and never create starts. Open **Saved logs** and search for “Diwali” to find the original text.
+The default CLI stores an encrypted snapshot at `data/local/bearing.vault`. Only the active profile ID is retained in browser storage. An encrypted workspace backup includes every local profile. Downloaded PDFs and profile JSON are plaintext. Existing plaintext databases require a separate migration. [Vault and backup guide](docs/vault-and-demo.md)
 
-**Not sure** and **Skip** leave an interval out of calculations and dismiss the question for that date pair. Adding a missing start changes the intervals. Undo removes new entries from the active timeline. The full JSON export retains their history and undo markers.
+## Development and evaluation
 
-## Privacy and storage
-
-The default local workspace uses an encrypted vault. A separate sample-only server is available for fictional testing. See [vault setup, backup and demo deployment](docs/vault-and-demo.md).
-
-FastAPI listens on `127.0.0.1` and stores confirmed records in `data/local/bearing.db`. The app saves only the active profile ID in browser storage. Clearing browser data removes that link but leaves the database record intact.
-
-**Profile → Delete local profile** removes the selected profile and its linked records after confirmation. Downloads and backups remain. The PDF omits free-text notes and birth date. The JSON export includes both and cannot be restored through the app.
-
-## Evaluation
-
-On 40 held-out synthetic adult records, the model scored **0.2509** on the Brier score, compared with **0.3207** for age alone and **0.2500** for a constant 50% prediction. Lower scores are better. Hiding half the earlier start dates raised the model score to **0.2801**.
-
-The small, deliberately balanced sample limits what these results can tell us. The model tracks uncertainty internally. Clinical calibration and validation remain open.
-
-[Charts and scores](docs/evaluation.md) · [Methods and limits](docs/evaluation-methods.md) · [Model details](docs/model.md) · [Data sources](docs/data-sources.md) · [Content audit](docs/content-audit.md) · [Clinical review register](docs/clinical-review.md)
-
-## Development
-
-FastAPI serves the built React interface and the API together. With the backend on port 8000, run `npm.cmd --prefix frontend run dev` in a second PowerShell terminal for live frontend updates. Open the URL Vite prints. On macOS or Linux use `npm` instead of `npm.cmd`.
-
-| Task | Windows PowerShell |
+| Task | Command |
 | --- | --- |
-| Test the cycle strip (Node.js 22.6+) | `npm.cmd --prefix frontend test` |
-| Run tests with temporary databases | `.\.venv\Scripts\python.exe -m pytest` |
-| Reproduce the synthetic evaluation | `.\.venv\Scripts\python.exe -m scripts.evaluate_demo` |
-| Start with a separate database and port | `.\.venv\Scripts\python.exe -m app --database tmp/demo.db --port 8010` |
-| Rebuild the interface | `npm.cmd --prefix frontend run build` |
+| Build the interface | `npm --prefix frontend run build` |
+| Run frontend tests | `npm --prefix frontend test` |
+| Run backend tests | `python -m pytest` |
+| Check evidence metadata | `python -m scripts.check_claim_ledger` |
+| Start an isolated workspace | `python -m app --vault tmp/review.vault --port 8001` |
+| Start the fictional sample viewer | `python -m app --public-samples --port 8002` |
 
-If you see **Interface setup**, stop the server, build the frontend and restart the app. On Windows, let tests finish before rebuilding to avoid locked files. If port 8000 is busy, use the separate database command and open [port 8010](http://127.0.0.1:8010/).
+Run Python commands with the virtual environment active. On Windows PowerShell, use `npm.cmd` if PowerShell blocks `npm`. The local server also exposes [API documentation](http://127.0.0.1:8000/docs) and a [health check](http://127.0.0.1:8000/health).
 
-[Architecture](docs/architecture.md) · [API contracts](docs/contracts.md) · [Design system](docs/design/implementation.md) · [Scope](docs/scope.md) · [Local API explorer](http://127.0.0.1:8000/docs) · [Health check](http://127.0.0.1:8000/health)
+[Architecture details](docs/architecture.md) · [API contracts](docs/contracts.md) · [Design system](docs/design/implementation.md) · [Evaluation methods](docs/evaluation-methods.md) · [Clinical review register](docs/clinical-review.md)

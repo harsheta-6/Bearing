@@ -67,21 +67,21 @@ The clinical review CSV contains pending review material and blank decision fiel
 
 The automated suite exercised a fictional profile through vault setup, login, manual and idle locking, retry delay, encrypted export and restore, corruption rejection and profile access after restore. Sample mode served the invented inference, reports and fixed-choice feedback while rejecting profile requests and creating no SQLite database. Synthetic text import tests covered Spanish and French month names. Localized month names and ayer/hier are supported, while symptom sentences still primarily use English patterns.
 
-Browser approval for the sample preview was declined. Browser layout, physical devices, spoken screen readers and the five-second sessions with five participants remain unverified. The deployment configuration has not been run on a Docker host with public DNS and HTTPS. Model data and statistical review are tracked in the [validation protocol](stage-validation-protocol.md).
+Browser layout, physical devices, spoken screen readers and the five-second sessions with five participants remain unverified. The deployment configuration has not been run on a Docker host with public DNS and HTTPS. Model data and statistical review are tracked in the [validation protocol](stage-validation-protocol.md).
 
 ### Fictional meal and movement preview
 
-The sample API exposes 42 plant-based recipe templates, seven selected meals, and deduplicated swaps. Tests check the adolescent iron focus, midlife bone and muscle focus, soy exclusion, shopping quantities, and rejection of unsupported scenarios. Frontend swaps recompute the shopping list from the currently displayed meals. Browser interaction for the new controls remains unverified.
+The sample API exposes 42 plant-based recipe templates, seven selected meals, and deduplicated swaps. Tests check the adolescent iron focus, midlife bone and muscle focus, soy exclusion, shopping quantities, and rejection of unsupported scenarios. Frontend swaps recompute the shopping list from the currently displayed meals. Browser interaction with recipe and swap controls remains unverified.
 
 The portions are authored recipe examples. The [NIH iron fact sheet](https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/), [NIH calcium fact sheet](https://ods.od.nih.gov/factsheets/calcium-HealthProfessional/), [NHS Eatwell Guide](https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/) and [WHO activity guidance](https://www.who.int/publications/i/item/9789240015128/) provide background. They do not validate the specific recipes or exercise progression. Ingredient-level composition, regional food-table mapping, shopping conversions, comprehensive dietary and allergy filters, and individualized targets still need validation and qualified review. The spreadsheet includes the recipe and movement wording for review.
 
-Spanish and French text previews now cover a small set of exact observation phrases alongside localized dates. This was exercised with synthetic inputs. Representative examples from speakers are still needed to extend and validate coverage.
+Spanish and French text previews cover a small set of exact observation phrases alongside localized dates. This was exercised with synthetic inputs. Representative examples from speakers are still needed to extend and validate coverage.
 
 ### Profile-first suggestions
 
-A fresh-profile API regression imported four dates and verified completed lengths of 28, 29 and 31 days. Dates alone produced no symptom-matched suggestions in that profile. Adding cramps surfaced the Cochrane movement review and NHS heat guidance. Adding heavy flow and tiredness surfaced the NIH iron fact sheet and NHS heavy-period guidance. A poor-sleep check-in surfaced CDC sleep guidance. The focused check-in suite passed all 24 tests. Browser access to the isolated preview was declined, so this test does not cover form interaction, page navigation, or clicking links in the interface.
+A fresh-profile API regression imported four dates and verified completed lengths of 28, 29 and 31 days. Dates alone produced no symptom-matched suggestions in that profile. Adding cramps surfaced the Cochrane movement review and NHS heat guidance. Adding heavy flow and tiredness surfaced the NIH iron fact sheet and NHS heavy-period guidance. A poor-sleep check-in surfaced CDC sleep guidance. This API test covers returned suggestions and citations. Form interaction, navigation and source-link clicks require browser verification.
 
-The standard and vault interfaces open profile setup or the active workspace. The sample-only server retains its separate entry point. Tests run two different fictional local profiles through the reading endpoint. Heavy flow with tiredness selects iron material and includes a matching reason. A cramps check-in in the other profile selects movement material without inheriting the first profile’s result. Source and review labels remain visible in the shared card component. The build and automated checks passed. Browser interaction for this change remains unverified.
+The standard and vault interfaces open profile setup or the active workspace. The sample-only server retains its separate entry point. Tests run two different fictional local profiles through the reading endpoint. Heavy flow with tiredness selects iron material and includes a matching reason. A cramps check-in in the other profile selects movement material without inheriting the first profile’s result. Source and review labels remain visible in the shared card component. Browser interaction for the local suggestion workflow remains unverified.
 
 ### Evidence details and matching
 
@@ -93,7 +93,7 @@ The production build and automated checks were run. Browser interaction for the 
 
 Add log contains period and note entry plus symptom and flow entry. Saved logs contains the cycle strip, gap review, searchable observations, and the PDF. This week contains the educational suggestions. Existing overview and timeline links reach Saved logs. Browser layout verification remains outstanding.
 
-## Roadmap v5 evaluation
+## Education matching and privacy checks
 
 The weekly reading view keeps Food, Movement, What to watch and Myths visible as tabs. The frontend render test checks that all four tabs render during loading and that only one is initially selected. Live browser layout and keyboard interaction remain unverified.
 
@@ -101,4 +101,4 @@ The weekly reading view keeps Food, Movement, What to watch and Myths visible as
 - The note benchmark exercises 21 fictional notes. All represented extraction fields returned an F1 of 1.0 on this fixture. Negation passed 5 of 5, missing fields 3 of 3, and ambiguous dates 1 of 1. This small corpus can catch regressions. It cannot establish language coverage or a model promotion decision.
 - The vault test covers locked access, wrong passphrase, idle expiry, ciphertext tampering, authenticated backup and offline restore. An API test blocks socket connections while creating a fictional profile, previewing and confirming a text import, and fetching local reading. The app also serves a same-origin browser connection policy.
 - The evidence check verifies that the source registry and 66 card fingerprints agree with the educational catalog. It does not attest to live link availability or independently verify individual claims.
-- A 144-row review package was generated locally. It remains pending clinician and dietitian review. There was no independent security review, human participant study, target-device or assistive technology verification, local model comparison, or browser verification in this update.
+- A 144-row review package was generated locally. It remains pending clinician and dietitian review. There was no independent security review, human participant study, target-device or assistive technology verification, local model comparison, or browser verification to date.

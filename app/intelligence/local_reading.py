@@ -70,7 +70,6 @@ def describe_observations(groups, ratings):
 
 def reading_for_profile(graph, events, today, age, contexts, diet, pause, history=None):
     observations = observed_days(events, today)
-    # A generic pain entry alone doesn't identify period pain.
     flow_days = {event.event_date for event in events
                  if event.type == "flow" and event.payload_json["level"] not in {"none", "spotting"}}
     menstrual_pain = observations.get("pain", set()) & flow_days

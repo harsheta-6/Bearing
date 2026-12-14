@@ -8,7 +8,7 @@ Run `python -m scripts.generate_synthetic` from the repository root. The default
 
 ## Personas and provisional parameters
 
-These values come from the supplied blueprint, not independently verified population estimates. These fixtures test ingestion. The [demo model](model.md) uses a separate generator.
+These values are authored fixtures. Population estimates require independent verification. These fixtures test ingestion. The [demo model](model.md) uses a separate generator.
 
 | Persona | Provisional fixture design | Required contrast |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ These values come from the supplied blueprint, not independently verified popula
 | Reproductive age, about 28 | 10 completed irregular intervals, pain/acne observations | Irregularity must not imply perimenopause |
 | Perimenopause, about 45 | 10 completed intervals, drifting lengths and night-sweat/sleep observations | Hero slice with changing evidence |
 
-For ingestion fixtures, author explicit intervals instead of pretending to sample validated populations. Baseline regular intervals may use 28-30 days; a transition-shaped fixture may include differences of 7+ days and 40-90 day intervals, all marked blueprint-derived and unverified. Do not treat those fixture patterns as clinical labels. Use a separate generating specification for fitting after parameter sources are reviewed.
+For ingestion fixtures, author explicit intervals instead of pretending to sample validated populations. Baseline regular intervals may use 28-30 days; a transition-shaped fixture may include differences of 7+ days and 40-90 day intervals, all marked illustrative and unverified. Do not treat those fixture patterns as clinical labels. Use a separate generating specification for fitting after parameter sources are reviewed.
 
 ## Noise and import verification
 
@@ -31,6 +31,6 @@ The API accepts declared medication, recent hormonal stop, and PCOS or thyroid c
 
 ## Source work before modelling
 
-Create a provenance record for each parameter: parameter name, value/range, source URL/DOI, population, limitations, extraction notes, verification date and reviewer. Candidate source families named in the blueprint are STRAW+10, SWAN, ACOG adolescent guidance and FIGO. These are search leads, not verified citations. The generator uses no external datasets.
+Create a provenance record for each parameter: parameter name, value/range, source URL/DOI, population, limitations, extraction notes, verification date and reviewer. Candidate source families include STRAW+10, SWAN, ACOG adolescent guidance and FIGO. These are search leads, not verified citations. The generator uses no external datasets.
 
 Split evaluation by synthetic person and generator seed. Do not split neighboring rows from one trajectory across train/test. Keep stress cases separate. Synthetic performance must always be described as engineering validation, not clinical validation.

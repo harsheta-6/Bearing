@@ -14,7 +14,7 @@ The local runtime should have no role in declaring a diagnosis, clearing a safet
 
 Run `python -m scripts.evaluate_note_extraction` to measure the deterministic parser on 21 fictional English, Spanish and French notes. It reports per-language field F1, handling of negation, missing context and ambiguous dates, local execution times and Python allocation peak. The fixture only includes English ratings for sleep, energy and severity. The benchmark measures no summarization and establishes no model quality or clinical safety.
 
-The development machine reports about 15.5 GiB of RAM. No local model runtime was found on the shell path during the earlier machine check. The model choice and quality are unverified, and the app continues to use the deterministic parser.
+Bearing uses the deterministic parser. Local model candidates have yet to be benchmarked.
 
 Compare small quantized candidates on the same fictional test set. Include several versions of each scenario that differ only in timing, explicit negation, an omitted answer, or a declared condition. Measure extraction accuracy, unsupported claims, citation correctness, missing-context behavior, latency, and peak memory. Review language and evidence coverage with qualified reviewers. A fast local model is useful only if its output passes those checks.
 
