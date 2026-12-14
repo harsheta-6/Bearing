@@ -42,8 +42,10 @@ def get_run(connection: Connection, user_id: UUID, run_id: UUID) -> InferenceRun
     ).fetchone()
     if row is None:
         return None
+    decision = json.loads(row["decision_json"])
+    decision.pop("checkpoint", None)
     return InferenceRun(
-        **json.loads(row["decision_json"]),
+        **decision,
         snapshot=FeatureSnapshot.model_validate_json(row["snapshot_json"]),
         result=InferenceResult.model_validate_json(row["result_json"]),
     )

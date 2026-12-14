@@ -1,0 +1,22 @@
+services:
+  bearing:
+    build: .
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+  proxy:
+    image: caddy:2.10-alpine
+    environment:
+      BEARING_DEMO_DOMAIN: ${BEARING_DEMO_DOMAIN:?Set the hostname pointing to this server}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile.demo:/etc/caddy/Caddyfile:ro
+      - demo_certificates:/data
+    depends_on:
+      - bearing
+    restart: unless-stopped
+volumes:
+  demo_certificates:

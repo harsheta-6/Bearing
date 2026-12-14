@@ -6,7 +6,7 @@ import { errorText } from "../display";
 
 export function BriefCard({ id, run }: { id?: string; run?: InferenceRun }) {
   const href = id ? `${profilePath(id)}/brief.pdf`
-    : `/api/demo/brief.pdf?scenario=${encodeURIComponent(run?.scenario ?? "hero")}&checkpoint=${run?.checkpoint ?? "full"}`;
+    : `/api/demo/brief.pdf?scenario=${encodeURIComponent(run?.scenario ?? "hero")}`;
   return <section className="brief-card">
     <div><h2>A record to bring along</h2><p>{id ? "Your saved dates, observed symptoms and declared context, ready for a healthcare conversation." : "A one-page summary of this invented example, with its data and limitations."}</p>
       <p className="metadata">Includes a timeline, source quality and five questions. {id ? "No clinical assessment or stage estimate." : "Not a clinical assessment. All observations are invented."} Generated locally; no report is saved on the server.</p></div>

@@ -23,8 +23,8 @@ const initial: Draft = {
 
 const steps = [
   { id: "consent", title: "Make it yours.", why: "Use invented details for this demo. Bearing saves records on this computer without a password or encryption. This browser remembers your profile ID." },
-  { id: "nickname", title: "What should we call you?", why: "A nickname is enough to identify your local profile." },
   { id: "dob", title: "When were you born?", why: "Your birth date helps Bearing use the right age safeguards." },
+  { id: "nickname", title: "What should we call you?", why: "You can keep the nickname Me." },
   { id: "period_status", title: "What best describes your periods?", why: "The status you share helps Bearing check whether this cycle workflow fits." },
   { id: "pregnancy_status", title: "What fits your situation today?", why: "This answer comes from you. Bearing uses the status you declare to check which workflows fit." },
   { id: "medication_context", title: "Any hormones or contraception to note?", why: "These details help explain which cycle observations may be harder to interpret." },
@@ -33,11 +33,11 @@ const steps = [
   { id: "last_period_start", title: "When did your last period start?", why: "An exact date gives your timeline a starting point. You can add an approximate date later." },
 ] as const;
 
-const periods: [OnboardingRequest["period_status"], string][] = [
+const periods: [NonNullable<OnboardingRequest["period_status"]>, string][] = [
   ["menstruating", "I have periods"], ["not_started", "My periods haven’t started"],
   ["stopped_12_months", "My periods stopped at least 12 months ago"], ["unknown", "I’m unsure or prefer not to say"],
 ];
-const pregnancy: [OnboardingRequest["pregnancy_status"], string][] = [
+const pregnancy: [NonNullable<OnboardingRequest["pregnancy_status"]>, string][] = [
   ["not_pregnant", "None of these apply"], ["pregnant", "Pregnant"], ["breastfeeding", "Breastfeeding"],
   ["postpartum", "Postpartum"], ["unknown", "I’m unsure or prefer not to say"],
 ];
@@ -51,17 +51,29 @@ const surgeries: [Surgery, string][] = [
 ];
 const conditions: [Condition, string][] = [["pcos", "PCOS"], ["thyroid_condition", "Thyroid condition"]];
 
-export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => void }) {
-  const [draft, setDraft] = useState(initial);
+export function Onboarding({ existing, onComplete }: { existing?: Profile; onComplete: (profile: Profile) => void }) {
+  const [draft, setDraft] = useState<Draft>(() => existing?.user ? {
+    ...initial, consent: true, dob: existing.user.dob, nickname: existing.user.nickname,
+  } : initial);
   const [stepIndex, setStepIndex] = useState(0);
   const [underage, setUnderage] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const canAddDate = !["not_started", "stopped_12_months"].includes(draft.period_status)
-    && !["pregnant", "breastfeeding", "postpartum"].includes(draft.pregnancy_status)
+  const canAddDate = !["not_started", "stopped_12_months"].includes(draft.period_status ?? "")
+    && !["pregnant", "breastfeeding", "postpartum"].includes(draft.pregnancy_status ?? "")
     && !draft.surgery_context.length;
-  const stepList = canAddDate ? steps : steps.slice(0, -1);
+  const available = canAddDate ? steps : steps.slice(0, -1);
+  const contextKinds: Record<string, string> = {
+    period_status: "period_status", pregnancy_status: "pregnancy_status",
+    medication_context: "medication", surgery_context: "surgical_history",
+    condition_context: "condition",
+  };
+  const stepList = existing ? available.slice(3).filter(step =>
+    !existing.contexts.some(context => context.kind === contextKinds[step.id]
+      && !context.valid_to && context.value_json !== "unknown"
+      && !(Array.isArray(context.value_json) && (!context.value_json.length || context.value_json.includes("unknown"))))
+  ) : available;
   const current = stepList[stepIndex];
   const finalStep = stepIndex === stepList.length - 1;
   const today = todayIso();
@@ -77,34 +89,22 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
     setError("");
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (saving) return;
-    setError("");
-    if (current.id === "nickname" && !draft.nickname.trim()) {
-      setError("Enter a nickname to continue.");
-      return;
-    }
-    if (current.id === "dob" && exactAge(draft.dob, today) < 13) {
-      setUnderage(true);
-      return;
-    }
-    if (!finalStep) {
-      setStepIndex((previous) => previous + 1);
-      return;
-    }
-    if (!draft.period_status || !draft.pregnancy_status) {
-      setError("Choose a period and pregnancy status to continue. You can choose unsure.");
-      return;
-    }
+  async function save(profileDraft: Draft) {
     setSaving(true);
+    setError("");
     try {
-      const profile = await api.onboard({
-        ...draft, nickname: draft.nickname.trim(), consent_version: "bearing-local-v1",
-        medication_context: draft.medication_context.length ? draft.medication_context : ["unknown"],
-        last_period_start: canAddDate && draft.last_period_start ? draft.last_period_start : null,
-        period_status: draft.period_status, pregnancy_status: draft.pregnancy_status,
-      });
+      const body = {
+        ...profileDraft,
+        nickname: profileDraft.nickname.trim() || "Me",
+        consent_version: "bearing-local-v1",
+        period_status: profileDraft.period_status || undefined,
+        pregnancy_status: profileDraft.pregnancy_status || undefined,
+        medication_context: profileDraft.medication_context.length ? profileDraft.medication_context : undefined,
+        surgery_context: profileDraft.surgery_context.length ? profileDraft.surgery_context : undefined,
+        condition_context: profileDraft.condition_context.length ? profileDraft.condition_context : undefined,
+        last_period_start: canAddDate ? profileDraft.last_period_start || null : null,
+      };
+      const profile = existing?.user ? await api.completeProfile(existing.user.id, body) : await api.onboard(body);
       if (profile.user) onComplete(profile);
       else setUnderage(true);
     } catch (error) {
@@ -114,16 +114,43 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
     }
   }
 
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    if (current.id === "dob" && exactAge(draft.dob, today) < 13) {
+      setUnderage(true);
+      return;
+    }
+    if (finalStep) await save(draft);
+    else setStepIndex(stepIndex + 1);
+  }
+
+  function skip(rest = false) {
+    if (saving || (!existing && stepIndex < 2)) return;
+    const next = { ...draft };
+    const skipped = rest ? stepList.slice(stepIndex) : [current];
+    for (const step of skipped) {
+      Object.assign(next, { [step.id]: initial[step.id] });
+    }
+    if (rest || finalStep) void save(next);
+    else {
+      setDraft(next);
+      setError("");
+      setStepIndex(stepIndex + 1);
+    }
+  }
+
   if (underage) return <section className="wizard scope-notice">
     <h1 ref={heading} tabIndex={-1}>Bearing supports ages 13 and up.</h1>
     <p>Your local profile hasn’t been saved. You can go back if you entered a different birth date than you meant to.</p>
     <div className="button-row">
-      <Button onClick={() => { setStepIndex(2); setUnderage(false); }}>Back to birth date</Button>
+      <Button onClick={() => { setStepIndex(1); setUnderage(false); }}>Back to birth date</Button>
       <ButtonLink variant="secondary" href="#/">Back to welcome</ButtonLink>
     </div>
   </section>;
 
   return <section className="wizard">
+    {(existing || stepIndex >= 2) && <Button variant="quiet" disabled={saving} onClick={() => skip(true)}>Skip the rest</Button>}
     <p className="metadata progress-label">Step {stepIndex + 1} of {stepList.length}</p>
     <div className="progress-bar" aria-hidden="true"><span style={{ width: `${(stepIndex + 1) / stepList.length * 100}%` }} /></div>
     <h1 ref={heading} tabIndex={-1}>{stepTitle}</h1>
@@ -136,7 +163,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
         <span>I agree to save a local profile and the observations I choose to add.</span>
       </label>}
       {current.id === "nickname" && <label className="form-field">Nickname
-        <input type="text" value={draft.nickname} required maxLength={60} autoComplete="off"
+        <input type="text" value={draft.nickname} maxLength={60} autoComplete="off"
           onChange={(event) => set("nickname", event.target.value)} />
       </label>}
       {current.id === "dob" && <label className="form-field">Date of birth
@@ -145,14 +172,14 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
       {current.id === "period_status" && <fieldset>
         <legend className="sr-only">Period status</legend>
         {periods.map(([value, label]) => <label className="choice" key={value}>
-          <input type="radio" name="period-status" value={value} required checked={draft.period_status === value}
+          <input type="radio" name="period-status" value={value} checked={draft.period_status === value}
             onChange={() => set("period_status", value)} />{label}
         </label>)}
       </fieldset>}
       {current.id === "pregnancy_status" && <fieldset>
         <legend className="sr-only">Pregnancy and postpartum context</legend>
         {pregnancy.map(([value, label]) => <label className="choice" key={value}>
-          <input type="radio" name="pregnancy-status" value={value} required checked={draft.pregnancy_status === value}
+          <input type="radio" name="pregnancy-status" value={value} checked={draft.pregnancy_status === value}
             onChange={() => set("pregnancy_status", value)} />{label}
         </label>)}
       </fieldset>}
@@ -174,9 +201,10 @@ export function Onboarding({ onComplete }: { onComplete: (profile: Profile) => v
       {error && <Message kind="error">{error}</Message>}
       <div className="button-row wizard-actions">
         <Button type="submit" disabled={saving}>{saving ? "Saving profile…" : finalStep ? "Save my profile" : "Continue"}</Button>
+        {(existing || stepIndex >= 2) && <Button variant="quiet" disabled={saving} onClick={() => skip()}>Skip</Button>}
         {stepIndex > 0 ? <Button variant="quiet" disabled={saving} onClick={() => { setError(""); setStepIndex((previous) => previous - 1); }}>
           Back
-        </Button> : <ButtonLink variant="quiet" href="#/">Back to welcome</ButtonLink>}
+        </Button> : <ButtonLink variant="quiet" href={existing ? "#/local" : "#/"}>{existing ? "Back to overview" : "Back to welcome"}</ButtonLink>}
       </div>
     </form>
   </section>;

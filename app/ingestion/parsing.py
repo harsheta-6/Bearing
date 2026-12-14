@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal
 
-from app.ingestion.dates import MONTHS, WEEKDAYS, infer_order, readings
+from app.ingestion.dates import MONTHS, WEEKDAYS, YESTERDAY, infer_order, readings
 from app.ingestion.models import CandidateEvent, CsvPreviewRequest
 from app.ingestion.validation import IDENTIFIER, flow_level, identifier
 
@@ -21,9 +21,9 @@ TEXT_DATE = re.compile(
     rf"""(?<![\w/])(?:
         \d{{4}}-\d{{2}}-\d{{2}}
         |\d{{1,2}}[/.-]\d{{1,2}}(?:[/.-](?:\d{{4}}|\d{{2}}))?
-        |(?:{DAY}\s+{MONTH}|{MONTH}\s+{DAY}|(?:early|mid|end)(?:\s+of)?\s+{MONTH})
-            (?:,?\s+(?:\d{{4}}|\d{{2}}))?
-        |yesterday|last\s+(?:{"|".join(WEEKDAYS)})|\d{{1,4}}\s+(?:day|week)s?\s+ago
+        |(?:{DAY}\s+(?:de\s+)?{MONTH}|{MONTH}\s+{DAY}|(?:early|mid|end)(?:\s+of)?\s+{MONTH})
+            (?:,?\s+(?:de\s+)?(?:\d{{4}}|\d{{2}}))?
+        |{"|".join(sorted(YESTERDAY))}|last\s+(?:{"|".join(WEEKDAYS)})|\d{{1,4}}\s+(?:day|week)s?\s+ago
     )(?![\w/])""", re.I | re.X,
 )
 DELIMITERS = ",;\t"
@@ -381,8 +381,26 @@ def parse_text(note: str, anchor: date, order: str = "auto") -> list[ParsedRow]:
     return rows
 
 
+LOCALIZED_OBSERVATIONS = {
+    "empezó mi periodo": "period started",
+    "empezó mi período": "period started",
+    "terminó mi periodo": "period ended",
+    "terminó mi período": "period ended",
+    "sangrado abundante": "heavy bleeding",
+    "cansancio": "tiredness",
+    "dolor de cabeza": "headache",
+    "mes règles ont commencé": "period started",
+    "mes règles sont terminées": "period ended",
+    "saignement abondant": "heavy bleeding",
+    "fatigue": "fatigue",
+    "mal de tête": "headache",
+    "crampes": "cramps",
+}
+
+
 def _text_event(clause: str, day: date) -> CandidateEvent:
     clause = clause.casefold().strip().rstrip(".")
+    clause = LOCALIZED_OBSERVATIONS.get(clause, clause)
     if re.search(r"\b(?:no|not|never|without|denies|denied)\b", clause):
         raise ValueError("negated clause was not extracted")
     if clause in {"period started", "my period started", "period start", "period began", "started my period"}:

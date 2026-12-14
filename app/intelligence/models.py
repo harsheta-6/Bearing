@@ -18,7 +18,6 @@ class CurrentInferenceRequest(Contract):
 
 class DemoInferenceRequest(Contract):
     scenario: Scenario
-    checkpoint: Literal["starting", "growing", "full"] = "full"
 
 
 class ModelExplanation(Contract):
@@ -43,7 +42,6 @@ class DecisionContext(Contract):
 class InferenceRun(Contract):
     synthetic: bool
     scenario: Scenario | None = None
-    checkpoint: Literal["starting", "growing", "full"] | None = None
     snapshot: FeatureSnapshot
     result: InferenceResult
     model: ModelExplanation | None = None

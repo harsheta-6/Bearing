@@ -50,7 +50,7 @@ export function Overview({ run, localHref }: OverviewProps) {
         {run.synthetic ? <div className="next-step">
           <h2>Next step</h2>
           <p>{result.what_would_help[0] ?? "Review the declared context in this example."}</p>
-          <ButtonLink variant="secondary" href={localHref}>{localHref === "#/local" ? "Open my local profile" : "Use my own data"}</ButtonLink>
+          {localHref && <ButtonLink variant="secondary" href={localHref}>{localHref === "#/local" ? "Open my local profile" : "Use my own data"}</ButtonLink>}
         </div> : null}
       </aside>
       <div className="overview-main">
@@ -77,7 +77,7 @@ export function Overview({ run, localHref }: OverviewProps) {
         </div>
         {run.synthetic && run.plan.length > 0 && <div className="plan-callout">
           <div><h2>This week</h2><p>Three food ideas, two ways to move and one thing to watch.</p></div>
-          <ButtonLink href={`#/example/${run.scenario}/plan?checkpoint=${run.checkpoint ?? "full"}`}>See the example plan</ButtonLink>
+          <ButtonLink href={`#/example/${run.scenario}/plan`}>See the example plan</ButtonLink>
         </div>}
       </div>
     </div>

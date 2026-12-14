@@ -35,9 +35,11 @@ export function WeeklyPlan({ run }: { run: InferenceRun }) {
     </div> : <div className="empty-panel"><h2>This example has no plan</h2>
       <p>Return to the result to see why it pauses here, or choose another example.</p>
     </div>}
+    {run.scenario && ["adolescent", "reproductive_pcos", "hero"].includes(run.scenario) &&
+      <SampleMeals key={run.scenario} scenario={run.scenario} />}
     <Disclosure title="More">
       {run.plan.length > 0 && <MythChecks items={run.plan} />}
-      <ButtonLink variant="secondary" href={`#/example/${run.scenario}?checkpoint=${run.checkpoint ?? "full"}`}>Back to the sample</ButtonLink>
+      <ButtonLink variant="secondary" href={`#/example/${run.scenario}`}>Back to the sample</ButtonLink>
     </Disclosure>
   </section>;
 }
@@ -136,6 +138,94 @@ export function ReadingLibrary({ id }: { id: string }) {
         {visible.slice(3).map(item => <PlanItem item={item} key={item.id} />)}
       </Disclosure>}
       <MythChecks items={items} />
+    </>}
+  </section>;
+}
+
+
+type Meal = { title: string; ingredients: Record<string, number> };
+type MealPreview = {
+  focus: string;
+  reason: string;
+  action: string;
+  source: string;
+  meals: Meal[];
+  swaps: Meal[];
+  movement: string[];
+  movement_source: string;
+};
+
+function SampleMeals({ scenario }: { scenario: string }) {
+  const [excludeSoy, setExcludeSoy] = useState(false);
+  const [preview, setPreview] = useState<MealPreview>();
+  const [meals, setMeals] = useState<Meal[]>([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ scenario, exclude_soy: String(excludeSoy) });
+    fetch(`/api/demo/meal-preview?${params}`, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error("Meal examples are unavailable.");
+        const data: MealPreview = await response.json();
+        if (!controller.signal.aborted) {
+          setPreview(data);
+          setMeals(data.meals);
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) setError("Meal examples are unavailable."); });
+    return () => controller.abort();
+  }, [scenario, excludeSoy]);
+
+  const shopping = new Map<string, number>();
+  for (const meal of meals) {
+    for (const [food, amount] of Object.entries(meal.ingredients)) {
+      shopping.set(food, (shopping.get(food) ?? 0) + amount);
+    }
+  }
+  const available = preview ? [...preview.meals, ...preview.swaps].filter(
+    item => !meals.some(meal => meal.title === item.title),
+  ) : [];
+  return <section className="reading-library">
+    <h2>Seven sample meal ideas</h2>
+    <p className="metadata">Fictional example · Awaiting clinical and dietitian review</p>
+    <label className="choice">
+      <input type="checkbox" checked={excludeSoy} onChange={event => {
+        setPreview(undefined);
+        setMeals([]);
+        setError("");
+        setExcludeSoy(event.target.checked);
+      }} /> Exclude soy ingredients
+    </label>
+    {error && <Message kind="error">{error}</Message>}
+    {!preview && !error && <p role="status">Loading meal ideas…</p>}
+    {preview && <>
+      <h3>{preview.focus}</h3>
+      <p>{preview.reason} {preview.action}</p>
+      <a className="text-link" href={preview.source} target="_blank" rel="noopener noreferrer">Read the food guidance</a>
+      <ol className="reason-list">
+        {meals.map((meal, index) => <li key={index}>
+          <strong>{meal.title}</strong>
+          <p>{Object.entries(meal.ingredients).map(([food, amount]) => `${amount === 0.5 ? "½ cup" : `${amount} cups`} ${food}`).join(", ")}</p>
+          <label className="form-field">Swap meal {index + 1}
+            <select value="" onChange={event => {
+              const replacement = available.find(item => item.title === event.target.value);
+              if (replacement) setMeals(current => current.map((item, position) => position === index ? replacement : item));
+            }}>
+              <option value="">Choose a swap</option>
+              {available.map(item => <option key={item.title}>{item.title}</option>)}
+            </select>
+          </label>
+        </li>)}
+      </ol>
+      <Disclosure title="Shopping list">
+        <p>Amounts are for prepared ingredients. Check ingredient labels for your dietary needs.</p>
+        <ul>{[...shopping.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([food, amount]) =>
+          <li key={food}>{food} · {amount} {amount === 1 ? "cup" : "cups"}</li>)}</ul>
+      </Disclosure>
+      <Disclosure title="Movement examples">
+        <ul>{preview.movement.map(step => <li key={step}>{step}</li>)}</ul>
+        <a className="text-link" href={preview.movement_source} target="_blank" rel="noopener noreferrer">WHO activity guidance</a>
+      </Disclosure>
     </>}
   </section>;
 }

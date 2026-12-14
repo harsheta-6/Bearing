@@ -52,9 +52,8 @@ Deployment, authentication and multi-user access are outside the local demo scop
 
 SQLite stores check-in receipts, in-app prompt preferences and delivery receipts. Check-ins share canonical event validation and provenance; monthly gap controls reuse the existing resolution API. No health data or preferences are added to browser storage. A capped prompt claim may write a delivery receipt, but does not change health records or enable clinical behavior.
 
-One-page record summaries are generated in memory with ReportLab and bundled, licensed static brand-font instances. Local summaries evaluate the current record without storing an inference and preserve ordinary abstention. Separate closed demo summaries use the selected invented checkpoint. Reports omit free-text notes, birth dates and internal profile IDs; age and declared context are included. All report responses disable caching. A downloaded PDF is controlled by the user's browser/filesystem.
+One-page record summaries are generated in memory with ReportLab and bundled, licensed static brand-font instances. Local summaries evaluate the current record without storing an inference and preserve ordinary abstention. Separate closed demo summaries use the selected invented history. Reports omit free-text notes, birth dates and internal profile IDs; age and declared context are included. All report responses disable caching. A downloaded PDF is controlled by the user's browser/filesystem.
 
-Fast-forward mode trims one of three fixed invented histories to an earlier observation cutoff and recomputes through the same engine. Context declarations are explicitly made available from that simulated beginning. Later symptom observations and clinical demonstration cues are excluded from earlier checkpoints. This is an invented capture history, not a prospective prediction, and cannot receive ordinary profile data.
 
 ## Data lifecycle
 

@@ -130,22 +130,17 @@ def test_period_prompt_stays_hidden_despite_three_usable_intervals(api, uncertai
     assert client.post(root + "/prompts/next").json()["kind"] == "weekly"
 
 
-def test_demo_checkpoints_three_personas_and_isolation(api):
+def test_demo_three_personas_and_isolation(api):
     client, _ = api
     for scenario, stage in (("hero", "perimenopause"), ("adolescent", "adolescent"), ("reproductive_pcos", "reproductive")):
-        initial = client.post("/api/demo/inference", json={"scenario": scenario, "checkpoint": "starting"}).json()
         full = client.post("/api/demo/inference", json={"scenario": scenario}).json()
-        assert initial["snapshot"]["features_json"]["eligible_cycles"] == 0
-        assert initial["result"]["result_json"]["confidence"] == "low"
         assert full["result"]["result_json"]["top_stage"] == stage
-        assert initial["snapshot"]["as_of_date"] < full["snapshot"]["as_of_date"]
         if scenario == "adolescent":
             assert full["decision_context"]["trusted_adult"]
             assert all(item["adolescent_safe"] for item in full["plan"])
         if scenario == "reproductive_pcos":
             assert "not inferred" in full["decision_context"]["observation"]
-    assert client.post("/api/demo/inference", json={"scenario": "hero", "checkpoint": "full", "user_id": str(uuid4())}).status_code == 422
-    assert client.post("/api/demo/inference", json={"scenario": "hero_hormonal", "checkpoint": "starting"}).status_code == 422
+    assert client.post("/api/demo/inference", json={"scenario": "hero", "user_id": str(uuid4())}).status_code == 422
 
 
 def test_brief_single_page_local_data_only_and_no_persisted_inference(api):
@@ -234,3 +229,25 @@ def test_education_boundaries(api):
     ids = [i["id"] for i in client.post(other + "/reading", json={}).json()]
     assert {"cool_room", "evening_drink", "sleep_routine", "mood_help"} <= set(ids)
     assert "care" not in ids
+
+
+def test_age_only_profile_and_completion(api):
+    client, _ = api
+    body = {"consent": True, "consent_version": "test", "dob": "2001-01-01"}
+    response = client.post("/api/users", json=body)
+    assert response.status_code == 201
+    profile_data = response.json()
+    assert profile_data["user"]["nickname"] == "Me"
+    assert profile_data["contexts"] == []
+    root = "/api/users/" + profile_data["user"]["id"]
+    assert client.get(root + "/cycles").json() == []
+    assert client.get(root + "/overview").json()["plan"] == []
+    assert client.post(root + "/reading", json={}).json()
+    assert client.get(root + "/export").json()["contexts"] == []
+    update = body | {"period_status": "menstruating", "last_period_start": "2026-12-01"}
+    assert client.patch(root + "/profile", json=update).is_success
+    assert client.patch(root + "/profile", json=update).is_success
+    assert len(client.get(root + "/timeline").json()["starts"]) == 1
+    contexts = client.get(root + "/export").json()["contexts"]
+    assert [(item["kind"], item["value_json"]) for item in contexts] == [("period_status", "menstruating")]
+    assert client.patch(root + "/profile", json=body | {"dob": "2002-01-01"}).status_code == 422

@@ -1,6 +1,5 @@
 """Decision engine shared by local capture and the synthetic simulation."""
 
-from dataclasses import replace
 from datetime import UTC, date, datetime
 from uuid import uuid4
 
@@ -14,35 +13,15 @@ from app.intelligence.models import DecisionContext, InferenceRun, ModelExplanat
 from app.storage import GapResolution
 
 
-def evaluate_demo(scenario: Scenario, config: IntelligenceConfig, checkpoint: str = "full") -> InferenceRun:
-    _, run = evaluate_demo_record(scenario, config, checkpoint)
-    return run
+def evaluate_demo(scenario: Scenario, config: IntelligenceConfig) -> InferenceRun:
+    return evaluate_demo_record(scenario, config)[1]
 
 
-def evaluate_demo_record(
-    scenario: Scenario, config: IntelligenceConfig, checkpoint: str,
-) -> tuple[InventedHistory, InferenceRun]:
-    history, as_of = checkpoint_history(scenario, config.quality, checkpoint)
-    run = evaluate(history.user, history.contexts, history.events, history.gaps, as_of, config,
+def evaluate_demo_record(scenario: Scenario, config: IntelligenceConfig) -> tuple[InventedHistory, InferenceRun]:
+    history = demo_history(scenario, config.quality)
+    run = evaluate(history.user, history.contexts, history.events, history.gaps, DEMO_DATE, config,
                    scenario=scenario, cues=history.cues)
-    return history, run.model_copy(update={"checkpoint": checkpoint})
-
-
-def checkpoint_history(
-    scenario: Scenario, quality: dict, checkpoint: str = "full",
-) -> tuple[InventedHistory, date]:
-    history = demo_history(scenario, quality)
-    if checkpoint == "full":
-        return history, DEMO_DATE
-    if scenario not in {"hero", "adolescent", "reproductive_pcos"}:
-        raise ValueError("earlier checkpoints are available for the three main invented personas only")
-    starts = sorted(item.event_date for item in history.events if item.type == "period_start")
-    cutoff = starts[0] if checkpoint == "starting" else starts[min(3, len(starts) - 1)]
-    # Declarations apply from the beginning of the invented record.
-    contexts = [item.model_copy(update={"valid_from": min(item.valid_from, cutoff)}) for item in history.contexts]
-    events = [item for item in history.events if item.event_date <= cutoff]
-    gaps = [item for item in history.gaps if item.next_start_date <= cutoff]
-    return replace(history, contexts=contexts, events=events, gaps=gaps, cues=DemoCues()), cutoff
+    return history, run
 
 
 def evaluate(

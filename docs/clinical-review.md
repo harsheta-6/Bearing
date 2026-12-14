@@ -25,3 +25,15 @@ Source checks are recorded in [the evidence review](evidence-review.md), includi
 Record exact content/version, source URL/DOI, cited passage or section, population, reviewer identity/qualification, decision, reviewed date and limitations. Unverified entries stay disabled. A citation alone is not qualified review. A software test passing is not clinical review.
 
 The [content audit](content-audit.md) covers the educational library, seven myth checks, 16 archived drafts and candidate rules. All 66 educational entries still need qualified review. C01–C13 remain open. The [synthetic evaluation](evaluation.md) provides no clinical validation.
+
+## Reviewer package
+
+Generate the spreadsheet-ready CSV with the next-steps plan available locally.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.export_review_package --plan ../Bearing_Next_Steps_Plan.md
+```
+
+The export contains catalog entries, myth checks, sample rule fixtures, illustrative bands, and proposed guidance and thresholds. It contains no local profile records. The decision columns are blank. Ask a gynaecologist or adolescent-medicine clinician, a menopause-trained clinician and a registered dietitian to check the material in their scope.
+
+For each assigned row, review source accuracy, suitability by age and condition, cautions, and potential for harm. Choose Approved, Approved with changes, or Remove. Record the reviewer name, role, date and any changes. Recheck changed wording before release.

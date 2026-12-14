@@ -235,7 +235,6 @@ export interface Alert {
 export interface InferenceRun {
   synthetic: boolean;
   scenario: Scenario | null;
-  checkpoint: "starting" | "growing" | "full" | null;
   decision_context: {
     title: string; observation: string; boundary: string; trusted_adult: boolean;
     source_citations: string[]; review_status: "pending";
@@ -261,9 +260,9 @@ export interface OnboardingRequest {
   consent_version: string;
   nickname: string;
   dob: string;
-  period_status: "menstruating" | "not_started" | "stopped_12_months" | "unknown";
+  period_status?: "menstruating" | "not_started" | "stopped_12_months" | "unknown";
   last_period_start?: string | null;
-  pregnancy_status: "not_pregnant" | "pregnant" | "breastfeeding" | "postpartum" | "unknown";
+  pregnancy_status?: "not_pregnant" | "pregnant" | "breastfeeding" | "postpartum" | "unknown";
   medication_context?: Array<"none" | "unknown" | "hormonal_contraception" | "hormone_therapy" | "copper_iud" | "recent_hormonal_stop">;
   surgery_context?: Array<"hysterectomy" | "oophorectomy">;
   condition_context?: Array<"pcos" | "thyroid_condition">;

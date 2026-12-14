@@ -56,3 +56,23 @@ The production build and all nine frontend tests passed. The weekly page regress
 The Windows production build, nine frontend tests, 104 Python tests and whitespace check passed. Reminder coverage verifies that a saved three-card preference cannot issue a second reminder during the same week, including when a period logging window opens. The older weekly and monthly URLs open the same Catch up form. Date review and optional observations can be saved together.
 
 The five-second acceptance test still requires five new participants. Show each participant the overview with fictional dates, the Add data screen and the sample’s This week screen for five seconds each. Hide each screen and ask what it told them and what they would do next. Record both answers without prompting.
+
+### Sample cleanup and optional setup
+
+The production build, frontend tests and Python tests cover the updated sample routes and age-only profile API. Optional context fields left blank have no saved declaration. Profile completion preserves existing declarations and deduplicates the last period start. Setup still asks for date of birth for age safeguards and explicit consent for local storage. Browser usability sessions remain outstanding.
+
+The clinical review CSV contains pending review material and blank decision fields. Reviewer assignment and qualified review are outstanding. The package does not change clinical availability.
+
+### Vault, demo and multilingual date checks
+
+The automated suite exercised a fictional profile through vault setup, login, manual and idle locking, retry delay, encrypted export and restore, corruption rejection and profile access after restore. Sample mode served the invented inference, reports and fixed-choice feedback while rejecting profile requests and creating no SQLite database. Synthetic text import tests covered Spanish and French month names. Localized month names and ayer/hier are supported, while symptom sentences still primarily use English patterns.
+
+Browser approval for the sample preview was declined. Browser layout, physical devices, spoken screen readers and the five-second sessions with five participants remain unverified. The deployment configuration has not been run on a Docker host with public DNS and HTTPS. Model data and statistical review are tracked in the [validation protocol](stage-validation-protocol.md).
+
+### Fictional meal and movement preview
+
+The sample API exposes 42 plant-based recipe templates, seven selected meals, and deduplicated swaps. Tests check the adolescent iron focus, midlife bone and muscle focus, soy exclusion, shopping quantities, and rejection of unsupported scenarios. Frontend swaps recompute the shopping list from the currently displayed meals. Browser interaction for the new controls remains unverified.
+
+The portions are authored recipe examples. The [NIH iron fact sheet](https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/), [NIH calcium fact sheet](https://ods.od.nih.gov/factsheets/calcium-HealthProfessional/), [NHS Eatwell Guide](https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/) and [WHO activity guidance](https://www.who.int/publications/i/item/9789240015128/) provide background. They do not validate the specific recipes or exercise progression. Ingredient-level composition, regional food-table mapping, shopping conversions, comprehensive dietary and allergy filters, and individualized targets still need validation and qualified review. The spreadsheet includes the recipe and movement wording for review.
+
+Spanish and French text previews now cover a small set of exact observation phrases alongside localized dates. This was exercised with synthetic inputs. Representative examples from speakers are still needed to extend and validate coverage.

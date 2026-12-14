@@ -39,17 +39,20 @@ npm --prefix frontend run build
 
 Open [Bearing](http://127.0.0.1:8000/) in a browser. Keep the terminal open while using the app. Press **Ctrl+C** to stop it. On subsequent visits, run just the last command for your system.
 
+## Set up a local profile
+
+Enter a fictional birth date and consent to local storage. Choose **Skip** for any optional question or **Skip the rest** to open the workspace. The default nickname is **Me**. Use **Complete your profile** if you later want to add missing details.
+
 ## Explore the examples
 
 Choose **Try a sample** on the welcome screen. You can try all three stories without creating a profile.
 
 | Example profile | What to try | Sample import for a separate local profile |
 | --- | --- | --- |
-| Changing cycles | Open **Why this result?** and compare the first recorded start with the full record under **Fast-forward an invented record**. | [Mixed dates and missing starts](data/synthetic/perimenopause/noisy_starts_missing_30pct.csv) |
+| Changing cycles | Open **Why this result?** and look for changes in cycle lengths on the strip. | [Mixed dates and missing starts](data/synthetic/perimenopause/noisy_starts_missing_30pct.csv) |
 | Adolescent record | Check how remembered starts appear as dashed bars and where the trusted-adult suggestion appears. | [Symptoms and sleep](data/synthetic/adolescent/wide_symptoms.csv) |
 | Irregular cycles · Declared PCOS | Review the declared condition and download the one-page summary. | [Daily flow](data/synthetic/reproductive/daily_flow.csv) |
 
-With **Changing cycles** selected, open **This week** and expand **Why this?** to inspect a suggestion and its source. Return to **Example result** and choose **Changing cycles · Hormonal medication**. The cycle history stays the same. The estimate is marked especially uncertain.
 
 The examples use fixed, invented histories. Imports only change the local profile. Local profiles show the timeline and cycle strip, while stage estimates, personal plans and clinical alerts remain disabled pending qualified review.
 
@@ -57,7 +60,7 @@ The examples use fixed, invented histories. Imports only change the local profil
 
 Use fictional data. On **Overview → More → Catch up**, record heavy flow and tiredness for today. Return to **Overview → More → Food, movement and wellbeing**. Open **Why this?** on the iron pairing entry to read the explanation, cautions, check date and sources. Browse by topic or choose a food preference. Filters last only for this visit.
 
-The local library matches educational reading to recent structured logs and declared context without estimating a stage. In **Try a sample → This week**, an eligible example has three food ideas, two movement ideas and one thing to watch. Related myth checks link to the evidence. Clinical review is pending for every item.
+The local library matches educational reading to recent structured logs and declared context without estimating a stage. In **Try a sample → This week**, an eligible example has three food ideas, two movement ideas and one thing to watch. Related myth checks link to the evidence. The sample also shows seven meal ideas with household portions, swaps, an updated shopping list, and movement examples. Select **Exclude soy ingredients** to filter the recipes. Clinical and dietitian review is pending.
 
 ## Read the cycle strip
 
@@ -109,6 +112,8 @@ Choose **Review first** to edit the readings. **Add to timeline** saves clear da
 **Not sure** and **Skip** leave an interval out of calculations and dismiss the question for that date pair. Adding a missing start changes the intervals. Undo removes new entries from the active timeline. The full JSON export retains their history and undo markers.
 
 ## Privacy and storage
+
+An opt-in encrypted workspace and a sample-only server are available for fictional testing. See [vault setup, backup and demo deployment](docs/vault-and-demo.md).
 
 FastAPI listens on `127.0.0.1` and stores confirmed records in `data/local/bearing.db`. The app saves only the active profile ID in browser storage. Clearing browser data removes that link but leaves the database record intact.
 

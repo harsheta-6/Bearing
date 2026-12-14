@@ -106,8 +106,8 @@ def demo_history(scenario: Scenario, quality: dict) -> InventedHistory:
                                 declarations=hero_declarations[scenario])
     if scenario == "reproductive_pcos":
         return invented_history(
-            scenario, 28, (32, 25, 42, 32, 41, 26, 33, 44, 27, 38),
-            ((6, "pain", 4), (3, "acne", 3)), quality, declarations={"condition": ["pcos"]},
+            scenario, 28, (32, 25, 62, 32, 41, 26, 33, 44, 27, 38),
+            ((6, "pain", 4), (3, "acne", 3)), quality, declarations={"condition": ["pcos"]}, pending={2},
         )
     if scenario == "sparse":
         return invented_history(scenario, 43, (32, 51), ((5, "night_sweats", 3),), quality,

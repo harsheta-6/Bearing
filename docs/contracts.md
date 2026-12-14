@@ -40,7 +40,7 @@ The original 11 contracts remain stable. The API wraps `FeatureSnapshot` and `In
 
 Ordinary assessments use the current stored profile and observations. Their request accepts no synthetic flag, custom prior, model weights or historical cutoff. Pending clinical configuration yields an explicit abstention with no probabilities, recommendations or activated clinical rules. Empty alerts do not mean that symptoms were assessed as safe.
 
-The separate demonstration endpoint accepts only a closed set of invented scenario names and a `checkpoint` (`starting`, `growing`, `full`). Earlier checkpoints are limited to the three main personas. It accepts no user ID or arbitrary health records. Synthetic probabilities and confidence demonstrate software behavior; they are not calibrated estimates for a person.
+The separate demonstration endpoint accepts only a closed set of invented scenario names. It accepts no user ID or arbitrary health records. Synthetic probabilities and confidence demonstrate software behavior; they are not calibrated estimates for a person.
 
 Saved ordinary assessment responses are immutable records of the original snapshot, result and audit wrapper. Retrieving an earlier assessment must not recompute it from corrected observations or a newer model/configuration. Model contributions expose actual adjusted inputs and numerical effects so the demo logit can be reconstructed exactly.
 
@@ -54,7 +54,7 @@ Check-in payloads retain `answers` plus optional `cadence`, `module` and `review
 
 The optional period logging window uses the minimum/maximum of the latest six qualifying exact, resolved intervals, with at least three required. The latest start must be exact. Known non-hormonal medication and declared in-scope status are required. Unresolved gaps suppress it. It is a descriptive logging range, not a fertility or clinical forecast. Monthly and weekly cards share the same cap; unanswered days remain unknown.
 
-`GET /api/users/{id}/brief.pdf` reads current active records in one transaction and returns an in-memory PDF with `Cache-Control: no-store`. It creates no inference result, receipt or report file. Local output includes no stage estimate, plan or active clinical alert. `GET /api/demo/brief.pdf?scenario=...&checkpoint=...` uses only a closed invented history. Both include date range, source quality, timeline, observed symptom days, declared context, five general conversation questions and limitations. The 11 foundation contracts remain unchanged; new request/response types are in OpenAPI.
+`GET /api/users/{id}/brief.pdf` reads current active records in one transaction and returns an in-memory PDF with `Cache-Control: no-store`. It creates no inference result, receipt or report file. Local output includes no stage estimate, plan or active clinical alert. `GET /api/demo/brief.pdf?scenario=...` uses only a closed invented history. Both include date range, source quality, timeline, observed symptom days, declared context, five general conversation questions and limitations. The 11 foundation contracts remain unchanged; new request/response types are in OpenAPI.
 
 ## Profile controls
 

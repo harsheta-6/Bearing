@@ -131,8 +131,8 @@ export const api = {
     }
     return true;
   },
-  demo(scenario: Scenario, signal?: AbortSignal, checkpoint: "starting" | "growing" | "full" = "full"): Promise<InferenceRun> {
-    return request("/api/demo/inference", json("POST", { scenario, checkpoint }, signal));
+  demo(scenario: Scenario, signal?: AbortSignal): Promise<InferenceRun> {
+    return request("/api/demo/inference", json("POST", { scenario }, signal));
   },
   checkin(id: string, body: CheckinRequest): Promise<CheckinResponse> {
     return request(`${profilePath(id)}/checkins`, json("POST", body));
@@ -155,6 +155,9 @@ export const api = {
   },
   onboard(body: OnboardingRequest): Promise<Profile> {
     return request("/api/users", json("POST", body));
+  },
+  completeProfile(id: string, body: OnboardingRequest): Promise<Profile> {
+    return request(`${profilePath(id)}/profile`, json("PATCH", body));
   },
   profile(id: string, signal?: AbortSignal): Promise<Profile> {
     return request(profilePath(id), { signal });

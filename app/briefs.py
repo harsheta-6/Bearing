@@ -63,11 +63,10 @@ def local_brief(user_id: UUID, request: Request):
 
 
 @router.get("/demo/brief.pdf")
-def demo_brief(request: Request, scenario: Scenario = "hero",
-               checkpoint: Literal["starting", "growing", "full"] = "full"):
+def demo_brief(request: Request, scenario: Scenario = "hero"):
     config = request.app.state.intelligence
     try:
-        history, run = evaluate_demo_record(scenario, config, checkpoint)
+        history, run = evaluate_demo_record(scenario, config)
     except ValueError as error:
         raise HTTPException(422, str(error)) from None
     return _response(render_brief(history.user, history.contexts, history.events, history.gaps,

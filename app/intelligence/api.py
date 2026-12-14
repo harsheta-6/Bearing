@@ -9,6 +9,7 @@ from app.api import require_capture_user, require_user
 from app.contracts import Contract, FeatureSnapshot
 from app.intelligence.engine import evaluate, evaluate_demo
 from app.intelligence.library import Reading, select, topics
+from app.intelligence.meal_preview import MealPreview, SampleScenario, sample_meals
 from app.intelligence.models import CurrentInferenceRequest, DemoInferenceRequest, InferenceRun
 from app.intelligence.persistence import get_run, get_snapshot, save_run
 from app.profiles import age_at
@@ -17,12 +18,17 @@ from app.storage import get_contexts, get_events, get_gap_resolutions
 router = APIRouter(prefix="/api", tags=["Inference"])
 
 
+@router.get("/demo/meal-preview", tags=["Education"])
+def meal_preview(request: Request, scenario: SampleScenario = "hero", exclude_soy: bool = False) -> MealPreview:
+    return sample_meals(scenario, request.app.state.intelligence.quality, exclude_soy)
+
+
 @router.post("/demo/inference")
 def demo(body: DemoInferenceRequest, request: Request) -> InferenceRun:
     """Run one built-in invented scenario without accessing local profiles."""
     _validate_query(request)
     try:
-        return evaluate_demo(body.scenario, request.app.state.intelligence, body.checkpoint)
+        return evaluate_demo(body.scenario, request.app.state.intelligence)
     except ValueError as error:
         raise HTTPException(422, str(error)) from None
 

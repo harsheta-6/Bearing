@@ -7,6 +7,7 @@ import { Button, ButtonLink, Disclosure, Message, ScreenStatus } from "../compon
 import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase } from "../display";
 import type { LocalRoute } from "../route";
 import { ReadingLibrary } from "./Plan";
+import { Onboarding } from "./Onboarding";
 import { Capture } from "./Capture";
 import { GapCard } from "./GapForm";
 import { Checkin } from "./Checkin";
@@ -20,6 +21,7 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
   id: string; route: LocalRoute; onMissing: () => void; onDeleted: () => void;
 }) {
   const [data, setData] = useState<WorkspaceData>();
+  const [completing, setCompleting] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
@@ -62,6 +64,12 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
   const { profile, timeline, cycles } = data;
   const blocked = profile.scope_status === "out_of_scope";
 
+  const knownKinds = new Set(profile.contexts.filter(context =>
+    !context.valid_to &&
+    context.value_json !== "unknown" && !(Array.isArray(context.value_json) && context.value_json.includes("unknown"))
+  ).map(context => context.kind));
+  if (completing) return <Onboarding existing={profile} onComplete={() => { setCompleting(false); refresh(); }} />;
+
   return <div className="local-page">
     <div className="workspace-topline local-topline">
       <p className="local-label">Local profile <span>{profile.user?.nickname}</span></p>
@@ -82,6 +90,12 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
         <h1 className="sr-only">Your bearing</h1>
         <CycleStrip intervals={localIntervals(timeline, cycles)} age={profile.age} />
         <GapCard cycles={cycles} id={id} onSaved={refresh} />
+        {(!knownKinds.has("period_status") || !knownKinds.has("pregnancy_status") || !knownKinds.has("medication")) &&
+          <section className="next-step">
+            <h2>Complete your profile</h2>
+            <p>Share optional details to add context to your cycle record.</p>
+            <Button variant="secondary" onClick={() => setCompleting(true)}>Add profile details</Button>
+          </section>}
         {route.page === "timeline" && <SavedNotes timeline={timeline} />}
         <details className="disclosure" onToggle={event => setMoreOpen(event.currentTarget.open)}>
           <summary>More</summary>
@@ -94,7 +108,8 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
           </div>
           {profile.age < 18 && <p className="trusted-adult">A trusted adult can help you talk through changes.</p>}
           {moreOpen && <PromptCard key={revision} id={id} />}
-          {timeline.events.length > 0 && <><ReadingLibrary key={id + revision} id={id} /><BriefCard id={id} /></>}
+          <ReadingLibrary key={id + revision} id={id} />
+          {timeline.events.length > 0 && <BriefCard id={id} />}
           </div>
         </details>
       </>}

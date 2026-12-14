@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api/client";
 import type { InferenceRun, Profile, Scenario } from "./api/types";
 import { Button, ButtonLink, DemoLabel, Disclosure, Message, ScreenStatus, Wordmark } from "./components/common";
-import { dateLabel, errorText } from "./display";
-import { checkpointLabels, readRoute, scenarios, supportsCheckpoints } from "./route";
+import { errorText } from "./display";
+import { readRoute, scenarios } from "./route";
 import type { Route } from "./route";
 import { Onboarding } from "./views/Onboarding";
 import { Overview, Welcome } from "./views/Overview";
@@ -45,6 +45,29 @@ function savedProfile() {
 }
 
 export default function App() {
+  const [runtime, setRuntime] = useState<{ sample_only: boolean; vault: boolean; locked: boolean }>();
+  const [runtimeError, setRuntimeError] = useState(false);
+  useEffect(() => {
+    const request = new AbortController();
+    async function refreshRuntime() {
+      try {
+        const response = await fetch("/api/runtime", { signal: request.signal, cache: "no-store" });
+        if (!response.ok) throw new Error("Runtime unavailable");
+        const status = await response.json();
+        if (request.signal.aborted) return;
+        if (status.locked) window.location.replace("/unlock");
+        else {
+          setRuntime(status);
+          setRuntimeError(false);
+        }
+      } catch {
+        if (!request.signal.aborted) setRuntimeError(true);
+      }
+    }
+    void refreshRuntime();
+    const timer = window.setInterval(refreshRuntime, 30_000);
+    return () => { request.abort(); window.clearInterval(timer); };
+  }, []);
   const [route, setRoute] = useState(readRoute);
   const [profileId, setProfileId] = useState(savedProfile);
   const [profileStatus, setProfileStatus] = useState<keyof typeof profileMessages>("new");
@@ -99,18 +122,27 @@ export default function App() {
     <header className="site-header">
       <div className="page-width header-inner">
         <Wordmark />
-        <Navigation route={route} hasProfile={Boolean(profileId)} />
+        {runtime && <Navigation route={route} hasProfile={Boolean(profileId)} sampleOnly={runtime.sample_only} />}
+        {runtime?.vault && <a className="text-link" href="/lock">Lock</a>}
       </div>
     </header>
     <main id="main-content" ref={main} tabIndex={-1} className="page-width">
-      {route.kind === "welcome" && <Welcome hasProfile={Boolean(profileId)} />}
-      {route.kind === "setup" && (profileId ? <ScreenStatus>
+      {!runtime && <ScreenStatus loading={!runtimeError}>
+        <h1>{runtimeError ? "Bearing couldn’t open" : "Opening Bearing"}</h1>
+        {runtimeError && <Button onClick={() => window.location.reload()}>Try again</Button>}
+      </ScreenStatus>}
+      {runtime?.sample_only && route.kind !== "example" && <ScreenStatus>
+        <h1>Explore fictional records</h1><ButtonLink href="#/example/hero">Try a sample</ButtonLink>
+      </ScreenStatus>}
+      {runtime && !runtime.sample_only && route.kind === "welcome" && <Welcome hasProfile={Boolean(profileId)} />}
+      {runtime && !runtime.sample_only && route.kind === "setup" && (profileId ? <ScreenStatus>
         <h1>You already have a local profile.</h1>
         <p>This browser remembers one profile at a time. You can export or delete your record from Profile.</p>
         <ButtonLink href="#/local/profile">Open my profile</ButtonLink>
       </ScreenStatus> : <Onboarding onComplete={finishSetup} />)}
-      {route.kind === "example" && <Example route={route} localHref={profileId ? "#/local" : "#/setup"} />}
-      {route.kind === "local" && (profileId
+      {runtime?.sample_only && route.kind === "example" && <SampleFeedback />}
+      {runtime && route.kind === "example" && <Example route={route} localHref={runtime.sample_only ? "" : profileId ? "#/local" : "#/setup"} />}
+      {runtime && !runtime.sample_only && route.kind === "local" && (profileId
         ? <Workspace key={profileId + "/" + route.page} id={profileId} route={route} onMissing={clearMissingProfile}
           onDeleted={() => updateProfile("", "deleted")} />
         : <ScreenStatus>
@@ -126,13 +158,38 @@ export default function App() {
   </>;
 }
 
-function Navigation({ route, hasProfile }: { route: Route; hasProfile: boolean }) {
+function SampleFeedback() {
+  const [status, setStatus] = useState<"idle" | "sending" | "error" | "sent">("idle");
+  async function send(answer: "clear" | "unclear") {
+    setStatus("sending");
+    try {
+      const response = await fetch("/api/demo/feedback", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answer }),
+      });
+      setStatus(response.ok ? "sent" : "error");
+    } catch {
+      setStatus("error");
+    }
+  }
+  return <Disclosure title="Optional feedback">
+    {status === "sent" ? <p role="status">Feedback saved for this demo session.</p> : <>
+      <p>Was the sample easy to understand?</p>
+      <div className="button-row">
+        <Button variant="secondary" disabled={status === "sending"} onClick={() => void send("clear")}>Yes</Button>
+        <Button variant="secondary" disabled={status === "sending"} onClick={() => void send("unclear")}>No</Button>
+      </div>
+      {status === "error" && <Message kind="error">Feedback did not save. Try again.</Message>}
+    </>}
+  </Disclosure>;
+}
+
+function Navigation({ route, hasProfile, sampleOnly }: { route: Route; hasProfile: boolean; sampleOnly: boolean }) {
   if (route.kind === "example") return <nav className="site-nav" aria-label="Example navigation">
-    <a href={`#/example/${route.scenario}?checkpoint=${route.checkpoint}`} aria-current={route.page === "home" ? "page" : undefined}>Example result</a>
-    <a href={`#/example/${route.scenario}/plan?checkpoint=${route.checkpoint}`} aria-current={route.page === "plan" ? "page" : undefined}>This week</a>
-    <a href={hasProfile ? "#/local" : "#/setup"}>My data</a>
+    <a href={`#/example/${route.scenario}`} aria-current={route.page === "home" ? "page" : undefined}>Example result</a>
+    <a href={`#/example/${route.scenario}/plan`} aria-current={route.page === "plan" ? "page" : undefined}>This week</a>
+    {!sampleOnly && <a href={hasProfile ? "#/local" : "#/setup"}>My data</a>}
   </nav>;
-  if (route.kind === "local" && hasProfile) {
+  if (!sampleOnly && route.kind === "local" && hasProfile) {
     const links = [
       ["home", "#/local", "Overview"], ["add", "#/local/add/text", "Add data"],
     ] as const;
@@ -146,19 +203,19 @@ function Navigation({ route, hasProfile }: { route: Route; hasProfile: boolean }
 }
 
 function Example({ route, localHref }: { route: Extract<Route, { kind: "example" }>; localHref: string }) {
-  const { scenario, page, checkpoint } = route;
+  const { scenario, page } = route;
   const [attempt, setAttempt] = useState(0);
-  const [load, setLoad] = useState<{ scenario: Scenario; checkpoint: string; run?: InferenceRun; error?: string }>();
+  const [load, setLoad] = useState<{ scenario: Scenario; run?: InferenceRun; error?: string }>();
   useEffect(() => {
     const request = new AbortController();
-    api.demo(scenario, request.signal, checkpoint).then((run) => {
-      if (!request.signal.aborted) setLoad({ scenario, checkpoint, run });
+    api.demo(scenario, request.signal).then((run) => {
+      if (!request.signal.aborted) setLoad({ scenario, run });
     }).catch((error: unknown) => {
-      if (!request.signal.aborted) setLoad({ scenario, checkpoint, error: errorText(error) });
+      if (!request.signal.aborted) setLoad({ scenario, error: errorText(error) });
     });
     return () => request.abort();
-  }, [scenario, checkpoint, attempt]);
-  const current = load?.scenario === scenario && load.checkpoint === checkpoint ? load : undefined;
+  }, [scenario, attempt]);
+  const current = load?.scenario === scenario ? load : undefined;
 
   return <div className="example-page">
     <div className="workspace-topline">
@@ -167,25 +224,12 @@ function Example({ route, localHref }: { route: Extract<Route, { kind: "example"
         <select value={scenario} onChange={(event) => {
           window.location.hash = `/example/${event.target.value}${page === "plan" ? "/plan" : ""}`;
         }}>
-          {scenarios.filter(([key]) => key !== "urgent_out_of_scope" && key !== "postmenopausal_bleeding").map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {scenarios.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
     </div>
-    {supportsCheckpoints(scenario) && <div className="simulation-controls">
-      <Disclosure title="Fast-forward an invented record">
-        <p>Explore earlier and later checkpoints from this fixed example. Each checkpoint runs through the same engine with only its available observations. This does not simulate an upload or predict how your health will change.</p>
-        <div className="button-row">
-          {Object.entries(checkpointLabels).map(([value, label]) =>
-            <Button key={value} variant={checkpoint === value ? "primary" : "secondary"}
-              aria-pressed={checkpoint === value}
-              onClick={() => { window.location.hash = `/example/${scenario}${page === "plan" ? "/plan" : ""}?checkpoint=${value}`; }}>
-              {label}
-            </Button>
-          )}
-        </div>
-      </Disclosure>
-      {current?.run && <p className="metadata">Simulation record through {dateLabel(current.run.snapshot.as_of_date, true)} · {checkpointLabels[checkpoint]}</p>}
-    </div>}
+    <p className="metadata">Fictional data</p>
+    {localHref && <a className="text-link" href={localHref}>{localHref === "#/local" ? "My profile workspace" : "Start my own profile"}</a>}
     {!current ? <ScreenStatus loading><h1>Loading the example</h1></ScreenStatus>
       : current.error ? <ScreenStatus>
         <h1>The example couldn’t load.</h1>
@@ -199,6 +243,11 @@ function Example({ route, localHref }: { route: Extract<Route, { kind: "example"
           <div className="page-heading"><h1>Your bearing</h1></div>
           <Overview run={current.run} localHref={localHref} />
           <PersonaContext run={current.run} />
+          {localHref && scenario === "reproductive_pcos" && <Disclosure title="Try the same kind of import">
+            <p>Paste these fictional lines into Add data in your local workspace.</p>
+            <pre>{"Jan 1, Mar 1\n31 Feb\ncramps after exams"}</pre>
+            <ButtonLink variant="secondary" href={localHref === "#/local" ? "#/local/add/text" : localHref}>Open my workspace</ButtonLink>
+          </Disclosure>}
           <BriefCard run={current.run} />
         </>)}
   </div>;

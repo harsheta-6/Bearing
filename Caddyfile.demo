@@ -1,0 +1,6 @@
+{$BEARING_DEMO_DOMAIN} {
+    request_body {
+        max_size 64KB
+    }
+    reverse_proxy bearing:8000
+}

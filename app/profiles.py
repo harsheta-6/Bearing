@@ -38,9 +38,9 @@ def reliability_hints(declarations: dict) -> list[str]:
         hints.append("recent_hormonal_stop_declared")
     if "unknown" in hormones:
         hints.append("medication_status_unknown")
-    if declarations.get("period_status") == "unknown":
+    if declarations.get("period_status") in {None, "unknown"}:
         hints.append("period_status_unknown")
-    if declarations.get("pregnancy_status") == "unknown":
+    if declarations.get("pregnancy_status") in {None, "unknown"}:
         hints.append("pregnancy_status_unknown")
     return hints
 
@@ -54,10 +54,11 @@ def onboarding_profile(request: OnboardingRequest, today: date) -> Profile:
     declarations = {
         "pregnancy_status": request.pregnancy_status,
         "period_status": request.period_status,
-        "medication": sorted(set(request.medication_context or ["unknown"])),
-        "surgical_history": sorted(set(request.surgery_context)),
-        "condition": sorted(set(request.condition_context)),
+        "medication": sorted(set(request.medication_context)) if request.medication_context else None,
+        "surgical_history": sorted(set(request.surgery_context)) if request.surgery_context is not None else None,
+        "condition": sorted(set(request.condition_context)) if request.condition_context is not None else None,
     }
+    declarations = {kind: value for kind, value in declarations.items() if value is not None}
     reasons = scope_reasons(age, declarations)
     user = None
     contexts = []

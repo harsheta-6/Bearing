@@ -1,5 +1,5 @@
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from sqlite3 import Connection
 from uuid import UUID
 
@@ -17,7 +17,7 @@ from app.ingestion.parsing import CsvInput, CsvMappingRequired, ParsedRow, _deco
 from app.ingestion.quality import make_event
 from app.ingestion.validation import event_identity, validate_candidate
 from app.ingestion.workflows import recall_rows
-from app.profiles import current_profile, onboarding_profile
+from app.profiles import active_declarations, current_profile, onboarding_profile
 from app.storage import (
     get_batches, get_contexts, get_events, get_gap_resolutions, get_user, save_context, save_events,
     save_user,
@@ -54,6 +54,39 @@ def profile(user_id: UUID, request: Request) -> Profile:
     with state.store.transaction() as connection:
         user = require_user(connection, user_id)
         return current_profile(user, get_contexts(connection, user_id), state.today())
+
+
+@router.patch("/{user_id}/profile", tags=["Profiles"])
+def complete_profile(user_id: UUID, body: OnboardingRequest, request: Request) -> Profile:
+    state = request.app.state
+    today = state.today()
+    with state.store.transaction(write=True) as connection:
+        user = require_user(connection, user_id)
+        if body.dob != user.dob or not body.consent:
+            raise HTTPException(422, "Use the birth date and consent already saved for this profile.")
+        try:
+            proposed = onboarding_profile(body, today)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from None
+        active = active_declarations(get_contexts(connection, user_id), today)
+        for context in proposed.contexts:
+            if active.get(context.kind) not in (None, [], ["unknown"], "unknown"):
+                continue
+            params = (str(user_id), context.kind, today.isoformat())
+            connection.execute("DELETE FROM user_context WHERE user_id=? AND kind=? AND valid_from=?", params)
+            connection.execute(
+                """UPDATE user_context SET valid_to=?
+                   WHERE user_id=? AND kind=? AND valid_from<? AND (valid_to IS NULL OR valid_to>=?)""",
+                ((today - timedelta(days=1)).isoformat(), *params, today.isoformat()),
+            )
+            save_context(connection, context.model_copy(update={"user_id": user_id, "source": "profile_update"}))
+        updated = current_profile(user, get_contexts(connection, user_id), today)
+        if body.last_period_start and updated.scope_status == "eligible":
+            events = get_events(connection, user_id)
+            if body.last_period_start not in {start.date for start in derive_starts(events)}:
+                candidate = CandidateEvent(type="period_start", event_date=body.last_period_start)
+                save_events(connection, [logged_event(candidate, user, state.ingestion.weights, today)])
+        return updated
 
 
 @router.post("/{user_id}/imports/csv/preview", tags=["Ingestion"])

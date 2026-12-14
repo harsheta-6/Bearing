@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!app/
+!app/**
+!config/
+!config/**
+!frontend/
+!frontend/**
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/

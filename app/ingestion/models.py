@@ -81,25 +81,25 @@ class ConfirmationRequest(Contract):
 class OnboardingRequest(Contract):
     consent: bool = Field(strict=True)
     consent_version: NonBlank = Field(max_length=40)
-    nickname: NonBlank = Field(max_length=60)
+    nickname: NonBlank = Field(default="Me", max_length=60)
     dob: CaptureDate
-    period_status: Literal["menstruating", "not_started", "stopped_12_months", "unknown"]
+    period_status: Literal["menstruating", "not_started", "stopped_12_months", "unknown"] | None = None
     last_period_start: CaptureDate | None = None
-    pregnancy_status: Literal["not_pregnant", "pregnant", "breastfeeding", "postpartum", "unknown"]
+    pregnancy_status: Literal["not_pregnant", "pregnant", "breastfeeding", "postpartum", "unknown"] | None = None
     medication_context: list[Literal[
         "none", "unknown", "hormonal_contraception", "hormone_therapy",
         "copper_iud", "recent_hormonal_stop",
-    ]] = Field(default_factory=list, max_length=6)
-    surgery_context: list[Literal["hysterectomy", "oophorectomy"]] = Field(
-        default_factory=list, max_length=2,
+    ]] | None = Field(default=None, max_length=6)
+    surgery_context: list[Literal["hysterectomy", "oophorectomy"]] | None = Field(
+        default=None, max_length=2,
     )
-    condition_context: list[Literal["pcos", "thyroid_condition"]] = Field(
-        default_factory=list, max_length=2,
+    condition_context: list[Literal["pcos", "thyroid_condition"]] | None = Field(
+        default=None, max_length=2,
     )
 
     @model_validator(mode="after")
     def consistent_medication_context(self):
-        values = set(self.medication_context)
+        values = set(self.medication_context or [])
         if len(values) > 1 and values.intersection({"none", "unknown"}):
             raise ValueError("none and unknown are standalone medication declarations")
         return self

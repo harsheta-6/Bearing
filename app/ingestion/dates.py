@@ -10,6 +10,13 @@ MONTHS = {name: i for i, month in enumerate(
     "january february march april may june july august september october november december".split(), 1
 ) for name in (month, month[:3])}
 MONTHS["sept"] = 9
+for spellings in (
+    "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre",
+    "janvier février mars avril mai juin juillet août septembre octobre novembre décembre",
+):
+    MONTHS.update({name: number for number, name in enumerate(spellings.split(), 1)})
+
+YESTERDAY = {"yesterday", "ayer", "hier"}
 WEEKDAYS = "monday tuesday wednesday thursday friday saturday sunday".split()
 
 
@@ -46,7 +53,7 @@ def _read(text, anchor, order):
         return [Reading(datetime.fromisoformat(text).date())]
     if match := re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", text):
         return _calendar(*map(int, match.groups()), anchor)
-    if text == "yesterday":
+    if text in YESTERDAY:
         return [Reading(anchor - timedelta(days=1), 0.9, "relative")]
     if match := re.fullmatch(r"(\d{1,4}) (day|week)s? ago", text):
         delta = int(match[1]) * (7 if match[2] == "week" else 1)
@@ -65,7 +72,7 @@ def _read(text, anchor, order):
         return _calendar(year, b, a, anchor)
 
     text = re.sub(r"(?<=\d)(st|nd|rd|th)\b", "", text)
-    parts = text.replace(",", " ").replace(" of ", " ").split()
+    parts = re.sub(r"\b(?:of|de)\b", " ", text.replace(",", " ")).split()
     if len(parts) not in (2, 3):
         return []
     first, second = parts[:2]
