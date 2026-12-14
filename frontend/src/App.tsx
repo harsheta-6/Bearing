@@ -165,11 +165,13 @@ function Navigation({ route, hasProfile, sampleOnly }: { route: Route; hasProfil
   </nav>;
   if (!sampleOnly && route.kind === "local" && hasProfile) {
     const links = [
-      ["home", "#/local", "Overview"], ["add", "#/local/add/text", "Add data"],
+      ["add", "#/local/add/text", "Add log"], ["timeline", "#/local/timeline", "Saved logs"],
+      ["suggestions", "#/local/suggestions", "This week"], ["profile", "#/local/profile", "Profile"],
     ] as const;
     return <nav className="site-nav" aria-label="Local profile navigation">
       {links.map(([page, href, label]) =>
-        <a key={page} href={href} aria-current={route.page === page ? "page" : undefined}>{label}</a>,
+        <a key={page} href={href} aria-current={(route.page === page || (page === "timeline" && route.page === "home") ||
+          (page === "add" && route.page === "checkin")) ? "page" : undefined}>{label}</a>,
       )}
     </nav>;
   }

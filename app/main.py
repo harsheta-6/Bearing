@@ -56,14 +56,11 @@ def create_app(
         application.state.ingestion = Ingestion(application.state.foundation_config["quality"])
         application.state.today = today
         async def expire_vault():
-            from time import monotonic
-
             was_open = False
             while True:
                 await sleep(1)
                 with vault.lock:
-                    if vault.token is not None and monotonic() >= vault.expires:
-                        vault.clear()
+                    vault.expire_if_idle()
                     is_open = vault.token is not None
                     if was_open and not is_open:
                         application.state.ingestion = Ingestion(application.state.foundation_config["quality"])

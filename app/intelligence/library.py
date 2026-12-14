@@ -1,6 +1,7 @@
 """Source-linked educational material, independent of stage estimation."""
 
 import re
+from collections import defaultdict
 from datetime import date, timedelta
 from typing import Literal
 
@@ -19,9 +20,19 @@ class Myth(Contract):
     checked_at: date
 
 
+class Evidence(Contract):
+    title: str = Field(min_length=1)
+    kind: Literal["Systematic review", "Clinical guideline", "Official guidance", "Nutrition fact sheet"]
+    section: str = Field(min_length=1)
+    finding: str = Field(min_length=1)
+    limitation: str = Field(min_length=1)
+
+
 class Reading(KnowledgeBaseEntry):
     additional_source: HttpUrl | None = None
     matched_because: str | None = None
+    evidence: Evidence | None = None
+    observation_days: list[date] = Field(default_factory=list)
     source_status: Literal["source_checked", "clinician_approved"]
     checked_at: date
     reviewer: str | None = None
@@ -94,24 +105,33 @@ def load_library(data: dict) -> list[Reading]:
     return entries
 
 
-def topics(events, today, age, pcos=False):
-    signals = set()
+def observed_days(events, today) -> dict[str, set[date]]:
+    observations = defaultdict(set)
     for event in events:
         if not today - timedelta(days=27) <= event.event_date <= today:
             continue
         payload = event.payload_json
         if event.type == "flow" and payload["level"] in {"heavy", "very_heavy"}:
-            signals.add("heavy")
+            observations["heavy"].add(event.event_date)
         elif event.type == "symptom":
-            signals.add(payload["name"])
+            observations[payload["name"]].add(event.event_date)
         elif event.type == "checkin":
             answers = payload["answers"]
             if answers.get("stress", 0) >= 4:
-                signals.add("stress")
+                observations["stress"].add(event.event_date)
             if answers.get("sleep", 5) <= 2:
-                signals.add("poor_sleep")
+                observations["poor_sleep"].add(event.event_date)
             if answers.get("energy", 5) <= 2:
-                signals.add("fatigue")
+                observations["fatigue"].add(event.event_date)
+    return observations
+
+
+def topics(events, today, age, pcos=False):
+    return topics_from_observations(observed_days(events, today), age, pcos)
+
+
+def topics_from_observations(observations, age, pcos=False):
+    signals = set(observations)
     if signals & {"tiredness", "fatigue", "dizziness"}:
         signals.add("fatigue")
         if "heavy" in signals:

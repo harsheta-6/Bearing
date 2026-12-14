@@ -1,14 +1,11 @@
-import { CycleStrip } from "../components/CycleStrip";
-import { localIntervals } from "../cycleStrip";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { api, ApiError } from "../api/client";
-import type { CandidateEvent, Confirmation, Timeline, CycleView, CsvPreviewRequest, CsvShape, DateOrder, Preview } from "../api/types";
+import type { CandidateEvent, Confirmation, CsvPreviewRequest, CsvShape, DateOrder, Preview } from "../api/types";
 import { Button, ButtonLink, Disclosure, Icon, Message } from "../components/common";
 import { dateLabel, daysBetween, errorText, eventSummary, eventTypes, inputText, sources, shiftDate, titleCase, todayIso, wordCount } from "../display";
 import { captureMethods } from "../route";
 import type { CaptureMethod } from "../route";
-import { GapCard } from "./GapForm";
 import { normalizeSymptom, ProposalEditor } from "./ProposalEditor";
 
 const fields = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "numeric" }).formatToParts();
@@ -20,14 +17,14 @@ const mappingFields = {
   notes: "Notes", symptom: "Symptom name", severity: "Symptom severity", tags: "Symptom tags", sleep_hours: "Sleep hours",
 };
 
-export function Capture({ method, id, dob, age, onSaved }: {
-  method: CaptureMethod; id: string; dob: string; age: number; onSaved: () => void;
+export function Capture({ method, id, dob, onSaved }: {
+  method: CaptureMethod; id: string; dob: string; onSaved: () => void;
 }) {
   return <div className="capture-page">
     <div className="page-heading"><h1>{method === "text" ? "Add dates or notes" : method === "csv" ? "Import a CSV" : method === "recall" ? "Add an approximate date" : "Log a period start"}</h1></div>
     <section className="capture-content">
       {method === "date" ? <DirectDate id={id} dob={dob} onSaved={onSaved} />
-        : <ImportCapture age={age} key={method} method={method} id={id} dob={dob} onSaved={onSaved} />}
+        : <ImportCapture key={method} method={method} id={id} dob={dob} onSaved={onSaved} />}
     </section>
   </div>;
 }
@@ -159,7 +156,7 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
       {saved && <Message kind="success">{saved}</Message>}
       <div className="button-row"><Button type="submit" disabled={busy}>
           {typing && !date ? (keepNote ? "Keep as note" : busy ? "Checking..." : "Check date") : busy ? "Saving..." : "Save period start"}</Button>
-        {saved && <ButtonLink variant="secondary" href="#/local/timeline">View timeline</ButtonLink>}</div>
+        {saved && <ButtonLink variant="secondary" href="#/local/timeline">View saved logs</ButtonLink>}</div>
     </form>
     <CaptureOptions method="date" />
   </>;
@@ -167,8 +164,8 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
 
 type ImportMethod = Exclude<CaptureMethod, "date">;
 
-function ImportCapture({ method, id, dob, age, onSaved }: {
-  method: ImportMethod; id: string; dob: string; age: number; onSaved: () => void;
+function ImportCapture({ method, id, dob, onSaved }: {
+  method: ImportMethod; id: string; dob: string; onSaved: () => void;
 }) {
   const [csvMode, setCsvMode] = useState<"file" | "paste">("file");
   const [file, setFile] = useState<File>();
@@ -186,8 +183,6 @@ function ImportCapture({ method, id, dob, age, onSaved }: {
   const [mappingRequired, setMappingRequired] = useState(false);
   const [automatic, setAutomatic] = useState(false);
   const [undoable, setUndoable] = useState(false);
-  const [history, setHistory] = useState<{ timeline: Timeline; cycles: CycleView[] }>();
-  const [revision, setRevision] = useState(0);
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState<Preview>();
   const [saved, setSaved] = useState<Confirmation>();
@@ -207,16 +202,6 @@ function ImportCapture({ method, id, dob, age, onSaved }: {
     return () => window.clearTimeout(timer);
   }, [saved]);
 
-  useEffect(() => {
-    if (!saved) return;
-    const controller = new AbortController();
-    Promise.all([api.timeline(id, controller.signal), api.cycles(id, controller.signal)])
-      .then(([timeline, cycles]) => setHistory({ timeline, cycles })).catch(error => {
-      if (!controller.signal.aborted) setError(errorText(error));
-    });
-    return () => controller.abort();
-  }, [id, saved, revision]);
-
   async function undo(edit = false) {
     if (!saved || busy) return;
     setBusy(true);
@@ -230,7 +215,6 @@ function ImportCapture({ method, id, dob, age, onSaved }: {
         setPreview(next);
         setStale(false);
       }
-      setHistory(undefined);
       onSaved();
     } catch (error) {
       setError(errorText(error));
@@ -332,27 +316,15 @@ function ImportCapture({ method, id, dob, age, onSaved }: {
       {automatic && undoable && <Button disabled={busy} variant="secondary" onClick={() => void undo(true)}>Undo and edit</Button>}
       {undoable && <Button disabled={busy} variant="secondary" onClick={() => void undo()}>Undo</Button>}
     </div>
-    {saved.events.length > 0 && <h3>Here’s what I understood</h3>}
-    {saved.events.some(e => e.type === "note" && !e.payload_json.lengths) && <p>I kept these as notes. Find them with timeline search.</p>}
-    <div className="reading-chips">
-      {saved.events.slice(0, 20).map(e => <span key={e.id}>
-        {e.payload_json.lengths ? "Cycle lengths in days" : eventTypes[e.type]} {e.payload_json.undated ? String(e.payload_json.month ?? "") : dateLabel(e.event_date, true)} {eventSummary(e)}
-      </span>)}
-    </div>
-    {saved.events.length > 20 && <p>See all entries on your timeline.</p>}
+    {saved.events.some(event => event.type === "note" && !event.payload_json.lengths) &&
+      <p>Unrecognized text was kept as searchable notes in Saved logs.</p>}
     {error && <Message kind="error">{error}</Message>}
     {notice && <Message>{notice}</Message>}
-    {history && history.timeline.starts.length > 0 && <CycleStrip actions={false} age={age} intervals={localIntervals(history.timeline, history.cycles)} />}
-    <GapCard cycles={history?.cycles ?? []} id={id} onSaved={message => {
-      setNotice(message);
-      onSaved();
-      setRevision(value => value + 1);
-    }} />
     <div className="button-row">
-      <ButtonLink href="#/local/timeline">View timeline</ButtonLink>
+      <ButtonLink href="#/local/timeline">View saved logs</ButtonLink>
       <Button variant="secondary" onClick={() => {
         setSaved(undefined); setFile(undefined); setText(""); setCsvText(""); setNote(""); setEarliest(""); setLatest("");
-        setNotice(""); setError(""); setHistory(undefined); resetMapping();
+        setNotice(""); setError(""); resetMapping();
       }}>Add another {method === "csv" ? "CSV" : method === "text" ? "note" : "date range"}</Button>
     </div>
   </div>;

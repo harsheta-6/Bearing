@@ -45,7 +45,7 @@ Enter a fictional birth date and consent to local storage. Choose **Skip** for a
 
 ## Get suggestions from your logs
 
-Start by creating a profile. In **Overview → Suggestions for your record**, select **Record symptoms or flow**. For a fictional test, save a check-in with heavy flow and tiredness. Return to the overview to see iron-related educational material. A separate profile with a cramps check-in can see movement and heat information. Open **Why this?** to see the observation that matched, the explanation, and the sources.
+Start by creating a profile. Open **Add log → Symptoms and flow**. For a fictional test, save a check-in with heavy flow and tiredness. Open **This week** to see iron-related educational material. A separate profile with a cramps check-in can see movement and heat information. Open **Why this?** to see the matching observations, their recorded dates, and the sources. Eight entries include the source type, section, finding and limits. Selection uses local rules and authored material. It sends no profile records to a model or external service.
 
 With no matching logs or profile context, the section offers general reading and a way to record an observation. Each profile is evaluated independently using its declarations and supported observations from the last 28 days. Pending clinical features remain gated. The source-linked library offers education and self-care information.
 
@@ -62,7 +62,7 @@ On an empty fictional profile, choose **Add your last few periods** and paste th
 2026-04-09
 ```
 
-Choose **Add to timeline**. The strip shows 28, 29 and 41 days followed by **Open** for the April start. Bearing compares 41 days with the prior 28–29 days. The open cycle has no known length until another start is recorded.
+Choose **Add to timeline**, then open **Saved logs**. The strip shows 28, 29 and 41 days followed by **Open** for the April start. Bearing compares 41 days with the prior 28–29 days. The open cycle has no known length until another start is recorded.
 
 Dashed bars show gaps or approximate intervals. The usual range uses up to six previous confirmed cycles. The shaded age band is illustrative and awaits clinical review.
 
@@ -80,8 +80,8 @@ Dashed bars show gaps or approximate intervals. The usual range uses up to six p
    ```
 
 3. Select **Preview import**. On an empty timeline, the duplicate merges. You should see two period starts and a note for the impossible date. Leave the note unchanged for this walkthrough.
-4. Choose **Confirm and save** and use the gap card on the save screen. Under **Yes, a period**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
-5. Return to **Overview** to download the PDF, or open **Profile** to export the full history as JSON.
+4. Choose **Confirm and save** and open the gap card in **Saved logs**. Under **Yes, a period**, enter 1 February 2026 as the missing start. Select **Save missing start**. The 59-day gap becomes two intervals of 31 and 28 days.
+5. Open **Saved logs** to download the PDF, or open **Profile** to export the full history as JSON.
 
 To try a larger file, choose **Upload a file** and select a fictional fixture from the sample data guide. For the mixed-date file, set **CSV options → Date order → Day first**. The [sample data guide](data/synthetic/README.md) explains the file formats and deliberate errors.
 
@@ -96,7 +96,7 @@ around Diwali
 28, 29, 31, 26
 ```
 
-Choose **Review first** to edit the readings. **Add to timeline** saves clear dates immediately and shows **Undo** for ten seconds. Uncertain entries open for review first. A date by itself means a period start. Lengths without dates stay in a separate note and never create starts. Open **Overview → More → Saved dates and notes** and search for “Diwali” to find the original text.
+Choose **Review first** to edit the readings. **Add to timeline** saves clear dates immediately and shows **Undo** for ten seconds. Uncertain entries open for review first. A date by itself means a period start. Lengths without dates stay in a separate note and never create starts. Open **Saved logs** and search for “Diwali” to find the original text.
 
 **Not sure** and **Skip** leave an interval out of calculations and dismiss the question for that date pair. Adding a missing start changes the intervals. Undo removes new entries from the active timeline. The full JSON export retains their history and undo markers.
 

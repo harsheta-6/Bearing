@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { api } from "../api/client";
 import type { CheckinCadence, CheckinModule, CheckinResponse, PromptPreferences, StartBoundary } from "../api/types";
 import { Button, ButtonLink, Disclosure, Message } from "../components/common";
-import { dateLabel, errorText, todayIso, wordCount } from "../display";
+import { errorText, todayIso, wordCount } from "../display";
 
 const symptomLabels: Record<string, string> = {
   cramps: "Cramps", pain: "Pain", tiredness: "Tiredness", dizziness: "Dizziness", acne: "Acne",
@@ -57,7 +57,7 @@ export function Checkin({ id, dob, age, cadence, starts, onSaved }: {
     {saved ? <div className="capture-done">
       <h2 ref={status} tabIndex={-1}>Your check-in is saved</h2>
       <Message kind="success">{wordCount(saved.events.length, "observation")} saved to your local timeline. This is not a clinical assessment.</Message>
-      <div className="button-row"><ButtonLink href="#/local">Back to overview</ButtonLink></div>
+      <div className="button-row"><ButtonLink href="#/local/timeline">View saved logs</ButtonLink></div>
     </div> : <form className="stack-form checkin-form" onSubmit={submit}>
       <label className="form-field">Observation date<input type="date" required min={dob} max={todayIso()} value={day} onInput={event => setDay(event.currentTarget.value)} /></label>
       {cadence !== "daily" && <label className="form-field">What would you like to record?
@@ -81,10 +81,7 @@ export function Checkin({ id, dob, age, cadence, starts, onSaved }: {
           <option value="">Leave unanswered</option><option value="none">No bleeding</option><option value="spotting">Spotting</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option><option value="very_heavy">Very heavy</option>
         </select></label>
       {cadence !== "daily" && <Disclosure title="Review dates">
-        {starts.length ? <ul>
-          {starts.slice(-6).reverse().map(start => <li key={start.date}>{dateLabel(start.date)}
-            {start.date_uncertainty_days > 0 ? " · Approximate date" : ""}</li>)}
-        </ul> : <p>No period dates saved yet.</p>}
+        <a className="text-link" href="#/local/timeline">Open saved logs</a>
         {starts.length > 0 && <label className="choice"><input type="checkbox" checked={reviewed} onChange={event => setReviewed(event.target.checked)} />I’ve checked my saved dates</label>}
       </Disclosure>}
       {error && <Message kind="error">{error}</Message>}

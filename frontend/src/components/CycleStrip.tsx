@@ -27,7 +27,7 @@ export function CycleStrip({ intervals, age, example = false, actions = true }: 
     : <section className="strip-empty">
         <h2>Start with the dates you remember</h2>
         <p>You can paste a few dates or add just one.</p>
-        <ButtonLink href="#/local/add/text">Add your last few periods</ButtonLink>
+        {actions && <ButtonLink href="#/local/add/text">Add your last few periods</ButtonLink>}
       </section>;
 
   const peak = bars.reduce((max, bar) => Math.max(max, bar.days ?? 0), band[1] + 4);

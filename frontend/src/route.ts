@@ -14,7 +14,7 @@ export const captureMethods = [
 ] as const;
 
 export type CaptureMethod = typeof captureMethods[number]["id"];
-export type LocalRoute = { kind: "local"; page: "home" | "timeline" | "profile" | "add" | "checkin"; method: CaptureMethod; cadence: CheckinCadence };
+export type LocalRoute = { kind: "local"; page: "home" | "timeline" | "suggestions" | "profile" | "add" | "checkin"; method: CaptureMethod; cadence: CheckinCadence };
 export type Route =
   | { kind: "welcome" | "setup" }
   | { kind: "example"; scenario: Scenario; page: "home" | "plan" }
@@ -29,7 +29,7 @@ export function readRoute(): Route {
     return { kind: "example", scenario, page: subsection === "plan" ? "plan" : "home" };
   }
   if (kind === "local") {
-    const page = section === "timeline" || section === "profile" || section === "add" || section === "checkin" ? section : "home";
+    const page = section === "timeline" || section === "suggestions" || section === "profile" || section === "add" || section === "checkin" ? section : "home";
     const method = captureMethods.find(({ id }) => id === subsection)?.id ?? "text";
     const cadence = subsection === "daily" || subsection === "monthly" ? subsection : "weekly";
     return { kind: "local", page, method, cadence };

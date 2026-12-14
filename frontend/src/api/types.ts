@@ -199,6 +199,14 @@ export interface Myth {
 
 export interface KnowledgeBaseEntry {
   matched_because?: string | null;
+  observation_days?: string[];
+  evidence?: {
+    title: string;
+    kind: string;
+    section: string;
+    finding: string;
+    limitation: string;
+  } | null;
   myths?: Myth[];
   additional_source?: string | null;
   source_status?: "source_checked" | "clinician_approved";

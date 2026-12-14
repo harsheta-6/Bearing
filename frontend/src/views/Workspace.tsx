@@ -3,7 +3,7 @@ import { localIntervals } from "../cycleStrip";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { CycleView, Profile, Timeline } from "../api/types";
-import { Button, ButtonLink, Disclosure, Message, ScreenStatus } from "../components/common";
+import { Button, ButtonLink, Message, ScreenStatus } from "../components/common";
 import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase } from "../display";
 import type { LocalRoute } from "../route";
 import { ReadingLibrary } from "./Plan";
@@ -22,7 +22,6 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
 }) {
   const [data, setData] = useState<WorkspaceData>();
   const [completing, setCompleting] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
   const { page } = route;
@@ -77,41 +76,41 @@ export function Workspace({ id, route, onMissing, onDeleted }: {
     {error && <div className="refresh-error">
       <Message kind="error">The displayed data could not refresh. {error}</Message><Button variant="secondary" onClick={refresh}>Refresh data</Button>
     </div>}
-    {route.page === "profile" ? <ProfileView profile={profile} onMissing={onMissing} onDeleted={onDeleted} />
-      : blocked ? <ScopeNotice profile={profile}>
-        <div className="button-row"><ButtonLink href="#/local/profile">View my profile</ButtonLink>
-        </div>
-      </ScopeNotice>
-      : route.page === "add" ? <Capture age={profile.age} key={route.method} method={route.method} id={id} dob={profile.user?.dob ?? ""}
-        onSaved={refresh} />
-      : route.page === "checkin" ? <Checkin key={route.cadence} id={id} dob={profile.user?.dob ?? ""} age={profile.age}
-        cadence={route.cadence} starts={timeline?.starts ?? []} onSaved={refresh} />
-      : timeline && cycles && <>
-        <h1 className="sr-only">Your bearing</h1>
-        <CycleStrip intervals={localIntervals(timeline, cycles)} age={profile.age} />
-        <GapCard cycles={cycles} id={id} onSaved={refresh} />
-        {(!knownKinds.has("period_status") || !knownKinds.has("pregnancy_status") || !knownKinds.has("medication")) &&
-          <section className="next-step">
+    {route.page === "profile" ? <>
+        <ProfileView profile={profile} onMissing={onMissing} onDeleted={onDeleted} />
+        {!blocked && (!knownKinds.has("period_status") || !knownKinds.has("pregnancy_status") || !knownKinds.has("medication")) &&
+          <section className="profile-completion">
             <h2>Complete your profile</h2>
             <p>Share optional details to add context to your cycle record.</p>
             <Button variant="secondary" onClick={() => setCompleting(true)}>Add profile details</Button>
           </section>}
-        {route.page === "timeline" && <SavedNotes timeline={timeline} />}
-        {route.page === "home" && <ReadingLibrary key={id + revision} id={id} />}
-        <details className="disclosure" onToggle={event => setMoreOpen(event.currentTarget.open)}>
-          <summary>More</summary>
-          <div className="disclosure-body">
-          <div className="button-row">
-            <a className="text-link" href="#/local/checkin/weekly">Catch up</a>
-            {route.page !== "timeline" && <a className="text-link" href="#/local/timeline">Saved dates and notes</a>}
-            <a className="text-link" href="#/local/profile">Profile</a>
-          </div>
-          {profile.age < 18 && <p className="trusted-adult">A trusted adult can help you talk through changes.</p>}
-          {moreOpen && <PromptCard key={revision} id={id} />}
-          {timeline.events.length > 0 && <BriefCard id={id} />}
-          </div>
-        </details>
-      </>}
+      </>
+      : blocked ? <ScopeNotice profile={profile}>
+        <ButtonLink href="#/local/profile">View my profile</ButtonLink>
+      </ScopeNotice>
+      : route.page === "suggestions" ? <div className="workspace-screen">
+        <div className="page-heading"><h1>This week</h1></div>
+        <ReadingLibrary key={id + revision} id={id} />
+      </div>
+      : route.page === "add" || route.page === "checkin" ? <div className="workspace-screen">
+        <nav className="log-input-nav" aria-label="Choose what to log">
+          <a className="text-link" aria-current={route.page === "add" ? "page" : undefined}
+            href="#/local/add/text">Period dates and notes</a>
+          <a className="text-link" aria-current={route.page === "checkin" ? "page" : undefined}
+            href="#/local/checkin/weekly">Symptoms and flow</a>
+        </nav>
+        {route.page === "add" ? <Capture key={route.method} method={route.method} id={id} dob={profile.user?.dob ?? ""}
+          onSaved={refresh} /> : <Checkin key={route.cadence} id={id} dob={profile.user?.dob ?? ""} age={profile.age}
+          cadence={route.cadence} starts={timeline?.starts ?? []} onSaved={refresh} />}
+      </div>
+      : timeline && cycles && <div className="workspace-screen">
+        <div className="page-heading"><h1>Saved logs</h1></div>
+        <CycleStrip intervals={localIntervals(timeline, cycles)} age={profile.age} actions={false} />
+        <GapCard cycles={cycles} id={id} onSaved={refresh} />
+        <SavedNotes timeline={timeline} />
+        <PromptCard key={revision} id={id} />
+        {timeline.events.length > 0 && <BriefCard id={id} />}
+      </div>}
   </div>;
 }
 
@@ -120,22 +119,23 @@ function SavedNotes({ timeline }: { timeline: Timeline }) {
   const [search, setSearch] = useState("");
   const newest = [...timeline.events].reverse().filter(event =>
     [eventTypes[event.type], eventSummary(event), event.payload_json.month].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
-  return <Disclosure title="Saved dates and notes">
-        <label className="form-field">Search notes and observations
-          <input type="search" value={search} onChange={event => setSearch(event.target.value)} />
-        </label>
-        {!newest.length && <p>No matching observations.</p>}
-        <ol className="timeline-list">
-          {newest.slice(0, visibleEvents).map((event) => <li key={event.id}>
-            {event.payload_json.undated ? <span className="metadata">{String(event.payload_json.month ?? "Date unknown")}</span> :
-            <time dateTime={event.event_date} className="metadata">{dateLabel(event.event_date, true)}</time>}
-            <strong>{event.payload_json.lengths ? "Cycle lengths in days" : eventTypes[event.type]}</strong>
-            <span className="metadata">{sources[event.source]}{event.date_uncertainty_days > 0 ? ` · Approximate date` : ""}</span>
-            {eventSummary(event) && <p>{eventSummary(event)}</p>}
-          </li>)}
-        </ol>
-        {visibleEvents < newest.length && <Button variant="quiet" onClick={() => setVisibleEvents((value) => value + 12)}>Show more observations</Button>}
-  </Disclosure>;
+  return <section className="saved-observations" aria-labelledby="saved-observations-heading">
+    <h2 id="saved-observations-heading">Dates and notes</h2>
+    <label className="form-field">Search notes and observations
+      <input type="search" value={search} onChange={event => setSearch(event.target.value)} />
+    </label>
+    {!newest.length && <p>{timeline.events.length ? "No matching observations." : "No observations saved yet."}</p>}
+    <ol className="timeline-list">
+      {newest.slice(0, visibleEvents).map((event) => <li key={event.id}>
+        {event.payload_json.undated ? <span className="metadata">{String(event.payload_json.month ?? "Date unknown")}</span> :
+        <time dateTime={event.event_date} className="metadata">{dateLabel(event.event_date, true)}</time>}
+        <strong>{event.payload_json.lengths ? "Cycle lengths in days" : eventTypes[event.type]}</strong>
+        <span className="metadata">{sources[event.source]}{event.date_uncertainty_days > 0 ? ` · Approximate date` : ""}</span>
+        {eventSummary(event) && <p>{eventSummary(event)}</p>}
+      </li>)}
+    </ol>
+    {visibleEvents < newest.length && <Button variant="quiet" onClick={() => setVisibleEvents((value) => value + 12)}>Show more observations</Button>}
+  </section>;
 }
 
 const contextNames: Record<string, string> = {

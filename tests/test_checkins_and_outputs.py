@@ -244,6 +244,10 @@ def test_new_profile_suggestions_change_after_dates_and_observations(api):
     assert after_cramps["gentle_period_movement"]["source_citation"] == (
         "https://www.cochrane.org/evidence/CD004142_exercise-dysmenorrhoea"
     )
+    movement = after_cramps["gentle_period_movement"]
+    assert movement["observation_days"] == ["2026-12-08"]
+    assert movement["evidence"]["kind"] == "Systematic review"
+    assert "low certainty" in movement["evidence"]["limitation"]
     assert after_cramps["cramp_help"]["source_citation"] == "https://www.nhs.uk/symptoms/period-pain/"
     assert "iron_pair" not in after_cramps
 
@@ -254,12 +258,32 @@ def test_new_profile_suggestions_change_after_dates_and_observations(api):
     after_heavy_flow = suggestions()
     assert after_heavy_flow["iron_pair"]["source_citation"] == "https://ods.od.nih.gov/factsheets/iron-consumer/"
     assert after_heavy_flow["iron_pair"]["additional_source"] == "https://www.nhs.uk/conditions/heavy-periods/"
+    assert after_heavy_flow["iron_pair"]["observation_days"] == ["2026-12-10"]
     assert "sleep_routine" not in after_heavy_flow
 
     assert client.post(root + "/checkins", json=checkin(
         answers={"sleep": 1}, symptoms=[{"name": "poor_sleep", "severity": 3}],
     )).is_success
     assert suggestions()["sleep_routine"]["source_citation"] == "https://www.cdc.gov/sleep/about/index.html"
+
+
+def test_generic_pain_requires_menstrual_context_for_education(api):
+    client, _ = api
+    root = profile(client)
+
+    def reading():
+        result = client.post(root + "/reading", json={})
+        assert result.is_success
+        return {item["id"]: item for item in result.json()}
+
+    assert client.post(root + "/checkins", json=checkin(
+        symptoms=[{"name": "pain", "severity": 3}],
+    )).is_success
+    assert "cramp_help" not in reading()
+    assert client.post(root + "/events", json={
+        "type": "flow", "event_date": "2026-12-11", "payload_json": {"level": "light"},
+    }).is_success
+    assert reading()["cramp_help"]["observation_days"] == ["2026-12-11"]
 
 
 def test_education_boundaries(api):

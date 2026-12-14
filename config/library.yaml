@@ -9,6 +9,7 @@ sources:
   heavy: https://www.nhs.uk/conditions/heavy-periods/
   miss: https://www.nhs.uk/symptoms/missed-or-late-periods/
   pcos: https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534/
+  pcos_guideline: https://integration.asrm.org/globalassets/_asrm/practice-guidance/practice-guidelines/pdf/recommendations_from_the_2023_int_evidence-based_guideline_on_pcos.pdf#page=12
   sport: https://www.healthychildren.org/english/health-issues/injuries-emergencies/sports-injuries/pages/female-athlete-triad.aspx?form=HealthyChildren
   mood: https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/
   exercise: https://www.cochrane.org/evidence/CD004142_exercise-dysmenorrhoea
@@ -242,12 +243,18 @@ entries:
   title: Choose familiar foods with PCOS
   body: Build balanced meals around foods that suit your culture and budget.
   rationale: Evidence does not favor one particular PCOS diet.
-  source: pcos
+  source: pcos_guideline
   group: adult
   trigger: pcos
   evidence_level: guideline_backed
   review_status: source_checked
   checked_at: '2026-12-13'
+  evidence:
+    title: "International Evidence-based PCOS Guideline (2023)"
+    kind: "Clinical guideline"
+    section: "Recommendation 3.3.1"
+    finding: "The guideline found insufficient evidence that one diet composition works better for PCOS outcomes."
+    limitation: "This guidance applies to people with PCOS. A cycle or symptom log cannot identify PCOS."
 - id: pcos_flex
   category: food
   title: Keep meals flexible
@@ -332,12 +339,18 @@ entries:
   title: Choose movement you enjoy with PCOS
   body: Pick an activity you can repeat, like walking or dancing.
   rationale: No single exercise style has proven best for PCOS.
-  source: pcos
+  source: pcos_guideline
   group: adult
   trigger: pcos
   evidence_level: guideline_backed
   review_status: source_checked
   checked_at: '2026-12-13'
+  evidence:
+    title: "International Evidence-based PCOS Guideline (2023)"
+    kind: "Clinical guideline"
+    section: "Recommendations 3.1 and 3.4"
+    finding: "The guideline supports physical activity as part of PCOS care and encourages activity that fits individual preferences."
+    limitation: "The evidence does not establish one superior type or intensity of exercise for everyone with PCOS."
 - id: pcos_break
   category: movement
   title: Break up long stretches of sitting
@@ -583,6 +596,12 @@ entries:
   evidence_level: general_wellness
   review_status: source_checked
   checked_at: '2026-12-13'
+  evidence:
+    title: "NHS · Menopause and perimenopause self-care"
+    kind: "Official guidance"
+    section: "How to ease hot flushes and night sweats"
+    finding: "The NHS lists a cooler bedroom among practical comfort measures for night sweats."
+    limitation: "This guidance addresses comfort. Night sweats alone do not establish a menopause transition."
 - id: mid_sleep
   category: watch
   title: Keep a consistent wake time
@@ -628,6 +647,12 @@ entries:
   review_status: source_checked
   checked_at: '2026-12-13'
   additional_source: heavy
+  evidence:
+    title: "NIH Office of Dietary Supplements · Iron"
+    kind: "Nutrition fact sheet"
+    section: "What foods provide iron?"
+    finding: "Beans and lentils supply plant iron. Vitamin C in the same meal can improve its absorption."
+    limitation: "The fact sheet explains absorption. It does not establish iron deficiency or recommend an individual dose."
 - id: iron_food
   category: food
   title: Explore iron-rich staples
@@ -705,6 +730,12 @@ entries:
   evidence_level: emerging_evidence
   review_status: source_checked
   checked_at: '2026-12-13'
+  evidence:
+    title: "Cochrane · Exercise for dysmenorrhoea"
+    kind: "Systematic review"
+    section: "Main results / Authors’ conclusions"
+    finding: "Exercise may reduce pain from primary dysmenorrhoea compared with no exercise."
+    limitation: "The review rated this result low certainty. It cannot establish what works for other causes of pelvic pain or the best exercises for an individual."
 - id: active_trip
   category: movement
   title: Make a short trip active
@@ -749,6 +780,12 @@ entries:
   evidence_level: general_wellness
   review_status: source_checked
   checked_at: '2026-12-13'
+  evidence:
+    title: "NHS · Heavy periods"
+    kind: "Official guidance"
+    section: "See a GP if / Tests for heavy periods"
+    finding: "The NHS discusses blood tests for causes and consequences of heavy bleeding, including iron deficiency anaemia."
+    limitation: "The pattern can have different causes. Timing and symptoms in a log cannot establish anaemia."
 - id: cramp_help
   category: watch
   title: Try warmth for cramps
@@ -760,6 +797,12 @@ entries:
   evidence_level: general_wellness
   review_status: source_checked
   checked_at: '2026-12-13'
+  evidence:
+    title: "NHS · Period pain"
+    kind: "Official guidance"
+    section: "How you can ease period pain"
+    finding: "The NHS lists a warm bath and a wrapped heat pad as symptom relief options."
+    limitation: "This is general self-care guidance. Relief from warmth does not identify the cause of pain."
 - id: sleep_routine
   category: watch
   title: Try a quiet bedtime routine
@@ -771,6 +814,12 @@ entries:
   evidence_level: general_wellness
   review_status: source_checked
   checked_at: '2026-12-13'
+  evidence:
+    title: "CDC · About sleep"
+    kind: "Official guidance"
+    section: "Better sleep habits"
+    finding: "The CDC suggests a regular sleep schedule and putting away electronic devices before bedtime."
+    limitation: "These are general sleep habits. Persistent sleep problems can need assessment and a different approach."
 - id: mood_help
   category: watch
   title: Reach out for support

@@ -75,3 +75,23 @@ test("examples use only supplied snapshot intervals", () => {
   assert.match(example.takeaway, /example/);
   assert.doesNotMatch(example.takeaway, /your/i);
 });
+
+
+test("local log entry, history and weekly suggestions resolve independently", async () => {
+  const { readRoute } = await import("../src/route.ts");
+  const originalWindow = globalThis.window;
+  try {
+    for (const [hash, page] of [
+      ["#/local/add/text", "add"],
+      ["#/local/checkin/weekly", "checkin"],
+      ["#/local/timeline", "timeline"],
+      ["#/local/suggestions", "suggestions"],
+    ]) {
+      globalThis.window = { location: { hash } };
+      assert.equal(readRoute().page, page);
+    }
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
+});

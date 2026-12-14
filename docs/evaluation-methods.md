@@ -82,3 +82,13 @@ Spanish and French text previews now cover a small set of exact observation phra
 A fresh-profile API regression imported four dates and verified completed lengths of 28, 29 and 31 days. Dates alone produced no symptom-matched suggestions in that profile. Adding cramps surfaced the Cochrane movement review and NHS heat guidance. Adding heavy flow and tiredness surfaced the NIH iron fact sheet and NHS heavy-period guidance. A poor-sleep check-in surfaced CDC sleep guidance. The focused check-in suite passed all 24 tests. Browser access to the isolated preview was declined, so this test does not cover form interaction, page navigation, or clicking links in the interface.
 
 The standard and vault interfaces open profile setup or the active workspace. The sample-only server retains its separate entry point. Tests run two different fictional local profiles through the reading endpoint. Heavy flow with tiredness selects iron material and includes a matching reason. A cramps check-in in the other profile selects movement material without inheriting the first profile’s result. Source and review labels remain visible in the shared card component. The build and automated checks passed. Browser interaction for this change remains unverified.
+
+### Evidence details and matching
+
+The local reading endpoint pairs recent structured observations with authored content from the library. Eight entries include a source type, source section, finding and limitation. The check-in regression verifies that unrelated pain alone does not match period-pain education and that a same-day bleeding observation can supply menstrual context. It also checks the data behind the rendered movement and iron cards, including the recorded days and the low-certainty finding. Source wording, match criteria and applicability await qualified review.
+
+The production build and automated checks were run. Browser interaction for the new evidence sections remains unverified.
+
+### Separate workspace screens
+
+Add log contains period and note entry plus symptom and flow entry. Saved logs contains the cycle strip, gap review, searchable observations, and the PDF. This week contains the educational suggestions. Existing overview and timeline links reach Saved logs. Browser layout verification remains outstanding.

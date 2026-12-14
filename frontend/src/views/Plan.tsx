@@ -61,10 +61,20 @@ function PlanItem({ item }: { item: KnowledgeBaseEntry }) {
     </p>
     <Disclosure title="Why this?">
       {item.matched_because && <p>{item.matched_because}</p>}
-      <p>{item.rationale}</p>
+      {!!item.observation_days?.length && <p className="metadata">
+        {item.observation_days.length} recorded {item.observation_days.length === 1 ? "day" : "days"}
+        {" · "}{item.observation_days.slice(-4).map(day => dateLabel(day, true)).join(", ")}
+      </p>}
+      {item.evidence ? <div className="evidence-detail">
+        <h4>What the source found</h4>
+        <p>{item.evidence.finding}</p>
+        <h4>Limits of the evidence</h4>
+        <p>{item.evidence.limitation}</p>
+        <p className="metadata">{item.evidence.kind} · {item.evidence.section}</p>
+      </div> : <p>{item.rationale}</p>}
       {item.cautions.map(caution => <p key={caution}>{caution}</p>)}
       {item.checked_at && <p className="metadata">Source checked {dateLabel(item.checked_at)}</p>}
-      <a href={item.source_citation} target="_blank" rel="noopener noreferrer" className="text-link">Read the source on {domain}</a>
+      <a href={item.source_citation} target="_blank" rel="noopener noreferrer" className="text-link">{item.evidence?.title ?? "Read the source on " + domain}</a>
       {item.additional_source && <a href={item.additional_source} className="text-link" target="_blank" rel="noopener noreferrer">
         Additional source · {new URL(item.additional_source).hostname}
       </a>}
@@ -113,15 +123,16 @@ export function ReadingLibrary({ id }: { id: string }) {
   const visible = items?.filter(item => !filter || item.category === filter) ?? [];
   const matched = visible.filter(item => item.matched_because);
   const grouped = (["food", "movement", "watch"] as const).flatMap(category =>
-    matched.filter(item => item.category === category).slice(0, category === "food" ? 3 : category === "movement" ? 2 : 1),
+    matched.filter(item => item.category === category)
+      .sort((left, right) => Number(Boolean(right.evidence)) - Number(Boolean(left.evidence))).slice(0, category === "food" ? 3 : category === "movement" ? 2 : 1),
   );
   const starterReading = matched.length ? [] : visible.slice(0, 3);
   const featured = matched.length ? grouped : starterReading;
   const remaining = visible.filter(item => !featured.includes(item));
-  return <section className="reading-library" aria-label="Health library">
+  return <section className="reading-library weekly-reading" aria-label="Weekly suggestions">
     <h2>Suggestions for your record</h2>
     <p>Source-linked food, movement and wellbeing ideas based on your profile and your last 28 days of logs.</p>
-    <a className="text-link" href="#/local/checkin/weekly">Record symptoms or flow</a>
+
     <Disclosure title="Reading preferences">
     <label className="choice">
       <input type="checkbox" checked={pause} onChange={e => { refresh(); setPause(e.target.checked); }} />

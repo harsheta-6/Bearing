@@ -112,6 +112,11 @@ class Vault:
         self.key = self.salt = self.token = None
         self.expires = 0
 
+    def expire_if_idle(self):
+        with self.lock:
+            if self.token is not None and monotonic() >= self.expires:
+                self.clear()
+
     def unlock(self, password):
         with self.lock:
             now = monotonic()

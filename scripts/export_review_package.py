@@ -23,8 +23,12 @@ def export(output: Path, plan: Path) -> int:
         rows.append([item, kind, wording, source, location, "Awaiting review", "", "", "", "", ""])
 
     for item in load_library(catalog):
+        wording = [item.title, item.body, item.rationale, *item.cautions]
+        if item.evidence:
+            wording.extend((item.evidence.title, item.evidence.section,
+                            item.evidence.finding, item.evidence.limitation))
         add(item.id, "Library entry",
-            " | ".join([item.title, item.body, item.rationale, *item.cautions]),
+            " | ".join(wording),
             " | ".join(str(link) for link in (item.source_citation, item.additional_source) if link),
             "Overview / More / Food, movement and wellbeing; sample / This week")
     meals = sample_meals("hero", config("quality"), exclude_soy=False)
