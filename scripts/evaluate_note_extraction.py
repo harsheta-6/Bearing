@@ -28,7 +28,7 @@ CASES = (
     Case("en", "2026-12-01: period started", {"date": "2026-12-01"}),
     Case("en", "2026-12-02: heavy bleeding", {"date": "2026-12-02", "flow": "heavy"}),
     Case("en", "yesterday: cramps 3/5", {"date": "2026-12-13", "symptom": "cramps", "severity": "3"}),
-    Case("en", "2026-12-04: tired", {"date": "2026-12-04", "symptom": "fatigue"}),
+    Case("en", "10th December 2026: I felt really tired", {"date": "2026-12-10", "symptom": "tiredness"}),
     Case("en", "2026-12-05: slept 6.5 hours", {"date": "2026-12-05", "sleep": "6.5"}),
     Case("en", "2026-12-06: energy 2/5", {"date": "2026-12-06", "energy": "2"}),
     Case("en", "2026-12-07: not heavy bleeding", {}, "negation"),

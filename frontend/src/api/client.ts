@@ -204,6 +204,9 @@ export const api = {
   logEvent(id: string, event: CandidateEvent): Promise<Event> {
     return request(`${profilePath(id)}/events`, json("POST", event));
   },
+  correctEvent(id: string, eventId: string, event: CandidateEvent): Promise<Event> {
+    return request(`${profilePath(id)}/events/${encodeURIComponent(eventId)}/corrections`, json("POST", event));
+  },
   resolveGap(id: string, cycleId: string, body: GapResolutionRequest): Promise<CycleView[]> {
     return request(
       `${profilePath(id)}/cycles/${encodeURIComponent(cycleId)}/resolve`,

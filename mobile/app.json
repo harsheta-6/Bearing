@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Bearing",
+    "slug": "bearing",
+    "version": "0.1.0",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFE8D6",
+    "platforms": ["ios", "android"],
+    "plugins": ["./plugins/withOfflineAndroidRelease.cjs"],
+    "updates": { "enabled": false },
+    "ios": { "bundleIdentifier": "com.bearing.mobile" },
+    "android": {
+      "package": "com.bearing.mobile",
+      "allowBackup": false
+    }
+  }
+}

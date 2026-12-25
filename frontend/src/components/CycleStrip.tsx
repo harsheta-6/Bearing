@@ -87,6 +87,6 @@ export function CycleStrip({ intervals, age, example = false, actions = true }: 
         const target = document.getElementById("possible-missing-period");
         if (target) { event.preventDefault(); target.focus(); target.scrollIntoView(); }
       }}>Review a possible missing period</ButtonLink>
-      : <ButtonLink href="#/local/add/text">Add a period date</ButtonLink>)}
+      : <ButtonLink href="#/local/add/date">Add a period date</ButtonLink>)}
   </section>;
 }

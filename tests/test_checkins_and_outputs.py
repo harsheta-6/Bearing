@@ -331,6 +331,34 @@ def test_dated_sleep_and_energy_notes_preview_before_saving(api, monkeypatch):
     assert client.post(root + "/reading", json={}).is_success
 
 
+def test_ordinal_note_extracts_tiredness_and_saved_period_can_be_corrected(api):
+    client, _ = api
+    root = profile(client)
+    preview = client.post(root + "/imports/text/preview", json={
+        "text": "9th of December 2026\n10th December 2026: I felt really tired; heavy flow; I was not exhausted",
+        "regional_order": "day_first",
+    })
+    assert preview.is_success, preview.text
+    events = [proposal["event"] for proposal in preview.json()["proposed_events"]]
+    assert [event["type"] for event in events] == ["period_start", "symptom", "flow", "note"]
+    assert events[1]["event_date"] == "2026-12-10"
+    assert events[1]["payload_json"] == {"name": "tiredness"}
+    saved = client.post(root + "/imports/confirm", json={
+        "preview_id": preview.json()["id"], "confirmed": True,
+    })
+    assert saved.is_success, saved.text
+    original = next(event for event in saved.json()["events"] if event["type"] == "period_start")
+    corrected = client.post(f"{root}/events/{original['id']}/corrections", json={
+        "type": "period_start", "event_date": "2026-12-08",
+    })
+    assert corrected.is_success, corrected.text
+    starts = client.get(root + "/timeline").json()["starts"]
+    assert [(start["date"], start["from_flow"]) for start in starts] == [
+        ("2026-12-08", False), ("2026-12-10", True),
+    ]
+    assert any(item["id"] == "iron_pair" for item in client.post(root + "/reading", json={}).json())
+
+
 def test_generic_pain_requires_menstrual_context_for_education(api):
     client, _ = api
     root = profile(client)

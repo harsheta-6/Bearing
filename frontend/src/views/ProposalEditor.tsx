@@ -7,9 +7,10 @@ import { daysBetween, eventTypes, inputText, titleCase } from "../display";
 const flowLevels = ["none", "spotting", "light", "medium", "heavy", "very_heavy"];
 const ratings = ["sleep", "energy", "stress", "activity", "sleep_hours"] as const;
 
-export function ProposalEditor({ initial, recalled, minDate, maxDate, onApply, onCancel }: {
+export function ProposalEditor({ initial, recalled, minDate, maxDate, onApply, onCancel, busy = false, submitLabel = "Apply changes" }: {
   initial: CandidateEvent; recalled: boolean; minDate: string; maxDate: string;
   onApply: (updated: CandidateEvent) => void; onCancel: () => void;
+  busy?: boolean; submitLabel?: string;
 }) {
   const original = initial.payload_json ?? {};
   const [kind, setKind] = useState(initial.type);
@@ -70,7 +71,12 @@ export function ProposalEditor({ initial, recalled, minDate, maxDate, onApply, o
       const values = Object.fromEntries(Object.entries(answers).filter(([, value]) => value !== "").map(
         ([key, value]) => [key, Number(value)],
       ));
-      if (!Object.keys(values).length) {
+      if (initial.type === "checkin") {
+        for (const key of ["cadence", "module", "reviewed_dates"]) {
+          if (key in original) payload[key] = original[key];
+        }
+      }
+      if (!Object.keys(values).length && !payload.cadence) {
         setError("Enter at least one check-in value.");
         return;
       }
@@ -127,8 +133,8 @@ export function ProposalEditor({ initial, recalled, minDate, maxDate, onApply, o
     </div>}
     {error && <Message kind="error">{error}</Message>}
     <div className="button-row">
-      <Button type="submit">Apply changes</Button>
-      <Button variant="quiet" onClick={onCancel}>Cancel edit</Button>
+      <Button type="submit" disabled={busy}>{submitLabel}</Button>
+      <Button variant="quiet" onClick={onCancel} disabled={busy}>Cancel edit</Button>
     </div>
   </form>;
 }

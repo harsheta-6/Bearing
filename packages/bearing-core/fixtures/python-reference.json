@@ -1,0 +1,2273 @@
+{
+  "version": 1,
+  "anchor": "2026-12-14",
+  "dates": [
+    {
+      "input": "10th December 2026",
+      "order": "auto",
+      "expected": [
+        {
+          "day": "2026-12-10",
+          "score": 1.0,
+          "kind": "exact",
+          "uncertainty_days": 0
+        }
+      ]
+    },
+    {
+      "input": "03/04/2026",
+      "order": "day_first",
+      "expected": [
+        {
+          "day": "2026-04-03",
+          "score": 0.6,
+          "kind": "ambiguous",
+          "uncertainty_days": 0
+        },
+        {
+          "day": "2026-03-04",
+          "score": 0.4,
+          "kind": "ambiguous",
+          "uncertainty_days": 0
+        }
+      ]
+    },
+    {
+      "input": "03/04/2026",
+      "order": "month_first",
+      "expected": [
+        {
+          "day": "2026-03-04",
+          "score": 0.6,
+          "kind": "ambiguous",
+          "uncertainty_days": 0
+        },
+        {
+          "day": "2026-04-03",
+          "score": 0.4,
+          "kind": "ambiguous",
+          "uncertainty_days": 0
+        }
+      ]
+    },
+    {
+      "input": "mid December",
+      "order": "auto",
+      "expected": [
+        {
+          "day": "2025-12-15",
+          "score": 0.7,
+          "kind": "approximate",
+          "uncertainty_days": 5
+        }
+      ]
+    },
+    {
+      "input": "yesterday",
+      "order": "auto",
+      "expected": [
+        {
+          "day": "2026-12-13",
+          "score": 0.9,
+          "kind": "relative",
+          "uncertainty_days": 0
+        }
+      ]
+    },
+    {
+      "input": "31 February 2026",
+      "order": "auto",
+      "expected": [
+        {
+          "day": "2026-02-28",
+          "score": 0.4,
+          "kind": "repair",
+          "uncertainty_days": 0
+        },
+        {
+          "day": "2026-03-03",
+          "score": 0.3,
+          "kind": "repair",
+          "uncertainty_days": 0
+        }
+      ]
+    },
+    {
+      "input": "10 août 2026",
+      "order": "auto",
+      "expected": [
+        {
+          "day": "2026-08-10",
+          "score": 1.0,
+          "kind": "exact",
+          "uncertainty_days": 0
+        }
+      ]
+    },
+    {
+      "input": "3 de febrero de 2026",
+      "order": "auto",
+      "expected": [
+        {
+          "day": "2026-02-03",
+          "score": 1.0,
+          "kind": "exact",
+          "uncertainty_days": 0
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "input": "2026-12-01: period started",
+      "language": "en",
+      "expected": {
+        "date": [
+          "2026-12-01"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "2026-12-02: heavy bleeding",
+      "language": "en",
+      "expected": {
+        "date": [
+          "2026-12-02"
+        ],
+        "flow": [
+          "heavy"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "yesterday: cramps 3/5",
+      "language": "en",
+      "expected": {
+        "date": [
+          "2026-12-13"
+        ],
+        "symptom": [
+          "cramps"
+        ],
+        "severity": [
+          "3"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "10th December 2026: I felt really tired",
+      "language": "en",
+      "expected": {
+        "date": [
+          "2026-12-10"
+        ],
+        "symptom": [
+          "tiredness"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "2026-12-05: slept 6.5 hours",
+      "language": "en",
+      "expected": {
+        "date": [
+          "2026-12-05"
+        ],
+        "sleep": [
+          "6.5"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "2026-12-06: energy 2/5",
+      "language": "en",
+      "expected": {
+        "date": [
+          "2026-12-06"
+        ],
+        "energy": [
+          "2"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "2026-12-07: not heavy bleeding",
+      "language": "en",
+      "expected": {},
+      "alternatives": []
+    },
+    {
+      "input": "yesterday: no cramps",
+      "language": "en",
+      "expected": {},
+      "alternatives": []
+    },
+    {
+      "input": "2026-12-07: without fatigue",
+      "language": "en",
+      "expected": {},
+      "alternatives": []
+    },
+    {
+      "input": "cramps and felt exhausted",
+      "language": "en",
+      "expected": {},
+      "alternatives": []
+    },
+    {
+      "input": "03/04/2026: period started",
+      "language": "en",
+      "expected": {
+        "date": [
+          "2026-04-03"
+        ]
+      },
+      "alternatives": [
+        "2026-03-04"
+      ]
+    },
+    {
+      "input": "3 de febrero de 2026: empezó mi período",
+      "language": "es",
+      "expected": {
+        "date": [
+          "2026-02-03"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "4 de febrero de 2026: sangrado abundante",
+      "language": "es",
+      "expected": {
+        "date": [
+          "2026-02-04"
+        ],
+        "flow": [
+          "heavy"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "5 de febrero de 2026: dolor de cabeza",
+      "language": "es",
+      "expected": {
+        "date": [
+          "2026-02-05"
+        ],
+        "symptom": [
+          "headache"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "5 de febrero de 2026: sin dolor de cabeza",
+      "language": "es",
+      "expected": {},
+      "alternatives": []
+    },
+    {
+      "input": "hoy estuve bien",
+      "language": "es",
+      "expected": {},
+      "alternatives": []
+    },
+    {
+      "input": "10 août 2026: mes règles ont commencé",
+      "language": "fr",
+      "expected": {
+        "date": [
+          "2026-08-10"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "11 août 2026: saignement abondant",
+      "language": "fr",
+      "expected": {
+        "date": [
+          "2026-08-11"
+        ],
+        "flow": [
+          "heavy"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "12 août 2026: crampes",
+      "language": "fr",
+      "expected": {
+        "date": [
+          "2026-08-12"
+        ],
+        "symptom": [
+          "cramps"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "input": "12 août 2026: pas de crampes",
+      "language": "fr",
+      "expected": {},
+      "alternatives": []
+    },
+    {
+      "input": "fatigue sans date",
+      "language": "fr",
+      "expected": {},
+      "alternatives": []
+    }
+  ],
+  "proposals": [
+    {
+      "input": "28, 30, 29",
+      "expected": [
+        {
+          "event": {
+            "type": "note",
+            "event_date": "2026-12-14",
+            "date_uncertainty_days": 0,
+            "payload_json": {
+              "text": "28, 30, 29",
+              "undated": true,
+              "lengths": [
+                28,
+                30,
+                29
+              ]
+            }
+          },
+          "hint": "lengths",
+          "alternatives": []
+        }
+      ]
+    },
+    {
+      "input": "1 Aug, 29 Aug",
+      "expected": [
+        {
+          "event": {
+            "type": "period_start",
+            "event_date": "2026-08-01",
+            "date_uncertainty_days": 0,
+            "payload_json": {}
+          },
+          "hint": "exact",
+          "alternatives": []
+        },
+        {
+          "event": {
+            "type": "period_start",
+            "event_date": "2026-08-29",
+            "date_uncertainty_days": 0,
+            "payload_json": {}
+          },
+          "hint": "exact",
+          "alternatives": []
+        }
+      ]
+    },
+    {
+      "input": "My period 4 days heavy, cramps bad",
+      "expected": [
+        {
+          "event": {
+            "type": "period_start",
+            "event_date": "2026-12-14",
+            "date_uncertainty_days": 0,
+            "payload_json": {
+              "duration_days": 4
+            }
+          },
+          "hint": "assumed",
+          "alternatives": []
+        },
+        {
+          "event": {
+            "type": "flow",
+            "event_date": "2026-12-14",
+            "date_uncertainty_days": 0,
+            "payload_json": {
+              "level": "heavy"
+            }
+          },
+          "hint": "assumed",
+          "alternatives": []
+        },
+        {
+          "event": {
+            "type": "symptom",
+            "event_date": "2026-12-14",
+            "date_uncertainty_days": 0,
+            "payload_json": {
+              "name": "cramps",
+              "severity": 5
+            }
+          },
+          "hint": "assumed",
+          "alternatives": []
+        }
+      ]
+    },
+    {
+      "input": "mid December",
+      "expected": [
+        {
+          "event": {
+            "type": "period_start",
+            "event_date": "2025-12-15",
+            "date_uncertainty_days": 5,
+            "payload_json": {
+              "earliest_date": "2025-12-10",
+              "latest_date": "2025-12-20"
+            }
+          },
+          "hint": "approximate",
+          "alternatives": []
+        }
+      ]
+    },
+    {
+      "input": "2026-12-10: period started; heavy flow; I felt really tired",
+      "expected": [
+        {
+          "event": {
+            "type": "period_start",
+            "event_date": "2026-12-10",
+            "date_uncertainty_days": 0,
+            "payload_json": {}
+          },
+          "hint": "exact",
+          "alternatives": []
+        },
+        {
+          "event": {
+            "type": "flow",
+            "event_date": "2026-12-10",
+            "date_uncertainty_days": 0,
+            "payload_json": {
+              "level": "heavy"
+            }
+          },
+          "hint": "exact",
+          "alternatives": []
+        },
+        {
+          "event": {
+            "type": "symptom",
+            "event_date": "2026-12-10",
+            "date_uncertainty_days": 0,
+            "payload_json": {
+              "name": "tiredness"
+            }
+          },
+          "hint": "exact",
+          "alternatives": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "events": [
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-01",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "flow",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "level": "heavy"
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "tiredness",
+            "severity": 3
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        }
+      ],
+      "gap_threshold": 45,
+      "resolved": [],
+      "expected_starts": [
+        {
+          "date": "2026-09-01",
+          "anchor_event_id": "00000000-0000-0000-0000-000000000002",
+          "event_ids": [
+            "00000000-0000-0000-0000-000000000002"
+          ],
+          "from_flow": false,
+          "sources": [
+            "logged_late"
+          ],
+          "quality_weight": 1.0,
+          "date_uncertainty_days": 0
+        },
+        {
+          "date": "2026-09-30",
+          "anchor_event_id": "00000000-0000-0000-0000-000000000003",
+          "event_ids": [
+            "00000000-0000-0000-0000-000000000003"
+          ],
+          "from_flow": false,
+          "sources": [
+            "logged_late"
+          ],
+          "quality_weight": 1.0,
+          "date_uncertainty_days": 0
+        },
+        {
+          "date": "2026-12-10",
+          "anchor_event_id": "00000000-0000-0000-0000-000000000004",
+          "event_ids": [
+            "00000000-0000-0000-0000-000000000004",
+            "00000000-0000-0000-0000-000000000005"
+          ],
+          "from_flow": false,
+          "sources": [
+            "logged_late"
+          ],
+          "quality_weight": 1.0,
+          "date_uncertainty_days": 0
+        }
+      ],
+      "expected_cycles": [
+        {
+          "id": "a3153711-603a-5c69-aa9d-ee5c8bacb92a",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "start_event_id": "00000000-0000-0000-0000-000000000002",
+          "next_start_event_id": "00000000-0000-0000-0000-000000000003",
+          "start_date": "2026-09-01",
+          "next_start_date": "2026-09-30",
+          "length_days": 29,
+          "period_days": null,
+          "quality_weight": 1.0,
+          "gap_status": "confirmed",
+          "answered_unknown": false,
+          "eligible": true,
+          "flags": []
+        },
+        {
+          "id": "95a0158b-cd95-5f45-a345-ed2d574c023b",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "start_event_id": "00000000-0000-0000-0000-000000000003",
+          "next_start_event_id": "00000000-0000-0000-0000-000000000004",
+          "start_date": "2026-09-30",
+          "next_start_date": "2026-12-10",
+          "length_days": 71,
+          "period_days": null,
+          "quality_weight": 1.0,
+          "gap_status": "unconfirmed",
+          "answered_unknown": false,
+          "eligible": false,
+          "flags": [
+            "long_interval"
+          ]
+        }
+      ]
+    },
+    {
+      "events": [
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-01",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "flow",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "level": "heavy"
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "tiredness",
+            "severity": 3
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        }
+      ],
+      "gap_threshold": 45,
+      "resolved": [
+        [
+          "2026-09-30",
+          "2026-12-10"
+        ]
+      ],
+      "expected_starts": [
+        {
+          "date": "2026-09-01",
+          "anchor_event_id": "00000000-0000-0000-0000-000000000002",
+          "event_ids": [
+            "00000000-0000-0000-0000-000000000002"
+          ],
+          "from_flow": false,
+          "sources": [
+            "logged_late"
+          ],
+          "quality_weight": 1.0,
+          "date_uncertainty_days": 0
+        },
+        {
+          "date": "2026-09-30",
+          "anchor_event_id": "00000000-0000-0000-0000-000000000003",
+          "event_ids": [
+            "00000000-0000-0000-0000-000000000003"
+          ],
+          "from_flow": false,
+          "sources": [
+            "logged_late"
+          ],
+          "quality_weight": 1.0,
+          "date_uncertainty_days": 0
+        },
+        {
+          "date": "2026-12-10",
+          "anchor_event_id": "00000000-0000-0000-0000-000000000004",
+          "event_ids": [
+            "00000000-0000-0000-0000-000000000004",
+            "00000000-0000-0000-0000-000000000005"
+          ],
+          "from_flow": false,
+          "sources": [
+            "logged_late"
+          ],
+          "quality_weight": 1.0,
+          "date_uncertainty_days": 0
+        }
+      ],
+      "expected_cycles": [
+        {
+          "id": "a3153711-603a-5c69-aa9d-ee5c8bacb92a",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "start_event_id": "00000000-0000-0000-0000-000000000002",
+          "next_start_event_id": "00000000-0000-0000-0000-000000000003",
+          "start_date": "2026-09-01",
+          "next_start_date": "2026-09-30",
+          "length_days": 29,
+          "period_days": null,
+          "quality_weight": 1.0,
+          "gap_status": "confirmed",
+          "answered_unknown": false,
+          "eligible": true,
+          "flags": []
+        },
+        {
+          "id": "95a0158b-cd95-5f45-a345-ed2d574c023b",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "start_event_id": "00000000-0000-0000-0000-000000000003",
+          "next_start_event_id": "00000000-0000-0000-0000-000000000004",
+          "start_date": "2026-09-30",
+          "next_start_date": "2026-12-10",
+          "length_days": 71,
+          "period_days": null,
+          "quality_weight": 1.0,
+          "gap_status": "skipped_confirmed",
+          "answered_unknown": false,
+          "eligible": true,
+          "flags": [
+            "long_interval"
+          ]
+        }
+      ]
+    }
+  ],
+  "reading": [
+    {
+      "events": [
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-01",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "flow",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "level": "heavy"
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "tiredness",
+            "severity": 3
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        }
+      ],
+      "age": 16,
+      "diet": "vegan",
+      "gap_threshold": 45,
+      "expected": [
+        {
+          "id": "iron_pair",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged heavy flow and tiredness, low energy or dizziness within the same 28-day window.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            },
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": "Heavy flow and tiredness, low energy or dizziness were logged together on 1 day."
+        },
+        {
+          "id": "heavy_help",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged heavy flow and tiredness, low energy or dizziness within the same 28-day window.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            },
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": "Heavy flow and tiredness, low energy or dizziness were logged together on 1 day."
+        },
+        {
+          "id": "school_iron",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in the last 28 days.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": null
+        },
+        {
+          "id": "teen_help",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in the last 28 days.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": null
+        },
+        {
+          "id": "iron_food",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in the last 28 days.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": null
+        },
+        {
+          "id": "breakfast",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged tiredness, low energy or dizziness in the last 28 days.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": null
+        },
+        {
+          "id": "teen_calcium",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "teen_water",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "teen_energy",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "teen_minutes",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "teen_game",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "teen_bone",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "water",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "variety",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "wholegrain",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "pulses",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "fruit",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "active_trip",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "active_break",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "sleep_space",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        }
+      ]
+    },
+    {
+      "events": [
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-01",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "flow",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "level": "heavy"
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "tiredness",
+            "severity": 3
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        }
+      ],
+      "age": 34,
+      "diet": "omnivore",
+      "gap_threshold": 45,
+      "expected": [
+        {
+          "id": "iron_pair",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged heavy flow and tiredness, low energy or dizziness within the same 28-day window.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            },
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": "Heavy flow and tiredness, low energy or dizziness were logged together on 1 day."
+        },
+        {
+          "id": "heavy_help",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged heavy flow and tiredness, low energy or dizziness within the same 28-day window.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            },
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": "Heavy flow and tiredness, low energy or dizziness were logged together on 1 day."
+        },
+        {
+          "id": "adult_iron",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in the last 28 days.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": null
+        },
+        {
+          "id": "iron_food",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in the last 28 days.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": null
+        },
+        {
+          "id": "adult_calcium",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "adult_protein",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "adult_fish",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "adult_walk",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "water",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "variety",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "wholegrain",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "pulses",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "fruit",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "active_trip",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "active_break",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "sleep_space",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        }
+      ]
+    },
+    {
+      "events": [
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-01",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000004",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000005",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "flow",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "level": "heavy"
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000006",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-12-10",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "tiredness",
+            "severity": 3
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        }
+      ],
+      "age": 34,
+      "diet": "vegan",
+      "gap_threshold": 45,
+      "expected": [
+        {
+          "id": "iron_pair",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged heavy flow and tiredness, low energy or dizziness within the same 28-day window.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            },
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": "Heavy flow and tiredness, low energy or dizziness were logged together on 1 day."
+        },
+        {
+          "id": "heavy_help",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged heavy flow and tiredness, low energy or dizziness within the same 28-day window.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            },
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": "Heavy flow and tiredness, low energy or dizziness were logged together on 1 day."
+        },
+        {
+          "id": "adult_iron",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in the last 28 days.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": null
+        },
+        {
+          "id": "iron_food",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in the last 28 days.",
+          "observation_days": [
+            "2026-12-10"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-12-10"
+              ]
+            }
+          ],
+          "timing_note": null
+        },
+        {
+          "id": "adult_calcium",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "adult_protein",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "adult_walk",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "water",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "variety",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "wholegrain",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "pulses",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "fruit",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "active_trip",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "active_break",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "sleep_space",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        }
+      ]
+    },
+    {
+      "events": [
+        {
+          "id": "00000000-0000-0000-0000-00000000000a",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-07-01",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000b",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-07-31",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000c",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-08-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000d",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-09-29",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-00000000000e",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "period_start",
+          "event_date": "2026-10-29",
+          "date_uncertainty_days": 0,
+          "payload_json": {},
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000014",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "flow",
+          "event_date": "2026-08-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "level": "heavy"
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000016",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-08-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "tiredness",
+            "severity": 3
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000018",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-08-30",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "cramps",
+            "severity": 4
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000015",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "flow",
+          "event_date": "2026-09-29",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "level": "heavy"
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000017",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-09-29",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "tiredness",
+            "severity": 3
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000019",
+          "user_id": "00000000-0000-0000-0000-000000000001",
+          "type": "symptom",
+          "event_date": "2026-09-29",
+          "date_uncertainty_days": 0,
+          "payload_json": {
+            "name": "cramps",
+            "severity": 4
+          },
+          "source": "logged_late",
+          "quality_weight": 1.0,
+          "batch_id": null,
+          "supersedes_id": null,
+          "recorded_at": "2026-12-14T00:00:00Z"
+        }
+      ],
+      "age": 42,
+      "diet": "vegetarian",
+      "gap_threshold": 45,
+      "expected": [
+        {
+          "id": "iron_pair",
+          "enabled": false,
+          "history_note": "Your latest completed cycle was 30 days. Your previous comparable cycles ranged from 30 to 30 days.",
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged heavy flow and tiredness or dizziness in 2 of 3 comparable recent cycles.",
+          "observation_days": [
+            "2026-08-30",
+            "2026-09-29"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            },
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            }
+          ],
+          "timing_note": "Dates show when you logged symptoms. They cannot establish a cause."
+        },
+        {
+          "id": "heavy_help",
+          "enabled": false,
+          "history_note": "Your latest completed cycle was 30 days. Your previous comparable cycles ranged from 30 to 30 days.",
+          "observation_note": "Tiredness reached 3 out of 5 in the matched entries.",
+          "matched_because": "You logged heavy flow and tiredness or dizziness in 2 of 3 comparable recent cycles.",
+          "observation_days": [
+            "2026-08-30",
+            "2026-09-29"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            },
+            {
+              "label": "Tiredness",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            }
+          ],
+          "timing_note": "Dates show when you logged symptoms. They cannot establish a cause."
+        },
+        {
+          "id": "gentle_period_movement",
+          "enabled": false,
+          "history_note": "Your latest completed cycle was 30 days. Your previous comparable cycles ranged from 30 to 30 days.",
+          "observation_note": "Pain and cramps reached 4 out of 5 in the matched entries.",
+          "matched_because": "You logged cramps on cycle day(s) 1 in more than one recent cycle.",
+          "observation_days": [
+            "2026-08-30",
+            "2026-09-29"
+          ],
+          "observation_groups": [
+            {
+              "label": "Cramps or pain recorded with flow",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            }
+          ],
+          "timing_note": "Dates show when you logged symptoms. They cannot establish a cause."
+        },
+        {
+          "id": "pain_swim",
+          "enabled": false,
+          "history_note": "Your latest completed cycle was 30 days. Your previous comparable cycles ranged from 30 to 30 days.",
+          "observation_note": "Pain and cramps reached 4 out of 5 in the matched entries.",
+          "matched_because": "You logged cramps on cycle day(s) 1 in more than one recent cycle.",
+          "observation_days": [
+            "2026-08-30",
+            "2026-09-29"
+          ],
+          "observation_groups": [
+            {
+              "label": "Cramps or pain recorded with flow",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            }
+          ],
+          "timing_note": "Dates show when you logged symptoms. They cannot establish a cause."
+        },
+        {
+          "id": "adult_heat",
+          "enabled": false,
+          "history_note": "Your latest completed cycle was 30 days. Your previous comparable cycles ranged from 30 to 30 days.",
+          "observation_note": "Pain and cramps reached 4 out of 5 in the matched entries.",
+          "matched_because": "You logged cramps on cycle day(s) 1 in more than one recent cycle.",
+          "observation_days": [
+            "2026-08-30",
+            "2026-09-29"
+          ],
+          "observation_groups": [
+            {
+              "label": "Cramps or pain recorded with flow",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            }
+          ],
+          "timing_note": "Dates show when you logged symptoms. They cannot establish a cause."
+        },
+        {
+          "id": "cramp_help",
+          "enabled": false,
+          "history_note": "Your latest completed cycle was 30 days. Your previous comparable cycles ranged from 30 to 30 days.",
+          "observation_note": "Pain and cramps reached 4 out of 5 in the matched entries.",
+          "matched_because": "You logged cramps on cycle day(s) 1 in more than one recent cycle.",
+          "observation_days": [
+            "2026-08-30",
+            "2026-09-29"
+          ],
+          "observation_groups": [
+            {
+              "label": "Cramps or pain recorded with flow",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            }
+          ],
+          "timing_note": "Dates show when you logged symptoms. They cannot establish a cause."
+        },
+        {
+          "id": "adult_iron",
+          "enabled": false,
+          "history_note": "Your latest completed cycle was 30 days. Your previous comparable cycles ranged from 30 to 30 days.",
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in 2 of 3 comparable recent cycles.",
+          "observation_days": [
+            "2026-08-30",
+            "2026-09-29"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            }
+          ],
+          "timing_note": "Dates show when you logged symptoms. They cannot establish a cause."
+        },
+        {
+          "id": "iron_food",
+          "enabled": false,
+          "history_note": "Your latest completed cycle was 30 days. Your previous comparable cycles ranged from 30 to 30 days.",
+          "observation_note": null,
+          "matched_because": "You logged heavy flow in 2 of 3 comparable recent cycles.",
+          "observation_days": [
+            "2026-08-30",
+            "2026-09-29"
+          ],
+          "observation_groups": [
+            {
+              "label": "Heavy flow",
+              "dates": [
+                "2026-08-30",
+                "2026-09-29"
+              ]
+            }
+          ],
+          "timing_note": "Dates show when you logged symptoms. They cannot establish a cause."
+        },
+        {
+          "id": "regular_strength",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "This topic matches the age range in your profile.",
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "bone_tofu",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "This topic matches the age range in your profile.",
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "bone_d",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "This topic matches the age range in your profile.",
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "bone_protein",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "This topic matches the age range in your profile.",
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "bone_dairy",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "This topic matches the age range in your profile.",
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "bone_mushroom",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "This topic matches the age range in your profile.",
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "mid_walk",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": "This topic matches the age range in your profile.",
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "adult_calcium",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "adult_protein",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "adult_walk",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "heart_oil",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "heart_grain",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "mid_heart",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "mid_rest",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "water",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "variety",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "wholegrain",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "pulses",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "fruit",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "active_trip",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "active_break",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        },
+        {
+          "id": "sleep_space",
+          "enabled": false,
+          "history_note": null,
+          "observation_note": null,
+          "matched_because": null,
+          "observation_days": [],
+          "observation_groups": [],
+          "timing_note": null
+        }
+      ]
+    }
+  ]
+}

@@ -434,6 +434,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-ink); wi
 .saved-observations .form-field { margin-block: 16px; max-width: 28rem; }
 .saved-observations .timeline-list { margin: 16px 0 0; }
 .saved-observations .timeline-list li { display: grid; gap: 4px; padding-block: 16px; }
+.saved-observations .timeline-list li > .button { justify-self: start; margin-top: 4px; }
 .saved-observations .timeline-list p { margin: 0; }
 .reading-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px; }
 .reading-tabs button {

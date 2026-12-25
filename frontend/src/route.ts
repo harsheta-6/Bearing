@@ -7,9 +7,9 @@ export const scenarios: [Scenario, string][] = [
 ];
 
 export const captureMethods = [
-  { id: "date", label: "Single date", icon: "calendar" },
+  { id: "date", label: "Period start", icon: "calendar" },
   { id: "csv", label: "Import CSV", icon: "file" },
-  { id: "text", label: "Text note", icon: "text" },
+  { id: "text", label: "Write a note", icon: "text" },
   { id: "recall", label: "Remembered date", icon: "calendar" },
 ] as const;
 
@@ -30,7 +30,7 @@ export function readRoute(): Route {
   }
   if (kind === "local") {
     const page = section === "timeline" || section === "suggestions" || section === "profile" || section === "add" || section === "checkin" ? section : "home";
-    const method = captureMethods.find(({ id }) => id === subsection)?.id ?? "text";
+    const method = captureMethods.find(({ id }) => id === subsection)?.id ?? "date";
     const cadence = subsection === "daily" || subsection === "monthly" ? subsection : "weekly";
     return { kind: "local", page, method, cadence };
   }

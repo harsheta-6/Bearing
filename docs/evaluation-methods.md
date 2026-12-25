@@ -91,6 +91,8 @@ The production build and automated checks were run. Browser interaction for the 
 
 ### Separate workspace screens
 
+An API regression covers ordinal dates, colloquial tiredness, negated text, and correction of a saved period start. It checks that a separate start inferred from flow retains its own provenance. Browser interaction with the saved-entry editor remains unverified.
+
 Add log contains period and note entry plus symptom and flow entry. Saved logs contains the cycle strip, gap review, searchable observations, and the PDF. This week contains the educational suggestions. Existing overview and timeline links reach Saved logs. Browser layout verification remains outstanding.
 
 ## Education matching and privacy checks

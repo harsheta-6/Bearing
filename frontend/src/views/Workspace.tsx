@@ -2,9 +2,9 @@ import { CycleStrip } from "../components/CycleStrip";
 import { localIntervals } from "../cycleStrip";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
-import type { CycleView, Profile, Timeline } from "../api/types";
+import type { CandidateEvent, CycleView, Profile, Timeline } from "../api/types";
 import { Button, ButtonLink, Message, ScreenStatus } from "../components/common";
-import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase } from "../display";
+import { dateLabel, errorText, eventSummary, eventTypes, scopeMessages, sources, titleCase, todayIso } from "../display";
 import type { LocalRoute } from "../route";
 import { ReadingLibrary } from "./Plan";
 import { Onboarding } from "./Onboarding";
@@ -14,6 +14,7 @@ import { Checkin } from "./Checkin";
 import { BriefCard, PromptCard } from "./DecisionOutputs";
 import { ScopeNotice } from "./Overview";
 import { PrivacyControls } from "./PrivacyControls";
+import { ProposalEditor } from "./ProposalEditor";
 
 type WorkspaceData = { profile: Profile; timeline?: Timeline; cycles?: CycleView[] };
 
@@ -95,7 +96,7 @@ export function Workspace({ id, route, vault, onMissing, onDeleted }: {
       : route.page === "add" || route.page === "checkin" ? <div className="workspace-screen">
         <nav className="log-input-nav" aria-label="Choose what to log">
           <a className="text-link" aria-current={route.page === "add" ? "page" : undefined}
-            href="#/local/add/text">Period dates and notes</a>
+            href="#/local/add/date">Period dates and notes</a>
           <a className="text-link" aria-current={route.page === "checkin" ? "page" : undefined}
             href="#/local/checkin/weekly">Symptoms and flow</a>
         </nav>
@@ -107,16 +108,38 @@ export function Workspace({ id, route, vault, onMissing, onDeleted }: {
         <div className="page-heading"><h1>Saved logs</h1></div>
         <CycleStrip intervals={localIntervals(timeline, cycles)} age={profile.age} actions={false} />
         <GapCard cycles={cycles} id={id} onSaved={refresh} />
-        <SavedNotes timeline={timeline} />
+        <SavedNotes timeline={timeline} id={id} dob={profile.user?.dob ?? ""} onSaved={refresh} />
         <PromptCard key={revision} id={id} />
         {timeline.events.length > 0 && <BriefCard id={id} />}
       </div>}
   </div>;
 }
 
-function SavedNotes({ timeline }: { timeline: Timeline }) {
+function SavedNotes({ timeline, id, dob, onSaved }: {
+  timeline: Timeline; id: string; dob: string; onSaved: () => void;
+}) {
   const [visibleEvents, setVisibleEvents] = useState(12);
   const [search, setSearch] = useState("");
+  const [editing, setEditing] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [notice, setNotice] = useState("");
+  const inferredStarts = new Set(timeline.starts.filter(start => start.from_flow).map(start => start.anchor_event_id));
+  async function saveEdit(eventId: string, updated: CandidateEvent) {
+    if (busy) return;
+    setBusy(true);
+    setEditError("");
+    try {
+      await api.correctEvent(id, eventId, updated);
+      setEditing("");
+      setNotice("Changes saved.");
+      onSaved();
+    } catch (reason) {
+      setEditError(errorText(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
   const newest = [...timeline.events].reverse().filter(event =>
     [eventTypes[event.type], eventSummary(event), event.payload_json.month].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   return <section className="saved-observations" aria-labelledby="saved-observations-heading">
@@ -125,13 +148,25 @@ function SavedNotes({ timeline }: { timeline: Timeline }) {
       <input type="search" value={search} onChange={event => setSearch(event.target.value)} />
     </label>
     {!newest.length && <p>{timeline.events.length ? "No matching observations." : "No observations saved yet."}</p>}
+    {notice && <Message>{notice}</Message>}
     <ol className="timeline-list">
       {newest.slice(0, visibleEvents).map((event) => <li key={event.id}>
         {event.payload_json.undated ? <span className="metadata">{String(event.payload_json.month ?? "Date unknown")}</span> :
         <time dateTime={event.event_date} className="metadata">{dateLabel(event.event_date, true)}</time>}
         <strong>{event.payload_json.lengths ? "Cycle lengths in days" : eventTypes[event.type]}</strong>
         <span className="metadata">{sources[event.source]}{event.date_uncertainty_days > 0 ? ` · Approximate date` : ""}</span>
+        {inferredStarts.has(event.id) && <span className="metadata">Period start inferred from this flow entry</span>}
         {eventSummary(event) && <p>{eventSummary(event)}</p>}
+        {editing === event.id ? <>
+          <ProposalEditor key={event.id} initial={event} recalled={event.source === "recalled"}
+            minDate={dob} maxDate={todayIso()} busy={busy} submitLabel="Save changes"
+            onApply={updated => void saveEdit(event.id, updated)} onCancel={() => setEditing("")} />
+          {editError && <Message kind="error">{editError}</Message>}
+        </> : <Button variant="secondary" disabled={busy} onClick={() => {
+          setNotice("");
+          setEditError("");
+          setEditing(event.id);
+        }}>Edit</Button>}
       </li>)}
     </ol>
     {visibleEvents < newest.length && <Button variant="quiet" onClick={() => setVisibleEvents((value) => value + 12)}>Show more observations</Button>}

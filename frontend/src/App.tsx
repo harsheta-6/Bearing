@@ -165,7 +165,7 @@ function Navigation({ route, hasProfile, sampleOnly }: { route: Route; hasProfil
   </nav>;
   if (!sampleOnly && route.kind === "local" && hasProfile) {
     const links = [
-      ["add", "#/local/add/text", "Add log"], ["timeline", "#/local/timeline", "Saved logs"],
+      ["add", "#/local/add/date", "Add log"], ["timeline", "#/local/timeline", "Saved logs"],
       ["suggestions", "#/local/suggestions", "This week"], ["profile", "#/local/profile", "Profile"],
     ] as const;
     return <nav className="site-nav" aria-label="Local profile navigation">
@@ -222,7 +222,7 @@ function Example({ route, localHref }: { route: Extract<Route, { kind: "example"
           {localHref && scenario === "reproductive_pcos" && <Disclosure title="Try the same kind of import">
             <p>Paste these fictional lines into Add data in your local workspace.</p>
             <pre>{"Jan 1, Mar 1\n31 Feb\ncramps after exams"}</pre>
-            <ButtonLink variant="secondary" href={localHref === "#/local" ? "#/local/add/text" : localHref}>Open my workspace</ButtonLink>
+            <ButtonLink variant="secondary" href={localHref === "#/local" ? "#/local/add/date" : localHref}>Open my workspace</ButtonLink>
           </Disclosure>}
           <BriefCard run={current.run} />
         </>)}

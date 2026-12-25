@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { FormEvent } from "react";
 import { api, ApiError } from "../api/client";
 import type { CandidateEvent, Confirmation, CsvPreviewRequest, CsvShape, DateOrder, Preview } from "../api/types";
 import { Button, ButtonLink, Disclosure, Icon, Message } from "../components/common";
@@ -22,6 +22,7 @@ export function Capture({ method, id, dob, onSaved }: {
 }) {
   return <div className="capture-page">
     <div className="page-heading"><h1>{method === "text" ? "Add dates or notes" : method === "csv" ? "Import a CSV" : method === "recall" ? "Add an approximate date" : "Log a period start"}</h1></div>
+    <CaptureOptions method={method} />
     <section className="capture-content">
       {method === "date" ? <DirectDate id={id} dob={dob} onSaved={onSaved} />
         : <ImportCapture key={method} method={method} id={id} dob={dob} onSaved={onSaved} />}
@@ -29,14 +30,15 @@ export function Capture({ method, id, dob, onSaved }: {
   </div>;
 }
 
-function CaptureOptions({ method, children }: { method: CaptureMethod; children?: ReactNode }) {
-  return <Disclosure title="More">
+function CaptureOptions({ method }: { method: CaptureMethod }) {
+  return <>
     <nav className="capture-nav" aria-label="Ways to add data">
-      {captureMethods.filter(option => option.id !== method).map(({ id, label, icon }) =>
-        <a href={`#/local/add/${id}`} key={id}><Icon name={icon} />{label}</a>)}
+      {captureMethods.map(({ id, label, icon }) =>
+        <a href={`#/local/add/${id}`} key={id} aria-current={id === method ? "page" : undefined}>
+          <Icon name={icon} />{label}
+        </a>)}
     </nav>
-    {children}
-  </Disclosure>;
+  </>;
 }
 
 function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: () => void }) {
@@ -120,9 +122,7 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
       setBusy(false);
     }
   }
-  return <>
-
-    <form className="stack-form capture-form" onSubmit={submit}>
+  return <form className="stack-form capture-form" onSubmit={submit}>
       <div className="button-row">
         <Button variant="secondary" disabled={busy} onClick={() => { resetReading(); setTyping(!typing); }}>
           {typing ? "Use calendar" : "Type a date"}
@@ -149,17 +149,16 @@ function DirectDate({ id, dob, onSaved }: { id: string; dob: string; onSaved: ()
       </> : <label className="form-field">Period start date
         <input type="date" required min={dob} max={todayIso()} value={date} onInput={(event) => setDate(event.currentTarget.value)} />
       </label>}
-      <label className="form-field">Note <span className="metadata">(optional)</span>
+      <label className="form-field">Note for this period start <span className="metadata">(optional)</span>
         <textarea rows={2} disabled={busy} maxLength={2000} value={notes} onChange={(event) => setNotes(event.target.value)} />
+        <span className="metadata">To extract symptoms from text, use Write a note.</span>
       </label>
       {error && <Message kind="error">{error}</Message>}
       {saved && <Message kind="success">{saved}</Message>}
       <div className="button-row"><Button type="submit" disabled={busy}>
           {typing && !date ? (keepNote ? "Keep as note" : busy ? "Checking..." : "Check date") : busy ? "Saving..." : "Save period start"}</Button>
         {saved && <ButtonLink variant="secondary" href="#/local/timeline">View saved logs</ButtonLink>}</div>
-    </form>
-    <CaptureOptions method="date" />
-  </>;
+    </form>;
 }
 
 type ImportMethod = Exclude<CaptureMethod, "date">;
@@ -181,7 +180,6 @@ function ImportCapture({ method, id, dob, onSaved }: {
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const [customMapping, setCustomMapping] = useState(false);
   const [mappingRequired, setMappingRequired] = useState(false);
-  const [automatic, setAutomatic] = useState(false);
   const [undoable, setUndoable] = useState(false);
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState<Preview>();
@@ -202,7 +200,7 @@ function ImportCapture({ method, id, dob, onSaved }: {
     return () => window.clearTimeout(timer);
   }, [saved]);
 
-  async function undo(edit = false) {
+  async function undo() {
     if (!saved || busy) return;
     setBusy(true);
     setError("");
@@ -210,11 +208,6 @@ function ImportCapture({ method, id, dob, onSaved }: {
       await api.undoImport(id, saved.preview_id);
       setSaved(undefined);
       setNotice("Save undone. You can edit your input and try again.");
-      if (edit) {
-        const next = await api.previewText(id, { text, date_order: order, regional_order: regionalOrder });
-        setPreview(next);
-        setStale(false);
-      }
       onSaved();
     } catch (error) {
       setError(errorText(error));
@@ -230,7 +223,7 @@ function ImportCapture({ method, id, dob, onSaved }: {
     setMappingRequired(false);
   }
 
-  async function makePreview(reviewOnly = false) {
+  async function makePreview() {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -263,12 +256,6 @@ function ImportCapture({ method, id, dob, onSaved }: {
         }
         next = await api.previewRecall(id, { earliest_date: earliest, latest_date: latest, notes: note.trim() || null });
       }
-      if (!next.proposed_events.length) return;
-      if (!reviewOnly && method === "text" && next.proposed_events.every(p => ["exact", "duplicate"].includes(p.hint))) {
-        setAutomatic(true);
-        await save(next, {});
-        return;
-      }
       setPreview(next);
       setStale(false);
     } catch (error) {
@@ -297,7 +284,6 @@ function ImportCapture({ method, id, dob, onSaved }: {
     setBusy(true);
     setError("");
     try {
-      setAutomatic(false);
       await save(preview, edits);
     } catch (error) {
       if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
@@ -313,7 +299,6 @@ function ImportCapture({ method, id, dob, onSaved }: {
     <h2 ref={title} tabIndex={-1}>{saved.events.length ? "Saved to your timeline" : "Already on your timeline"}</h2>
     <div className="save-notice" role="status">
       <span>{wordCount(saved.events.length, "observation")} saved. {saved.report.dupes_removed > 0 && "Matching entries merged."}</span>
-      {automatic && undoable && <Button disabled={busy} variant="secondary" onClick={() => void undo(true)}>Undo and edit</Button>}
       {undoable && <Button disabled={busy} variant="secondary" onClick={() => void undo()}>Undo</Button>}
     </div>
     {saved.events.some(event => event.type === "note" && !event.payload_json.lengths) &&
@@ -332,7 +317,7 @@ function ImportCapture({ method, id, dob, onSaved }: {
     <h2 ref={title} tabIndex={-1}>Here’s what I understood</h2>
     <p>Check the dates or choose Edit before saving.</p>
     <PreviewReview key={preview.id} preview={preview} dob={dob} busy={busy} stale={stale} error={error}
-      onConfirm={confirm} onRetry={() => void makePreview(true)}
+      onConfirm={confirm} onRetry={() => void makePreview()}
       onBack={() => { setPreview(undefined); setStale(false); setError(""); }} />
   </div>;
 
@@ -386,8 +371,8 @@ function ImportCapture({ method, id, dob, onSaved }: {
           <textarea rows={6} maxLength={20_000} value={text} onChange={(event) => setText(event.target.value)} />
         </label>
         <aside className="input-example"><strong>Try one of these</strong>
-          <p>3 March: period started; heavy flow</p><p>Yesterday: cramps 3/5</p>
-          <p className="metadata">A date alone means a period start. Try “mid March” or paste cycle lengths like 28, 29, 31, 26. Clear dates save immediately with 10 seconds to undo.</p>
+          <p>10th December 2026: I felt really tired</p><p>3 March: period started; heavy flow</p>
+          <p className="metadata">Use one line per date and semicolons between details. A date by itself means a period start. Review the extracted entries before saving.</p>
         </aside>
         <label className="form-field">Date order
           <select value={order} onChange={event => setOrder(event.target.value as DateOrder)}>
@@ -412,13 +397,10 @@ function ImportCapture({ method, id, dob, onSaved }: {
       </>}
       {error && <Message kind="error">{error}</Message>}
       <div className="button-row">
-        <Button type="submit" disabled={busy}>{busy ? "Preparing preview…" : method === "csv" ? "Preview import" : method === "text" ? "Add to timeline" : "Preview observations"}</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Preparing preview…" : method === "csv" ? "Preview import" : method === "text" ? "Review note" : "Preview observations"}</Button>
 
       </div>
     </form>
-    <CaptureOptions method={method}>
-      {method === "text" && <Button variant="quiet" disabled={busy} onClick={() => void makePreview(true)}>Review before saving</Button>}
-    </CaptureOptions>
   </>;
 }
 
@@ -481,7 +463,8 @@ function PreviewReview({ preview, dob, busy, stale, error, onConfirm, onRetry, o
   const count = proposals.length;
   return <>
     {preview.report.dupes_removed > 0 && <p>Matching entries will be merged.</p>}
-    {proposals.some(p => p.hint === "note" || p.hint === "repair") && <p>I kept these lines as notes.</p>}
+    {proposals.some(p => p.hint === "note" || p.hint === "repair") &&
+      <p>Some text could not be matched to an observation. Use <strong>Edit</strong> to log it with a date and type, or save it as a note.</p>}
     {preview.csv_shape && <Disclosure title="Detected columns and format">
       <p>{titleCase(preview.csv_shape)} format · {preview.encoding} · {preview.delimiter === "\t" ? "Tab" : preview.delimiter === ";" ? "Semicolon" : "Comma"}</p>
       <dl className="mapping-preview">{Object.entries(preview.mapping).map(([field, header]) =>

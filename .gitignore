@@ -20,6 +20,9 @@ bearing-record-summary*.pdf
 bearing-vault-backup*.json
 *.vault
 node_modules/
+.expo/
+/mobile/android/
+/mobile/ios/
 dist/
 .DS_Store
 Thumbs.db

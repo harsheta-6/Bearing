@@ -55,7 +55,6 @@ def _line(line, today, order):
         return
     cleaned = re.sub(r"\b(?:cramping|cramp|period pain)\b", "cramps", line, flags=re.I)
     cleaned = re.sub(r"\bcramps (bad|severe)\b", "cramps 5/5", cleaned, flags=re.I)
-    cleaned = re.sub(r"\b(?:tired|exhausted)\b", "fatigue", cleaned, flags=re.I)
     clauses = line.split(";")
     for row in parse_text(cleaned, today, order):
         if row.issues:

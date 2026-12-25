@@ -21,7 +21,7 @@ TEXT_DATE = re.compile(
     rf"""(?<![\w/])(?:
         \d{{4}}-\d{{2}}-\d{{2}}
         |\d{{1,2}}[/.-]\d{{1,2}}(?:[/.-](?:\d{{4}}|\d{{2}}))?
-        |(?:{DAY}\s+(?:de\s+)?{MONTH}|{MONTH}\s+{DAY}|(?:early|mid|end)(?:\s+of)?\s+{MONTH})
+        |(?:{DAY}\s+(?:(?:de|of)\s+)?{MONTH}|{MONTH}\s+{DAY}|(?:early|mid|end)(?:\s+of)?\s+{MONTH})
             (?:,?\s+(?:de\s+)?(?:\d{{4}}|\d{{2}}))?
         |{"|".join(sorted(YESTERDAY))}|last\s+(?:{"|".join(WEEKDAYS)})|\d{{1,4}}\s+(?:day|week)s?\s+ago
     )(?![\w/])""", re.I | re.X,
@@ -409,6 +409,9 @@ def _text_event(clause: str, day: date) -> CandidateEvent:
     clause = LOCALIZED_OBSERVATIONS.get(clause, clause)
     if re.search(r"\b(?:no|not|never|without|denies|denied)\b", clause):
         raise ValueError("negated clause was not extracted")
+    if re.fullmatch(r"(?:(?:i )?(?:felt|feel|was|am) )?(?:(?:very|really|quite|so) )?(?:tired|exhausted|fatigued|fatigue|tiredness)", clause):
+        return CandidateEvent(type="symptom", event_date=day, payload_json={"name": "tiredness"})
+    clause = re.sub(r"^(?:i (?:had|have|got)|had) ", "", clause)
     if clause in {"period started", "my period started", "period start", "period began", "started my period"}:
         return CandidateEvent(type="period_start", event_date=day)
     if clause in {"period ended", "my period ended", "period end", "period stopped", "ended my period"}:

@@ -1,0 +1,6 @@
+{
+  "name": "bearing-workspace",
+  "private": true,
+  "workspaces": ["mobile", "packages/bearing-core"],
+  "engines": { "node": ">=22.13.0" }
+}
