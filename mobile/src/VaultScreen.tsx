@@ -1,0 +1,248 @@
+import { useEffect, useRef, useState } from "react";
+import { Alert, AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import * as DocumentPicker from "expo-document-picker";
+import { File, Paths } from "expo-file-system";
+import * as Sharing from "expo-sharing";
+import { MobileVault, vaultExists } from "./vault/store";
+import { maxFileBytes } from "./vault/envelope";
+import { colors } from "./tokens";
+
+const idleMs = 120_000;
+type Mode = "loading" | "setup" | "locked" | "open";
+
+export function VaultScreen() {
+  const [vault] = useState(() => new MobileVault());
+  const [mode, setMode] = useState<Mode>("loading");
+  const [pass, setPass] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [backupPass, setBackupPass] = useState("");
+  const [pending, setPending] = useState("");
+  const [webFile, setWebFile] = useState("");
+  const [count, setCount] = useState(0);
+  const [canUndoRestore, setCanUndoRestore] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [covered, setCovered] = useState(false);
+  const [message, setMessage] = useState("");
+  const task = useRef<Promise<void> | null>(null);
+  const generation = useRef(0);
+  const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  function lock() {
+    generation.current++;
+    clearTimeout(timeout.current);
+    setMode(current => current === "open" ? "locked" : current);
+    setPass("");
+    setConfirm("");
+    setBackupPass("");
+    setMessage("");
+    const operation = task.current;
+    if (operation) return;
+    run(() => vault.lock());
+  }
+
+  function resetIdle() {
+    clearTimeout(timeout.current);
+    if (mode === "open") timeout.current = setTimeout(lock, idleMs);
+  }
+
+  useEffect(() => {
+    let mounted = true;
+    void vaultExists().then(exists => {
+      if (mounted) setMode(exists ? "locked" : "setup");
+    }).catch(() => { if (mounted) setMessage("Could not read the device key store."); });
+    const listener = AppState.addEventListener("change", state => {
+      setCovered(state !== "active");
+      if (state === "background") lock();
+    });
+    return () => {
+      mounted = false;
+      generation.current++;
+      listener.remove();
+      clearTimeout(timeout.current);
+      if (!task.current) void vault.lock();
+    };
+  }, [vault]);
+
+  useEffect(() => {
+    resetIdle();
+    return () => clearTimeout(timeout.current);
+  }, [mode]);
+
+  function run(action: (mayReveal: () => boolean) => Promise<void>) {
+    if (task.current) return;
+    const epoch = generation.current;
+    const mayReveal = () => epoch === generation.current;
+    setBusy(true);
+    setMessage("");
+    const job = Promise.resolve().then(() => action(mayReveal)).catch(error => {
+      if (mayReveal()) setMessage(error instanceof Error ? error.message : "The vault operation failed.");
+    }).finally(async () => {
+      try {
+        if (!mayReveal()) await vault.lock();
+      } finally {
+        task.current = null;
+        setBusy(false);
+      }
+    });
+    task.current = job;
+    void job.catch(() => setMessage("Could not close the vault. Restart Bearing."));
+  }
+
+  function unlock(biometric = false) {
+    run(async mayReveal => {
+      if (mode === "setup") {
+        if (pass !== confirm) throw new Error("The passphrases differ.");
+        try {
+          await vault.setup(pass);
+        } catch (error) {
+          if (await vaultExists()) setMode("locked");
+          throw error;
+        }
+      } else if (biometric) await vault.unlockWithBiometrics();
+      else await vault.unlock(pass);
+      try {
+        if (mayReveal()) {
+          setCount(await vault.count());
+          setCanUndoRestore(await vault.hasRestoreSnapshot());
+        }
+        setMode(mayReveal() ? "open" : "locked");
+      } catch (error) {
+        await vault.lock();
+        setMode("locked");
+        throw error;
+      }
+      setPass("");
+      setConfirm("");
+    });
+  }
+
+  function pick(web = false) {
+    run(async () => {
+      const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: !web });
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      const file = new File(asset.uri);
+      if (web) {
+        if ((asset.size ?? file.size ?? Infinity) > 1_048_576) throw new Error("The profile export is too large.");
+        setWebFile(asset.uri);
+        return;
+      }
+      try {
+        if ((asset.size ?? file.size ?? Infinity) > maxFileBytes) throw new Error("The selected file is too large.");
+        setPending(await file.text());
+      } finally {
+        if (file.exists && file.uri.startsWith(Paths.cache.uri)) file.delete();
+      }
+    });
+  }
+
+  function restore() {
+    Alert.alert("Replace vault contents?", "Bearing keeps one encrypted rollback copy of your current records.",
+      [{ text: "Cancel", style: "cancel" }, { text: "Replace records", style: "destructive", onPress: () => run(async mayReveal => {
+        await vault.restore(pending, backupPass);
+        if (!mayReveal()) return;
+        setCount(await vault.count());
+        setCanUndoRestore(true);
+        setPending("");
+        setBackupPass("");
+        setMessage("Backup restored.");
+      }) }]);
+  }
+
+  if (covered) return <View style={styles.cover}><Text style={styles.body}>Bearing</Text></View>;
+  return <View style={styles.panel} onTouchStart={resetIdle}>
+    <Text style={styles.body} accessibilityRole="header">
+      {mode === "setup" ? "Create your vault" : mode === "locked" ? "Vault locked" :
+        mode === "open" ? "Vault unlocked" : "Opening vault settings"}
+    </Text>
+    {(mode === "setup" || mode === "locked") && <>
+      <Secret label={mode === "setup" ? "Passphrase · at least 12 characters" : "Passphrase"} value={pass} change={setPass} />
+      {mode === "setup" && <Secret label="Confirm passphrase" value={confirm} change={setConfirm} />}
+      <Action label={mode === "setup" ? "Create vault" : "Unlock"} disabled={busy || !pass} run={() => unlock()} />
+      {mode === "locked" && <Action label="Unlock with biometrics" disabled={busy} run={() => unlock(true)} />}
+    </>}
+    {mode === "open" && <>
+      <Text style={styles.body}>{count} saved vault records</Text>
+      <Action label="Lock vault" disabled={false} run={lock} />
+      {canUndoRestore && <Action label="Undo last restore" disabled={busy} run={() => {
+        Alert.alert("Undo the last restore?", "This replaces the current records with the saved rollback copy.",
+          [{ text: "Cancel", style: "cancel" }, { text: "Undo restore", style: "destructive", onPress: () => run(async mayReveal => {
+            await vault.undoRestore();
+            if (!mayReveal()) return;
+            setCount(await vault.count());
+            setCanUndoRestore(false);
+            setMessage("Previous vault records restored.");
+          }) }]);
+      }} />}
+      <Action label="Enable biometric unlock" disabled={busy} run={() => run(async mayReveal => {
+        await vault.enableBiometrics();
+        if (mayReveal()) setMessage("Biometric unlock enabled.");
+      })} />
+      <Action label="Save fictional test record" disabled={busy} run={() => run(async mayReveal => {
+        await vault.put({ id: "fictional-test", value: JSON.stringify({ example: true, label: "Fictional record" }) });
+        if (mayReveal()) setCount(await vault.count());
+      })} />
+      <Secret label={pending ? "Passphrase for selected backup" : "Backup passphrase · at least 12 characters"}
+        value={backupPass} change={value => { resetIdle(); setBackupPass(value); }} />
+      {pending ? <>
+        <Action label="Restore encrypted backup" disabled={busy || !backupPass} run={restore} />
+        <Action label="Clear selected backup" disabled={busy} run={() => { setPending(""); setBackupPass(""); }} />
+      </> : <>
+        <Action label="Share encrypted backup" disabled={busy || backupPass.length < 12} run={() => run(async mayReveal => {
+          if (!await Sharing.isAvailableAsync()) throw new Error("File sharing is unavailable on this device.");
+          const backup = await vault.export(backupPass);
+          if (!mayReveal()) return;
+          const file = new File(Paths.cache, "bearing-" + Date.now() + ".bearing");
+          try {
+            file.write(backup);
+            setBackupPass("");
+            await Sharing.shareAsync(file.uri, { mimeType: "application/octet-stream", UTI: "public.data" });
+          } finally {
+            if (file.exists) file.delete();
+          }
+        })} />
+        <Action label="Choose encrypted backup" disabled={busy} run={() => pick()} />
+      </>}
+      {webFile ? <>
+        <Action label="Import selected web profile" disabled={busy} run={() => run(async mayReveal => {
+          const file = new File(webFile);
+          if ((file.size ?? Infinity) > 1_048_576) throw new Error("The profile export is too large.");
+          const raw = await file.text();
+          if (!mayReveal()) return;
+          await vault.importWebProfile(raw);
+          setWebFile("");
+          if (mayReveal()) {
+            setCount(await vault.count());
+            setMessage("Web profile saved in the encrypted vault.");
+          }
+        })} />
+        <Action label="Clear selected web profile" disabled={busy} run={() => setWebFile("")} />
+      </> : <Action label="Choose Bearing web JSON" disabled={busy} run={() => pick(true)} />}
+    </>}
+    {busy && <Text style={styles.body} accessibilityLiveRegion="polite">Working…</Text>}
+    {!!message && <Text style={styles.body} accessibilityRole="alert">{message}</Text>}
+  </View>;
+}
+
+function Secret({ label, value, change }: { label: string; value: string; change: (value: string) => void }) {
+  return <View>
+    <Text style={styles.body}>{label}</Text>
+    <TextInput accessibilityLabel={label} style={styles.input} secureTextEntry value={value} onChangeText={change}
+      autoCapitalize="none" autoCorrect={false} autoComplete="off" maxLength={256} />
+  </View>;
+}
+
+function Action({ label, disabled, run }: { label: string; disabled: boolean; run: () => void }) {
+  return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={run}
+    style={[styles.button, disabled && styles.disabled]}><Text style={styles.buttonText}>{label}</Text></Pressable>;
+}
+
+const styles = StyleSheet.create({
+  panel: { gap: 12 },
+  cover: { minHeight: 480, backgroundColor: colors.page },
+  body: { color: colors.ink, fontSize: 17 },
+  input: { backgroundColor: colors.fog, color: colors.ink, minHeight: 48, borderRadius: 6, padding: 12, fontSize: 17 },
+  button: { minHeight: 48, justifyContent: "center", backgroundColor: colors.ink, borderRadius: 6, padding: 12 },
+  disabled: { opacity: 0.55 },
+  buttonText: { color: colors.page, fontSize: 16 },
+});

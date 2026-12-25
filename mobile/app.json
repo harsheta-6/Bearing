@@ -6,7 +6,11 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#FFE8D6",
     "platforms": ["ios", "android"],
-    "plugins": ["./plugins/withOfflineAndroidRelease.cjs"],
+    "plugins": [
+      "./plugins/withOfflineAndroidRelease.cjs",
+      ["expo-sqlite", { "useSQLCipher": true }],
+      ["expo-secure-store", { "faceIDPermission": "Allow Bearing to unlock your local vault with Face ID." }]
+    ],
     "updates": { "enabled": false },
     "ios": { "bundleIdentifier": "com.bearing.mobile" },
     "android": {

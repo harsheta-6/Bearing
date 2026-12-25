@@ -1,0 +1,141 @@
+import { bytesToHex } from "@noble/ciphers/utils";
+import { getRandomBytesAsync } from "expo-crypto";
+import * as SecureStore from "expo-secure-store";
+import { defaultDatabaseDirectory, openDatabaseAsync } from "expo-sqlite";
+import { File } from "expo-file-system";
+import type { SQLiteDatabase } from "expo-sqlite";
+import { seal, unseal } from "./envelope";
+import { readSnapshot, readWebExport, replaceRecords, undoRestore } from "./snapshot";
+import type { VaultRecord } from "./snapshot";
+
+const wrappedKey = "bearing.vault.v1";
+const biometricKey = "bearing.biometric.v1";
+const retryKey = "bearing.retry.v1";
+const secure = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+const auth = { ...secure, requireAuthentication: true, authenticationPrompt: "Unlock your Bearing vault" };
+const dbName = "bearing-vault.db";
+
+export async function vaultExists() {
+  return (await SecureStore.getItemAsync(wrappedKey, secure)) !== null;
+}
+
+export class MobileVault {
+  private db: SQLiteDatabase | undefined;
+  private key: string | undefined;
+
+  private async open(key: string) {
+    if (!/^[0-9a-f]{64}$/.test(key)) throw new Error("Invalid vault key.");
+    const db = await openDatabaseAsync(dbName, { useNewConnection: true });
+    try {
+      const cipher = await db.getFirstAsync<{ cipher_version: string }>("PRAGMA cipher_version");
+      if (!cipher?.cipher_version) throw new Error("This build requires SQLCipher.");
+      await db.execAsync(`PRAGMA key = "x'${key}'";`);
+      await db.getFirstAsync("SELECT count(*) FROM sqlite_master");
+      const version = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
+      if (version?.user_version === 0) {
+        await db.execAsync("BEGIN; CREATE TABLE records (id TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL); PRAGMA user_version = 1; COMMIT;");
+      } else if (version?.user_version !== 1) throw new Error("Unsupported vault schema.");
+      this.db = db;
+      this.key = key;
+    } catch (error) {
+      await db.closeAsync();
+      throw error;
+    }
+  }
+
+  async setup(passphrase: string) {
+    if (passphrase.length < 12) throw new Error("Use at least 12 characters.");
+    if (await vaultExists()) throw new Error("A vault already exists.");
+    if (new File(defaultDatabaseDirectory, dbName).exists) throw new Error("The vault database exists but its recovery key is unavailable.");
+    const bytes = await getRandomBytesAsync(32);
+    const key = bytesToHex(bytes);
+    bytes.fill(0);
+    const wrapped = await seal(key, passphrase, "key", getRandomBytesAsync);
+    // Persist recovery material before creating a database so setup can resume after interruption.
+    await SecureStore.setItemAsync(wrappedKey, wrapped, secure);
+    await this.open(key);
+  }
+
+  async unlock(passphrase: string) {
+    const wrapped = await SecureStore.getItemAsync(wrappedKey, secure);
+    if (!wrapped) throw new Error("Create a vault first.");
+    const retry = Number(await SecureStore.getItemAsync(retryKey, secure)) || 0;
+    if (retry > Date.now()) throw new Error("Wait a few seconds before trying again.");
+    let key: string;
+    try {
+      key = await unseal(wrapped, passphrase, "key");
+    } catch {
+      await SecureStore.setItemAsync(retryKey, String(Date.now() + 5000), secure);
+      throw new Error("Could not unlock with that passphrase.");
+    }
+    await SecureStore.deleteItemAsync(retryKey, secure);
+    await this.open(key);
+  }
+
+  async unlockWithBiometrics() {
+    const key = await SecureStore.getItemAsync(biometricKey, auth);
+    if (!key) throw new Error("Biometric unlock is unavailable. Use your passphrase.");
+    await this.open(key);
+  }
+
+  async enableBiometrics() {
+    if (!this.key) throw new Error("Unlock first.");
+    if (!SecureStore.canUseBiometricAuthentication()) throw new Error("Set up biometrics on this device first.");
+    await SecureStore.setItemAsync(biometricKey, this.key, auth);
+  }
+
+  async lock() {
+    this.key = undefined;
+    const db = this.db;
+    this.db = undefined;
+    await db?.closeAsync();
+  }
+
+  private requireDb() {
+    if (!this.db) throw new Error("Unlock first.");
+    return this.db;
+  }
+
+  async count() {
+    return (await this.requireDb().getFirstAsync<{ count: number }>("SELECT count(*) AS count FROM records"))!.count;
+  }
+
+  async put(record: VaultRecord) {
+    readSnapshot(JSON.stringify({ version: 1, records: [record] }));
+    await this.requireDb().runAsync("INSERT INTO records (id, value) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET value=excluded.value",
+      record.id, record.value);
+  }
+
+  async export(passphrase: string) {
+    if (passphrase.length < 12) throw new Error("Use at least 12 characters for the backup passphrase.");
+    const records = await this.requireDb().getAllAsync<VaultRecord>("SELECT id, value FROM records ORDER BY id");
+    return seal(JSON.stringify({ version: 1, records }), passphrase, "backup", getRandomBytesAsync);
+  }
+
+  async importWebProfile(raw: string) {
+    const record = readWebExport(raw);
+    await this.requireDb().runAsync("INSERT INTO records (id, value) VALUES (?, ?)", record.id, record.value);
+  }
+
+  async restore(encrypted: string, passphrase: string) {
+    const db = this.requireDb();
+    let plaintext: string;
+    try {
+      plaintext = await unseal(encrypted, passphrase, "backup");
+    } catch {
+      throw new Error("Could not read the backup. Check the file and passphrase.");
+    }
+    const records = readSnapshot(plaintext);
+    await replaceRecords(db, records);
+  }
+
+  async hasRestoreSnapshot() {
+    return (await this.requireDb().getFirstAsync(
+      "SELECT 1 FROM sqlite_master WHERE type='table' AND name='restore_previous'",
+    )) !== null;
+  }
+
+  async undoRestore() {
+    await undoRestore(this.requireDb());
+  }
+}

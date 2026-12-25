@@ -2,6 +2,7 @@ import { useFonts } from "expo-font";
 import { ScrollView, StatusBar, StyleSheet, Text } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "./tokens";
+import { VaultScreen } from "./VaultScreen";
 
 export default function App() {
   const [loaded, fontError] = useFonts({
@@ -15,9 +16,10 @@ export default function App() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text accessibilityRole="header" style={[styles.heading, loaded && styles.fraunces]}>Bearing</Text>
         <Text style={[styles.body, loaded && styles.figtree]}>
-          Mobile preview for fictional testing. Profile setup and logging are unavailable in this preview.
+          Mobile vault preview for fictional testing.
         </Text>
         {fontError && <Text style={styles.body}>Using device fonts.</Text>}
+        <VaultScreen />
       </ScrollView>
     </SafeAreaView>
   </SafeAreaProvider>;
