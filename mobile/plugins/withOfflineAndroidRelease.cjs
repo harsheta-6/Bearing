@@ -9,6 +9,8 @@ module.exports = function withOfflineAndroidRelease(config) {
     writeFileSync(join(directory, "AndroidManifest.xml"), `<manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <application android:usesCleartextTraffic="false" tools:replace="android:usesCleartextTraffic" />
 </manifest>
 `);
     return mod;

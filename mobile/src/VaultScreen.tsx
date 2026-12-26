@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, AppState, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, Alert, AppState, ScrollView, StyleSheet, Text, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { MobileVault, vaultExists } from "./vault/store";
 import { maxFileBytes } from "./vault/envelope";
 import { colors } from "./tokens";
-import { Action, styles as controls } from "./Controls";
+import { Action, Field, styles as controls } from "./Controls";
 import { MobileWorkspace } from "./MobileWorkspace";
 import { localToday, parseWorkspace, workspaceFromWeb, workspaceId } from "./workspace";
 import type { Workspace } from "./workspace";
@@ -26,8 +26,9 @@ export function VaultScreen() {
   const [count, setCount] = useState(0);
   const [canUndoRestore, setCanUndoRestore] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [covered, setCovered] = useState(false);
+  const [covered, setCovered] = useState(() => ["background", "inactive"].includes(AppState.currentState));
   const [message, setMessage] = useState("");
+  const [showPrivacy, setShowPrivacy] = useState(false);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [staged, setStaged] = useState(0);
   const [page, setPage] = useState<(typeof tabs)[number]>("Today");
@@ -193,6 +194,13 @@ export function VaultScreen() {
       {mode === "setup" ? "Create your vault" : mode === "locked" ? "Vault locked" :
         mode === "open" ? "Vault unlocked" : "Opening vault settings"}
     </Text>
+    <Action label={showPrivacy ? "Close privacy information" : "Privacy and intended use"} selected={false}
+      expanded={showPrivacy} run={() => setShowPrivacy(value => !value)} />
+    {showPrivacy && <View style={controls.card}>
+      <Text style={controls.body}>Bearing is for period and symptom record keeping and education. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. It does not screen for emergencies.</Text>
+      <Text style={controls.body}>Records stay in this device’s encrypted vault. Bearing has no account, analytics, or cloud sync. Choosing to share a file sends it to the destination you select. PDF summaries are unencrypted.</Text>
+      <Text style={controls.body}>Source links open your browser. Erasing the vault removes local records and keys. Files you exported remain wherever you saved them.</Text>
+    </View>}
     {(mode === "setup" || mode === "locked") && <>
       <Secret label={mode === "setup" ? "Passphrase · at least 12 characters" : "Passphrase"} value={pass} change={setPass} />
       {mode === "setup" && <Secret label="Confirm passphrase" value={confirm} change={setConfirm} />}
@@ -269,16 +277,37 @@ export function VaultScreen() {
             setMessage("Web profile activated.");
           }
         })} />)}
+      <Action label="Erase local vault" selected={false} disabled={busy} run={() => {
+        Alert.alert("Erase this vault?", "This permanently removes the vault and its keys from Bearing on this device. Shared files remain.",
+          [{ text: "Cancel", style: "cancel" }, { text: "Erase vault", style: "destructive", onPress: () => run(async mayReveal => {
+            setWorkspace(null);
+            setStaged(0);
+            setPending("");
+            setWebFile("");
+            setBackupPass("");
+            setMode("locked");
+            await vault.erase();
+            setPage("Today");
+            setMode("setup");
+            if (mayReveal()) {
+              setCanUndoRestore(false);
+              setCount(0);
+              setMessage("Local vault erased.");
+            }
+          }) }]);
+      }} />
     </>}
     </>}
     {busy && <Text style={styles.body} accessibilityLiveRegion="polite">Working…</Text>}
     {!!message && <Text style={styles.body} accessibilityRole="alert">{message}</Text>}
     </ScrollView>
-    {mode === "open" && <View style={[controls.row, styles.navigation]}>
+    {mode === "open" && <View accessibilityRole="tablist" accessibilityLabel="Workspace navigation"
+      style={[controls.row, styles.navigation]}>
       {tabs.filter(tab => workspace || tab === "Today" || tab === "Vault").map(tab =>
-        <Action label={tab} key={tab} selected={page === tab} disabled={busy} run={() => {
+        <Action label={tab} key={tab} role="tab" selected={page === tab} disabled={busy} run={() => {
           resetIdle();
           setPage(tab);
+          AccessibilityInfo.announceForAccessibility(tab);
           setMessage("");
         }} />)}
     </View>}
@@ -286,11 +315,8 @@ export function VaultScreen() {
 }
 
 function Secret({ label, value, change }: { label: string; value: string; change: (value: string) => void }) {
-  return <View>
-    <Text style={styles.body}>{label}</Text>
-    <TextInput accessibilityLabel={label} style={styles.input} secureTextEntry value={value} onChangeText={change}
-      autoCapitalize="none" autoCorrect={false} autoComplete="off" maxLength={256} />
-  </View>;
+  return <Field label={label} secureTextEntry value={value} onChangeText={change}
+    autoCapitalize="none" autoCorrect={false} autoComplete="off" maxLength={256} />;
 }
 
 const styles = StyleSheet.create({
@@ -299,5 +325,4 @@ const styles = StyleSheet.create({
   navigation: { padding: 8, justifyContent: "center", borderTopWidth: 1, borderColor: colors.muted },
   cover: { minHeight: 480, backgroundColor: colors.page },
   body: { color: colors.ink, fontSize: 17 },
-  input: { backgroundColor: colors.fog, color: colors.ink, minHeight: 48, borderRadius: 6, padding: 12, fontSize: 17 },
 });

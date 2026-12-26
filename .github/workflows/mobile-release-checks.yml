@@ -1,0 +1,31 @@
+name: Mobile release checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portable-checks:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check --workspace bearing-core
+      - run: npm run check --workspace bearing-mobile
+      - run: npm test --workspace bearing-core
+      - run: npm test --workspace bearing-mobile
+      - run: python -m pip install pytest
+      - run: python -m pytest tests/test_mobile_release.py

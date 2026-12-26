@@ -73,4 +73,6 @@ The suite covers 8 date cases, 21 extraction cases, 5 full note proposals, 2 cyc
 
 ## Verification
 
-Both TypeScript checks, 236 core tests, and 12 mobile tests passed. The core suite includes 180 Wave 1 vignettes plus specificity and safety cases. The Python suite and the added severe-log API regression passed. The ledger, fixture and review worksheet regeneration checks passed, and Expo exported Android and iOS bundles. The built APK manifest and native device behavior remain unverified.
+Both TypeScript checks, 236 core tests, and 16 mobile tests passed. The core suite includes 180 Wave 1 vignettes plus specificity and safety cases. The mobile tests cover contrast, accessibility semantics, offline matching, and vault backup behavior. Android prebuild generated the release network restrictions and enabled SQLCipher. The signed APK manifest, screen-reader behavior, and airplane-mode workflows still require device testing.
+
+Build a fresh native development client before evaluation so it includes the screen protection module. Use fictional records and follow the device checklist in the [store review packet](../docs/mobile-store-review.md). The [privacy policy draft](../docs/mobile-privacy-policy.md) and [threat model](../docs/mobile-threat-model.md) describe local storage, user-directed exports, and open review items.

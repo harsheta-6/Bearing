@@ -1,5 +1,7 @@
 import { useFonts } from "expo-font";
-import { StatusBar, StyleSheet, Text, View } from "react-native";
+import { Platform, StatusBar, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { enableAppSwitcherProtectionAsync, preventScreenCaptureAsync } from "expo-screen-capture";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "./tokens";
 import { VaultScreen } from "./VaultScreen";
@@ -9,6 +11,18 @@ export default function App() {
     Fraunces: require("../assets/fonts/Fraunces-Semibold.ttf"),
     Figtree: require("../assets/fonts/Figtree-Regular.ttf"),
   });
+  const [protection, setProtection] = useState<"loading" | "ready" | "error">("loading");
+  useEffect(() => {
+    let mounted = true;
+    const protect = async () => {
+      await preventScreenCaptureAsync("bearing-vault");
+      if (Platform.OS === "ios") await enableAppSwitcherProtectionAsync(1);
+    };
+    const ready = protect();
+    void ready.then(() => { if (mounted) setProtection("ready"); })
+      .catch(() => { if (mounted) setProtection("error"); });
+    return () => { mounted = false; };
+  }, []);
 
   return <SafeAreaProvider>
     <StatusBar barStyle="dark-content" />
@@ -20,7 +34,9 @@ export default function App() {
         </Text>
         {fontError && <Text style={styles.body}>Using device fonts.</Text>}
       </View>
-      <VaultScreen />
+      {protection === "ready" ? <VaultScreen /> : <Text accessibilityLiveRegion="polite" style={styles.status}>
+        {protection === "error" ? "Screen privacy protection is unavailable. Restart Bearing to retry." : "Preparing the private workspace…"}
+      </Text>}
     </SafeAreaView>
   </SafeAreaProvider>;
 }
@@ -30,6 +46,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingVertical: 12, gap: 4 },
   heading: { color: colors.ink, fontSize: 36 },
   body: { color: colors.muted, fontSize: 14 },
+  status: { margin: 20, color: colors.ink, fontSize: 16 },
   fraunces: { fontFamily: "Fraunces" },
   figtree: { fontFamily: "Figtree" },
 });

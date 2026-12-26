@@ -1,8 +1,8 @@
 import { bytesToHex } from "@noble/ciphers/utils";
 import { getRandomBytesAsync } from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
-import { defaultDatabaseDirectory, openDatabaseAsync } from "expo-sqlite";
-import { File } from "expo-file-system";
+import { defaultDatabaseDirectory, deleteDatabaseAsync, openDatabaseAsync } from "expo-sqlite";
+import { Directory, File, Paths } from "expo-file-system";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { seal, unseal } from "./envelope";
 import { readSnapshot, readWebExport, replaceRecords, undoRestore } from "./snapshot";
@@ -12,12 +12,31 @@ import { parseWorkspace, workspaceId } from "../workspace";
 const wrappedKey = "bearing.vault.v1";
 const biometricKey = "bearing.biometric.v1";
 const retryKey = "bearing.retry.v1";
+const eraseKey = "bearing.erase.v1";
 const secure = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 const auth = { ...secure, requireAuthentication: true, authenticationPrompt: "Unlock your Bearing vault" };
 const dbName = "bearing-vault.db";
 
 export async function vaultExists() {
+  if (await SecureStore.getItemAsync(eraseKey, secure)) await finishErase();
   return (await SecureStore.getItemAsync(wrappedKey, secure)) !== null;
+}
+
+async function finishErase() {
+  if (new File(defaultDatabaseDirectory, dbName).exists) await deleteDatabaseAsync(dbName);
+  for (const suffix of ["-wal", "-shm", "-journal"]) {
+    const sidecar = new File(defaultDatabaseDirectory, dbName + suffix);
+    if (sidecar.exists) sidecar.delete();
+  }
+  const pdfCache = new Directory(Paths.cache, "bearing-pdf");
+  if (pdfCache.exists) pdfCache.delete();
+  for (const file of Paths.cache.list()) {
+    if (file instanceof File && /^bearing-\d+\.bearing$/.test(file.name)) file.delete();
+  }
+  await SecureStore.deleteItemAsync(biometricKey, auth);
+  await SecureStore.deleteItemAsync(retryKey, secure);
+  await SecureStore.deleteItemAsync(wrappedKey, secure);
+  await SecureStore.deleteItemAsync(eraseKey, secure);
 }
 
 export class MobileVault {
@@ -58,6 +77,7 @@ export class MobileVault {
   }
 
   async unlock(passphrase: string) {
+    if (await SecureStore.getItemAsync(eraseKey, secure)) throw new Error("Restart Bearing to finish erasing the vault.");
     const wrapped = await SecureStore.getItemAsync(wrappedKey, secure);
     if (!wrapped) throw new Error("Create a vault first.");
     const retry = Number(await SecureStore.getItemAsync(retryKey, secure)) || 0;
@@ -74,6 +94,7 @@ export class MobileVault {
   }
 
   async unlockWithBiometrics() {
+    if (await SecureStore.getItemAsync(eraseKey, secure)) throw new Error("Restart Bearing to finish erasing the vault.");
     const key = await SecureStore.getItemAsync(biometricKey, auth);
     if (!key) throw new Error("Biometric unlock is unavailable. Use your passphrase.");
     await this.open(key);
@@ -90,6 +111,13 @@ export class MobileVault {
     const db = this.db;
     this.db = undefined;
     await db?.closeAsync();
+  }
+
+  async erase() {
+    this.requireDb();
+    await SecureStore.setItemAsync(eraseKey, "pending", secure);
+    await this.lock();
+    await finishErase();
   }
 
   private requireDb() {

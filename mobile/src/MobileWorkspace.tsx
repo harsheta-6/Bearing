@@ -1,7 +1,7 @@
 import { Alert, Text, View } from "react-native";
 import { randomUUID } from "expo-crypto";
 import { printToFileAsync } from "expo-print";
-import { File } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { styles } from "./Controls";
 import { History } from "./History";
@@ -75,7 +75,12 @@ export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, r
           <h2>Recent completed cycles</h2><ul>${cycles}</ul><h2>Recent observations</h2><ul>${records}</ul></body></html>` });
         const file = new File(uri);
         try {
-          if (mayReveal()) await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
+          if (mayReveal()) {
+            const directory = new Directory(Paths.cache, "bearing-pdf");
+            directory.create({ idempotent: true });
+            file.move(new File(directory, "bearing-" + Date.now() + ".pdf"));
+            await Sharing.shareAsync(file.uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
+          }
         } finally { if (file.exists) file.delete(); }
       }) }])} />;
 }
