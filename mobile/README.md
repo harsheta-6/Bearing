@@ -18,6 +18,16 @@ npm.cmd run android --workspace bearing-mobile
 
 Android development requires the Android SDK, JDK, and an emulator or connected device. For iOS, use the `ios` workspace script on a Mac with Xcode. The development client connects to local Metro. The Android release manifest overlay removes the Internet permission. Release enforcement still needs verification against a built APK.
 
+If Expo cannot find your SDK, set `ANDROID_HOME` to the SDK Location shown in Android Studio’s SDK Manager. In PowerShell, the default location is:
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:Path = "$env:ANDROID_HOME\platform-tools;$env:Path"
+adb devices
+```
+
+If the list is empty, start an emulator in Device Manager or authorize USB debugging on your phone. Once the native client is installed, restart Metro with `npm.cmd run start --workspace bearing-mobile` and press `a` to open Bearing. If Android Studio’s embedded view appears black, try the standalone emulator window. The app enables native screen capture protection.
+
 ## Evaluate the vault
 
 Development builds print `[Bearing vault timing]` lines for initial vault status, key derivation and wrapping, secure-store access, database open, schema creation, first encrypted read, and workspace load. Create a vault on a clean test device with fictional data, then lock and unlock it three times to compare the totals. Biometric timing includes time spent responding to the system prompt. The timing lines contain operation names and elapsed milliseconds only.
