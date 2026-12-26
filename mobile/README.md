@@ -20,6 +20,10 @@ Android development requires the Android SDK, JDK, and an emulator or connected 
 
 ## Evaluate the vault
 
+Development builds print `[Bearing vault timing]` lines for initial vault status, key derivation and wrapping, secure-store access, database open, schema creation, first encrypted read, and workspace load. Create a vault on a clean test device with fictional data, then lock and unlock it three times to compare the totals. Biometric timing includes time spent responding to the system prompt. The timing lines contain operation names and elapsed milliseconds only.
+
+In a three-run Windows Node baseline, key derivation took 577–684 ms, wrapping took 583–614 ms, and unwrapping took 625–685 ms. The measurements exercise the existing envelope code. Native vault totals, biometric latency, and cold launch still require device measurements.
+
 1. Rebuild the development client so it includes SQLCipher and SecureStore. Create a vault passphrase with at least 12 characters.
 2. Create a fictional profile and save an observation in Today. Lock the vault, unlock again, and verify the entry in History. Try enabling biometrics on an enrolled device. Background the app or leave the vault idle for two minutes to check auto-lock.
 3. Enter a separate backup passphrase and share the encrypted backup to a local location. Choose the file again and restore it. Confirm replacement, then try **Undo last restore** to check the retained rollback copy.

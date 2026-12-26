@@ -4,7 +4,8 @@ import * as SecureStore from "expo-secure-store";
 import { defaultDatabaseDirectory, deleteDatabaseAsync, openDatabaseAsync } from "expo-sqlite";
 import { Directory, File, Paths } from "expo-file-system";
 import type { SQLiteDatabase } from "expo-sqlite";
-import { seal, unseal } from "./envelope";
+import { seal, timeVaultStep, unseal } from "./envelope";
+import type { VaultTiming } from "./envelope";
 import { readSnapshot, readWebExport, replaceRecords, undoRestore } from "./snapshot";
 import type { VaultRecord } from "./snapshot";
 import { parseWorkspace, workspaceId } from "../workspace";
@@ -50,17 +51,20 @@ export class MobileVault {
   private db: SQLiteDatabase | undefined;
   private key: string | undefined;
 
+  constructor(private readonly timing?: VaultTiming) {}
+
   private async open(key: string) {
     if (!/^[0-9a-f]{64}$/.test(key)) throw new Error("Invalid vault key.");
-    const db = await openDatabaseAsync(dbName, { useNewConnection: true });
+    const db = await timeVaultStep(this.timing, "open database", () => openDatabaseAsync(dbName, { useNewConnection: true }));
     try {
       const cipher = await db.getFirstAsync<{ cipher_version: string }>("PRAGMA cipher_version");
       if (!cipher?.cipher_version) throw new Error("This build requires SQLCipher.");
       await db.execAsync(`PRAGMA key = "x'${key}'";`);
-      await db.getFirstAsync("SELECT count(*) FROM sqlite_master");
+      await timeVaultStep(this.timing, "first encrypted read", () => db.getFirstAsync("SELECT count(*) FROM sqlite_master"));
       const version = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
       if (version?.user_version === 0) {
-        await db.execAsync("BEGIN; CREATE TABLE records (id TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL); PRAGMA user_version = 1; COMMIT;");
+        await timeVaultStep(this.timing, "create schema", () => db.execAsync(
+          "BEGIN; CREATE TABLE records (id TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL); PRAGMA user_version = 1; COMMIT;"));
       } else if (version?.user_version !== 1) throw new Error("Unsupported vault schema.");
       this.db = db;
       this.key = key;
@@ -77,21 +81,21 @@ export class MobileVault {
     const bytes = await getRandomBytesAsync(32);
     const key = bytesToHex(bytes);
     bytes.fill(0);
-    const wrapped = await seal(key, passphrase, "key", getRandomBytesAsync);
+    const wrapped = await timeVaultStep(this.timing, "wrap key total", () => seal(key, passphrase, "key", getRandomBytesAsync, this.timing));
     // Persist recovery material before creating a database so setup can resume after interruption.
-    await SecureStore.setItemAsync(wrappedKey, wrapped, secure);
+    await timeVaultStep(this.timing, "write secure store", () => SecureStore.setItemAsync(wrappedKey, wrapped, secure));
     await this.open(key);
   }
 
   async unlock(passphrase: string) {
     if (await SecureStore.getItemAsync(eraseKey, secure)) throw new Error("Restart Bearing to finish erasing the vault.");
-    const wrapped = await SecureStore.getItemAsync(wrappedKey, secure);
+    const wrapped = await timeVaultStep(this.timing, "read secure store", () => SecureStore.getItemAsync(wrappedKey, secure));
     if (!wrapped) throw new Error("Create a vault first.");
     const retry = Number(await SecureStore.getItemAsync(retryKey, secure)) || 0;
     if (retry > Date.now()) throw new Error("Wait a few seconds before trying again.");
     let key: string;
     try {
-      key = await unseal(wrapped, passphrase, "key");
+      key = await timeVaultStep(this.timing, "unwrap key total", () => unseal(wrapped, passphrase, "key", this.timing));
     } catch {
       await SecureStore.setItemAsync(retryKey, String(Date.now() + 5000), secure);
       throw new Error("Could not unlock with that passphrase.");
@@ -102,7 +106,7 @@ export class MobileVault {
 
   async unlockWithBiometrics() {
     if (await SecureStore.getItemAsync(eraseKey, secure)) throw new Error("Restart Bearing to finish erasing the vault.");
-    const key = await SecureStore.getItemAsync(biometricKey, auth);
+    const key = await timeVaultStep(this.timing, "biometric prompt and key read", () => SecureStore.getItemAsync(biometricKey, auth));
     if (!key) throw new Error("Biometric unlock is unavailable. Use your passphrase.");
     await this.open(key);
   }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Alert, AppState, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, Text, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { MobileVault, vaultExists } from "./vault/store";
-import { maxFileBytes } from "./vault/envelope";
+import { maxFileBytes, timeVaultStep } from "./vault/envelope";
 import { colors } from "./tokens";
 import { Action, Field, styles as controls } from "./Controls";
 import { MobileWorkspace } from "./MobileWorkspace";
@@ -14,9 +14,12 @@ import type { Workspace } from "./workspace";
 const idleMs = 120_000;
 type Mode = "loading" | "setup" | "locked" | "open";
 const tabs = ["Today", "History", "This week", "Profile", "Vault"] as const;
+const timing = __DEV__ ? (step: string, elapsedMs: number) => {
+  console.info(`[Bearing vault timing] ${step}: ${Math.round(elapsedMs)} ms`);
+} : undefined;
 
 export function VaultScreen() {
-  const [vault] = useState(() => new MobileVault());
+  const [vault] = useState(() => new MobileVault(timing));
   const [mode, setMode] = useState<Mode>("loading");
   const [pass, setPass] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -26,6 +29,7 @@ export function VaultScreen() {
   const [count, setCount] = useState(0);
   const [canUndoRestore, setCanUndoRestore] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showProgress, setShowProgress] = useState(false);
   const [covered, setCovered] = useState(() => ["background", "inactive"].includes(AppState.currentState));
   const [message, setMessage] = useState("");
   const [showPrivacy, setShowPrivacy] = useState(false);
@@ -35,6 +39,15 @@ export function VaultScreen() {
   const task = useRef<Promise<void> | null>(null);
   const generation = useRef(0);
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    if (!busy || (mode !== "setup" && mode !== "locked")) {
+      setShowProgress(false);
+      return;
+    }
+    const progressTimer = setTimeout(() => setShowProgress(true), 300);
+    return () => clearTimeout(progressTimer);
+  }, [busy, mode]);
 
   function lock() {
     generation.current++;
@@ -58,7 +71,7 @@ export function VaultScreen() {
 
   useEffect(() => {
     let mounted = true;
-    void vaultExists().then(exists => {
+    void timeVaultStep(timing, "initial vault status", vaultExists).then(exists => {
       if (mounted) setMode(exists ? "locked" : "setup");
     }).catch(() => { if (mounted) setMessage("Could not read the device key store."); });
     const listener = AppState.addEventListener("change", state => {
@@ -123,7 +136,8 @@ export function VaultScreen() {
   }
 
   function unlock(biometric = false) {
-    run(async mayReveal => {
+    const operation = mode === "setup" ? "create vault total" : biometric ? "biometric unlock total" : "passphrase unlock total";
+    run(mayReveal => timeVaultStep(timing, operation, async () => {
       if (mode === "setup") {
         if (pass !== confirm) throw new Error("The passphrases differ.");
         try {
@@ -138,7 +152,7 @@ export function VaultScreen() {
         if (mayReveal()) {
           setCount(await vault.count());
           setCanUndoRestore(await vault.hasRestoreSnapshot());
-          await readWorkspace(mayReveal);
+          await timeVaultStep(timing, "read workspace", () => readWorkspace(mayReveal));
         }
         setMode(mayReveal() ? "open" : "locked");
       } catch (error) {
@@ -148,7 +162,7 @@ export function VaultScreen() {
       }
       setPass("");
       setConfirm("");
-    });
+    }));
   }
 
   function pick(web = false) {
@@ -205,6 +219,10 @@ export function VaultScreen() {
       <Secret label={mode === "setup" ? "Passphrase · at least 12 characters" : "Passphrase"} value={pass} change={setPass} />
       {mode === "setup" && <Secret label="Confirm passphrase" value={confirm} change={setConfirm} />}
       <Action label={mode === "setup" ? "Create vault" : "Unlock"} disabled={busy || !pass} run={() => unlock()} />
+      {busy && showProgress && <View accessibilityLiveRegion="polite">
+        <ActivityIndicator color={colors.ink} />
+        <Text style={controls.body}>{mode === "setup" ? "Creating your vault…" : "Unlocking your vault…"}</Text>
+      </View>}
       {mode === "locked" && <Action label="Unlock with biometrics" disabled={busy} run={() => unlock(true)} />}
     </>}
     {mode === "open" && <>
