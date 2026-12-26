@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, AppState, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { MobileVault, vaultExists } from "./vault/store";
 import { maxFileBytes } from "./vault/envelope";
 import { colors } from "./tokens";
+import { Action, styles as controls } from "./Controls";
+import { MobileWorkspace } from "./MobileWorkspace";
+import { localToday, parseWorkspace, workspaceFromWeb, workspaceId } from "./workspace";
+import type { Workspace } from "./workspace";
 
 const idleMs = 120_000;
 type Mode = "loading" | "setup" | "locked" | "open";
+const tabs = ["Today", "History", "Profile", "Vault"] as const;
 
 export function VaultScreen() {
   const [vault] = useState(() => new MobileVault());
@@ -23,6 +28,9 @@ export function VaultScreen() {
   const [busy, setBusy] = useState(false);
   const [covered, setCovered] = useState(false);
   const [message, setMessage] = useState("");
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [staged, setStaged] = useState(0);
+  const [page, setPage] = useState<(typeof tabs)[number]>("Today");
   const task = useRef<Promise<void> | null>(null);
   const generation = useRef(0);
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -35,6 +43,8 @@ export function VaultScreen() {
     setConfirm("");
     setBackupPass("");
     setMessage("");
+    setWorkspace(null);
+    setStaged(0);
     const operation = task.current;
     if (operation) return;
     run(() => vault.lock());
@@ -88,6 +98,29 @@ export function VaultScreen() {
     void job.catch(() => setMessage("Could not close the vault. Restart Bearing."));
   }
 
+  async function readWorkspace(mayReveal: () => boolean) {
+    const value = await vault.get(workspaceId);
+    const profiles = await vault.webProfiles();
+    if (mayReveal()) {
+      setWorkspace(value ? parseWorkspace(value) : null);
+      setStaged(profiles.length);
+    }
+  }
+
+  function saveWorkspace(change: (current: Workspace | null) => Workspace, notice: string, done?: () => void) {
+    run(async mayReveal => {
+      const stored = await vault.get(workspaceId);
+      const next = change(stored ? parseWorkspace(stored) : null);
+      if (!mayReveal()) return;
+      await vault.put({ id: workspaceId, value: JSON.stringify(next) });
+      if (mayReveal()) {
+        setWorkspace(next);
+        setMessage(notice);
+        done?.();
+      }
+    });
+  }
+
   function unlock(biometric = false) {
     run(async mayReveal => {
       if (mode === "setup") {
@@ -104,6 +137,7 @@ export function VaultScreen() {
         if (mayReveal()) {
           setCount(await vault.count());
           setCanUndoRestore(await vault.hasRestoreSnapshot());
+          await readWorkspace(mayReveal);
         }
         setMode(mayReveal() ? "open" : "locked");
       } catch (error) {
@@ -141,6 +175,7 @@ export function VaultScreen() {
       [{ text: "Cancel", style: "cancel" }, { text: "Replace records", style: "destructive", onPress: () => run(async mayReveal => {
         await vault.restore(pending, backupPass);
         if (!mayReveal()) return;
+        await readWorkspace(mayReveal);
         setCount(await vault.count());
         setCanUndoRestore(true);
         setPending("");
@@ -150,7 +185,10 @@ export function VaultScreen() {
   }
 
   if (covered) return <View style={styles.cover}><Text style={styles.body}>Bearing</Text></View>;
-  return <View style={styles.panel} onTouchStart={resetIdle}>
+  return <View style={styles.shell} onTouchStart={resetIdle}>
+    <ScrollView style={styles.shell} contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled">
+    {mode === "open" && page !== "Vault" ? <MobileWorkspace key={page} page={page} workspace={workspace}
+      stagedProfiles={staged} busy={busy} save={saveWorkspace} run={run} /> : <>
     <Text style={styles.body} accessibilityRole="header">
       {mode === "setup" ? "Create your vault" : mode === "locked" ? "Vault locked" :
         mode === "open" ? "Vault unlocked" : "Opening vault settings"}
@@ -169,6 +207,7 @@ export function VaultScreen() {
           [{ text: "Cancel", style: "cancel" }, { text: "Undo restore", style: "destructive", onPress: () => run(async mayReveal => {
             await vault.undoRestore();
             if (!mayReveal()) return;
+            await readWorkspace(mayReveal);
             setCount(await vault.count());
             setCanUndoRestore(false);
             setMessage("Previous vault records restored.");
@@ -177,10 +216,6 @@ export function VaultScreen() {
       <Action label="Enable biometric unlock" disabled={busy} run={() => run(async mayReveal => {
         await vault.enableBiometrics();
         if (mayReveal()) setMessage("Biometric unlock enabled.");
-      })} />
-      <Action label="Save fictional test record" disabled={busy} run={() => run(async mayReveal => {
-        await vault.put({ id: "fictional-test", value: JSON.stringify({ example: true, label: "Fictional record" }) });
-        if (mayReveal()) setCount(await vault.count());
       })} />
       <Secret label={pending ? "Passphrase for selected backup" : "Backup passphrase · at least 12 characters"}
         value={backupPass} change={value => { resetIdle(); setBackupPass(value); }} />
@@ -212,15 +247,41 @@ export function VaultScreen() {
           await vault.importWebProfile(raw);
           setWebFile("");
           if (mayReveal()) {
+            await readWorkspace(mayReveal);
             setCount(await vault.count());
             setMessage("Web profile saved in the encrypted vault.");
           }
         })} />
         <Action label="Clear selected web profile" disabled={busy} run={() => setWebFile("")} />
       </> : <Action label="Choose Bearing web JSON" disabled={busy} run={() => pick(true)} />}
+      {!workspace && staged > 0 && Array.from({ length: staged }, (_, index) => <Action key={index}
+        label={staged > 1 ? `Activate staged web profile ${index + 1}` : "Activate staged web profile"}
+        disabled={busy} run={() => run(async mayReveal => {
+          if (await vault.get(workspaceId)) throw new Error("A mobile profile already exists.");
+          const record = (await vault.webProfiles())[index];
+          if (!record) throw new Error("The staged profile is unavailable.");
+          const next = workspaceFromWeb(record.value, localToday());
+          if (!mayReveal()) return;
+          await vault.put({ id: workspaceId, value: JSON.stringify(next) });
+          if (mayReveal()) {
+            setWorkspace(next);
+            setPage("History");
+            setMessage("Web profile activated.");
+          }
+        })} />)}
+    </>}
     </>}
     {busy && <Text style={styles.body} accessibilityLiveRegion="polite">Working…</Text>}
     {!!message && <Text style={styles.body} accessibilityRole="alert">{message}</Text>}
+    </ScrollView>
+    {mode === "open" && <View style={[controls.row, styles.navigation]}>
+      {tabs.filter(tab => workspace || tab === "Today" || tab === "Vault").map(tab =>
+        <Action label={tab} key={tab} selected={page === tab} disabled={busy} run={() => {
+          resetIdle();
+          setPage(tab);
+          setMessage("");
+        }} />)}
+    </View>}
   </View>;
 }
 
@@ -232,17 +293,11 @@ function Secret({ label, value, change }: { label: string; value: string; change
   </View>;
 }
 
-function Action({ label, disabled, run }: { label: string; disabled: boolean; run: () => void }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={run}
-    style={[styles.button, disabled && styles.disabled]}><Text style={styles.buttonText}>{label}</Text></Pressable>;
-}
-
 const styles = StyleSheet.create({
-  panel: { gap: 12 },
+  shell: { flex: 1 },
+  panel: { gap: 12, paddingHorizontal: 20, paddingBottom: 16 },
+  navigation: { padding: 8, justifyContent: "center", borderTopWidth: 1, borderColor: colors.muted },
   cover: { minHeight: 480, backgroundColor: colors.page },
   body: { color: colors.ink, fontSize: 17 },
   input: { backgroundColor: colors.fog, color: colors.ink, minHeight: 48, borderRadius: 6, padding: 12, fontSize: 17 },
-  button: { minHeight: 48, justifyContent: "center", backgroundColor: colors.ink, borderRadius: 6, padding: 12 },
-  disabled: { opacity: 0.55 },
-  buttonText: { color: colors.page, fontSize: 16 },
 });

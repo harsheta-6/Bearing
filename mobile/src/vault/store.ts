@@ -7,6 +7,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
 import { seal, unseal } from "./envelope";
 import { readSnapshot, readWebExport, replaceRecords, undoRestore } from "./snapshot";
 import type { VaultRecord } from "./snapshot";
+import { parseWorkspace, workspaceId } from "../workspace";
 
 const wrappedKey = "bearing.vault.v1";
 const biometricKey = "bearing.biometric.v1";
@@ -106,6 +107,16 @@ export class MobileVault {
       record.id, record.value);
   }
 
+  async get(id: string) {
+    return (await this.requireDb().getFirstAsync<{ value: string }>("SELECT value FROM records WHERE id = ?", id))?.value;
+  }
+
+  async webProfiles() {
+    return this.requireDb().getAllAsync<VaultRecord>(
+      "SELECT id, value FROM records WHERE id LIKE 'web-profile:%' ORDER BY id",
+    );
+  }
+
   async export(passphrase: string) {
     if (passphrase.length < 12) throw new Error("Use at least 12 characters for the backup passphrase.");
     const records = await this.requireDb().getAllAsync<VaultRecord>("SELECT id, value FROM records ORDER BY id");
@@ -126,6 +137,7 @@ export class MobileVault {
       throw new Error("Could not read the backup. Check the file and passphrase.");
     }
     const records = readSnapshot(plaintext);
+    for (const record of records) if (record.id === workspaceId) parseWorkspace(record.value);
     await replaceRecords(db, records);
   }
 

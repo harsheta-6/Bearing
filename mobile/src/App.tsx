@@ -1,5 +1,5 @@
 import { useFonts } from "expo-font";
-import { ScrollView, StatusBar, StyleSheet, Text } from "react-native";
+import { StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "./tokens";
 import { VaultScreen } from "./VaultScreen";
@@ -13,23 +13,23 @@ export default function App() {
   return <SafeAreaProvider>
     <StatusBar barStyle="dark-content" />
     <SafeAreaView style={styles.page}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.content}>
         <Text accessibilityRole="header" style={[styles.heading, loaded && styles.fraunces]}>Bearing</Text>
         <Text style={[styles.body, loaded && styles.figtree]}>
-          Mobile vault preview for fictional testing.
+          For fictional testing · Education and record keeping
         </Text>
         {fontError && <Text style={styles.body}>Using device fonts.</Text>}
-        <VaultScreen />
-      </ScrollView>
+      </View>
+      <VaultScreen />
     </SafeAreaView>
   </SafeAreaProvider>;
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
-  content: { padding: 24, gap: 16 },
-  heading: { color: colors.ink, fontSize: 42 },
-  body: { color: colors.muted, fontSize: 17 },
+  content: { paddingHorizontal: 20, paddingVertical: 12, gap: 4 },
+  heading: { color: colors.ink, fontSize: 36 },
+  body: { color: colors.muted, fontSize: 14 },
   fraunces: { fontFamily: "Fraunces" },
   figtree: { fontFamily: "Figtree" },
 });

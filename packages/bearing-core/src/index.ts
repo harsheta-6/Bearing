@@ -1,6 +1,6 @@
 export const fixtureSchemaVersion = 1;
 export { dateReadings, inferDateOrder } from "./dates.ts";
-export { activeEvents, createCorrection, deriveStarts, deriveCycles } from "./cycles.ts";
+export { activeEvents, createCorrection, deriveStarts, deriveCycles, observationIdentity } from "./cycles.ts";
 export { parseNotes } from "./notes.ts";
 export { matchReading } from "./reading.ts";
 export { validateObservation } from "./validation.ts";
