@@ -48,6 +48,15 @@ Device QA still needs to verify the lock and unlock flow, file handling, PDF sha
 
 The app bundles the 66-card graph and seven myth claims. CI checks the versioned ledger and compares the mobile artifacts with the Python exporter. Checks cover claim fingerprints and source references. Live link availability and clinical validity require separate review.
 
+## Evaluate the planner previews
+
+1. In **This week → Food**, open the **Fictional preview**. Change the example diet, swap one meal, then check that its ingredients are reflected in the shopping list. The seed catalog has 14 authored recipes. The sample week contains one example meal per day.
+2. Open **Try example checks**. Select Soy to exclude tofu-based recipes from the week and the swaps. Selecting an unknown or other allergy pauses the meal preview. Ingredient tags cover the nine major allergens used in U.S. labeling. Preparation and cross-contact require separate verification. [FDA allergen guidance](https://www.fda.gov/food/buy-store-serve-safe-food/food-allergies-what-you-need-know)
+3. Mark medication as declared or unknown. Both planners pause and show a review message. This is a review gate. Checking named drug interactions requires separately reviewed rules and data. [FDA medication guidance](https://www.fda.gov/drugs/resources-drugs/drug-interactions-what-you-should-know)
+4. In **This week → Movement**, open the sample. Compare a chair with an outdoor route and compare the two activity levels. Mark readiness as unknown or report a concern to check that the preview pauses. The schedule is authored test content. [WHO background guidance](https://www.who.int/publications/i/item/9789240015128/)
+
+The planners are gated for ordinary profiles. The preview is restricted to adult accounts without a declared supportive or other out-of-scope context. Preview choices are fictional and stay in the open screen. Serving amounts support recipe and shopping-list arithmetic. Nutrient calculations, broader recipe coverage, and drug-specific checks still need validated data and qualified review.
+
 ## Python reference fixtures
 
 ```powershell
@@ -62,4 +71,4 @@ The suite covers 8 date cases, 21 extraction cases, 5 full note proposals, 2 cyc
 
 ## Verification
 
-Both TypeScript checks, 46 core tests, 12 mobile tests, and 271 Python tests passed. The ledger and Python reference artifact checks passed. Expo exported Android and iOS bundles. Earlier Android prebuild verification produced the SQLCipher setting, OS backup setting, and release permission overlay. The built APK manifest and native device behavior remain unverified.
+Both TypeScript checks, 50 core tests, and 12 mobile tests passed. Planner tests cover seven distinct meals, ingredient exclusions, swap validation, shopping totals, and movement and medication gates. The built APK manifest and native device behavior remain unverified.

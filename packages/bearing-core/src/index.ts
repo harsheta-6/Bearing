@@ -5,6 +5,8 @@ export { parseNotes } from "./notes.ts";
 export { matchReading } from "./reading.ts";
 export { evidenceFor, nextContextQuestion } from "./week.ts";
 export type { ContextQuestion, ReadingCard, WeekContext } from "./week.ts";
+export { allergens, plannerSources, profilePlanGate, previewMeals, previewMovement, recipeMatches, shoppingList, swapMeal } from "./planner.ts";
+export type { Allergen, PlannerInput, Recipe } from "./planner.ts";
 export { validateObservation } from "./validation.ts";
 export type { Event, Observation, GapPair } from "./cycles.ts";
 export type { NoteProposal } from "./notes.ts";

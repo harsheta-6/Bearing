@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Linking, Text, View } from "react-native";
-import { evidenceFor, nextContextQuestion } from "bearing-core";
+import { activeEvents, evidenceFor, nextContextQuestion } from "bearing-core";
 import type { ContextQuestion, ReadingCard, WeekContext } from "bearing-core";
 import { Action, Heading, styles } from "./Controls";
-import { readingAllowed, weekReading } from "./workspace";
+import { Planner } from "./Planner";
+import { metricsAllowed, readingAllowed, weekReading } from "./workspace";
 import type { Workspace } from "./workspace";
 
 const tabs = [
@@ -25,6 +26,7 @@ export function Week({ workspace, today, busy, save }: {
     <Text style={styles.body}>Bearing’s cycle reading is paused for your selected pregnancy, postpartum, or breastfeeding context. You can still review your saved observations in History.</Text>
   </View>;
   const { age, context, cards: reading } = weekReading(workspace, today);
+  const showPlanner = metricsAllowed(profile, today, activeEvents(workspace.events, workspace.undone));
   const question = nextContextQuestion(reading, context, age);
   const availableMyths = reading.flatMap<ReadingCard["myths"][number]>(card => card.myths);
   const myths = [...new Map(availableMyths.map(myth => [myth.question, myth])).values()]
@@ -45,6 +47,7 @@ export function Week({ workspace, today, busy, save }: {
       <ContextPrompt name="diet" context={context} busy={busy} save={save} />
       {age >= 18 && <ContextPrompt name="pcos" context={context} busy={busy} save={save} />}
     </>}
+    {showPlanner && (tab === "food" || tab === "movement") && <Planner key={tab} mode={tab} />}
     {tab === "myths" ? <>
       {myths.length === 0 && <Text style={styles.muted}>No myth checks are available for this reading yet.</Text>}
       {myths.map(myth => <View key={myth.question} style={styles.card}>
