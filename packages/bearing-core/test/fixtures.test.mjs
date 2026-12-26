@@ -1,9 +1,47 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { catalog } from "../src/catalog.ts";
+import { evidenceFor, nextContextQuestion } from "../src/week.ts";
 import { test } from "node:test";
 import { activeEvents, createCorrection, dateReadings, deriveCycles, deriveStarts, fixtureSchemaVersion, matchReading, parseNotes } from "../src/index.ts";
 
 const data = JSON.parse(readFileSync(new URL("../fixtures/python-reference.json", import.meta.url)));
+
+test("Every graph card and myth resolves to checked source and claim records", () => {
+  const normalize = url => new URL(url).href;
+  for (const node of catalog) {
+    const card = node.reading;
+    const claim = evidenceFor(card.id);
+    assert.match(claim.content_sha256, /^[a-f0-9]{64}$/);
+    assert.deepEqual(claim.source_ids, node.source_ids);
+    assert.equal(claim.status, card.source_status);
+    assert.deepEqual(claim.sources.map(source => normalize(source.url)),
+      [card.source_citation, card.additional_source].filter(Boolean).map(normalize));
+    for (const myth of card.myths) {
+      const claim = evidenceFor(myth.question, true);
+      assert.match(claim.content_sha256, /^[a-f0-9]{64}$/);
+      assert.equal(claim.source_checked, myth.checked_at);
+      assert.deepEqual(claim.sources.map(source => normalize(source.url)), [myth.url, myth.additional].filter(Boolean).map(normalize));
+    }
+  }
+  assert.equal(evidenceFor("missing-card"), undefined);
+  assert.equal(evidenceFor("constructor"), undefined);
+});
+
+test("Context prompts are optional, relevant and prioritized one at a time", () => {
+  const { events, age, gap_threshold } = data.reading[1];
+  const userId = events[0].user_id;
+  const irregular = { ...events.at(-1), payload_json: { name: "irregular_cycles" } };
+  const options = { today: data.anchor, userId, age, gapThreshold: gap_threshold };
+  const cards = matchReading([...events, irregular], options);
+  assert.equal(nextContextQuestion(cards, {}, age), "diet");
+  assert.equal(nextContextQuestion(cards, { diet: "not_provided" }, age), "pcos");
+  assert.equal(nextContextQuestion(cards, { diet: "vegan", pcos: "not_provided" }, age), undefined);
+  assert.equal(nextContextQuestion(cards, { diet: "vegan" }, 16), undefined);
+  assert.equal(nextContextQuestion(matchReading([], options), {}, age), undefined);
+  const pcosCards = matchReading(events, { ...options, contexts: { condition: ["pcos"] } });
+  assert.ok(pcosCards.some(card => card.id === "pcos_plate"));
+});
 
 for (const { input, order, expected } of data.dates) {
   test(`Date parity · ${input} · ${order}`, () => {

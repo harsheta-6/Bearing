@@ -2,10 +2,11 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
 import { colors } from "./tokens";
 
-export function Action({ label, run, disabled = false, selected }: {
-  label: string; run: () => void; disabled?: boolean; selected?: boolean;
+export function Action({ label, run, disabled = false, selected, expanded, role = "button" }: {
+  label: string; run: () => void; disabled?: boolean; selected?: boolean; expanded?: boolean;
+  role?: "button" | "link" | "tab";
 }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected }} disabled={disabled}
+  return <Pressable accessibilityRole={role} accessibilityState={{ disabled, selected, expanded }} disabled={disabled}
     onPress={run} style={[styles.button, selected === false && styles.inactive, disabled && styles.disabled]}>
     <Text style={[styles.buttonText, selected === false && styles.inactiveText]}>{label}</Text>
   </Pressable>;

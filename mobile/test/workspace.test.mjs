@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseNotes } from "bearing-core";
 import { previewCsv } from "../src/imports.ts";
-import { ageBandFor, appendObservations, correctObservation, displayedBmi, history,
-  measurement, newWorkspace, parseWorkspace, recordGapAnswer, workspaceFromWeb } from "../src/workspace.ts";
+import { ageBandFor, appendObservations, correctObservation, displayedBmi, history, readingAllowed,
+  measurement, newWorkspace, parseWorkspace, recordGapAnswer, weekReading, workspaceFromWeb } from "../src/workspace.ts";
 
 const today = "2026-12-14";
 const now = today + "T12:00:00Z";
@@ -20,6 +20,31 @@ test("Age-only onboarding keeps optional answers absent", () => {
   assert.equal(ageBandFor("2008-12-15", today), "13–17");
   assert.equal(ageBandFor("2008-12-14", today), "18–39");
   assert.throws(() => ageBandFor("2018-01-01", today));
+});
+
+test("A skipped reading question survives vault serialization without recording a negative answer", () => {
+  const workspace = newWorkspace({ ...user, readingContext: { pcos: "not_provided", diet: "vegetarian" } });
+  assert.deepEqual(parseWorkspace(JSON.stringify(workspace)).profile.readingContext,
+    { pcos: "not_provided", diet: "vegetarian" });
+  for (const pregnancy of ["pregnant", "postpartum", "breastfeeding"]) {
+    assert.equal(readingAllowed({ pregnancy }), false);
+  }
+});
+
+test("This week uses restored preferences and active observations after a correction", () => {
+  const profile = { ...user, readingContext: { diet: "omnivore", pcos: "declared" } };
+  const records = [{ type: "flow", payload_json: { level: "heavy" } },
+    { type: "symptom", payload_json: { name: "tiredness" } }].map(event => ({
+    ...event, event_date: today, date_uncertainty_days: 0,
+  }));
+  const stored = parseWorkspace(JSON.stringify(appendObservations(newWorkspace(profile), records, today, ids(), now)));
+  const { cards } = weekReading(stored, today);
+  assert.ok(cards.some(card => card.id === "iron_pair" && card.observation_days.includes(today)));
+  assert.ok(cards.some(card => card.id === "pcos_plate"));
+  const corrected = correctObservation(stored, stored.events[0].id,
+    { ...records[0], payload_json: { level: "light" } }, today, "corrected", now);
+  assert.ok(!weekReading(corrected, today).cards.some(card => card.id === "iron_pair"));
+  assert.deepEqual(weekReading({ ...stored, profile: { ...profile, pregnancy: "postpartum" } }, today).cards, []);
 });
 
 test("Imported notes are reviewed, then saved with cycle correction history", () => {

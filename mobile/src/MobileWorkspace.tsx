@@ -7,6 +7,7 @@ import { styles } from "./Controls";
 import { History } from "./History";
 import { describe, Today, types } from "./Logging";
 import { Metrics, ProfileForm } from "./Profile";
+import { Week } from "./Week";
 import { appendObservations, correctObservation, history, localToday, newWorkspace, recordGapAnswer } from "./workspace";
 import type { Workspace } from "./workspace";
 
@@ -16,7 +17,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 
 export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, run }: {
-  page: "Today" | "History" | "Profile";
+  page: "Today" | "History" | "This week" | "Profile";
   workspace: Workspace | null; stagedProfiles: number; busy: boolean;
   save: (change: (current: Workspace | null) => Workspace, success: string, done?: () => void) => void;
   run: Run;
@@ -38,6 +39,10 @@ export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, r
   if (page === "Today") return <Today workspace={workspace} today={today} busy={busy}
     save={(entries, source, done) => update(current =>
       appendObservations(current, entries, today, randomUUID, new Date().toISOString(), source), "Entries saved or already logged.", done)} />;
+  if (page === "This week") return <Week workspace={workspace} today={today} busy={busy}
+    save={(key, value) => update(current => ({ ...current, profile: {
+      ...current.profile, readingContext: { ...current.profile.readingContext, [key]: value },
+    } }), value === "not_provided" ? "Question skipped." : "Reading preference saved.")} />;
   if (page === "Profile") return <View style={styles.panel}>
     <ProfileForm profile={workspace.profile} today={today} busy={busy}
       save={value => update(current => ({ ...current, profile: { ...value, id: current.profile.id } }), "Profile saved.")} />

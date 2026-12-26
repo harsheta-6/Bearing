@@ -13,7 +13,7 @@ import type { Workspace } from "./workspace";
 
 const idleMs = 120_000;
 type Mode = "loading" | "setup" | "locked" | "open";
-const tabs = ["Today", "History", "Profile", "Vault"] as const;
+const tabs = ["Today", "History", "This week", "Profile", "Vault"] as const;
 
 export function VaultScreen() {
   const [vault] = useState(() => new MobileVault());

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "sources": {
     "iron": {
       "url": "https://ods.od.nih.gov/factsheets/iron-consumer/",
@@ -68,6 +68,34 @@
     "teen": {
       "url": "https://www.niddk.nih.gov/health-information/weight-management/take-charge-health-guide-teenagers",
       "host": "www.niddk.nih.gov"
+    },
+    "myth_7f080b06f138228cbd31085019efa2239ddb0e29077d003d4094f3284831ca71": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32661839/",
+      "host": "pubmed.ncbi.nlm.nih.gov"
+    },
+    "myth_7c24ec09db4fa216577bf1feb0448e50977f5da1c9ffca745692bfd1a1b9f80f": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41018334/",
+      "host": "pubmed.ncbi.nlm.nih.gov"
+    },
+    "myth_0b911c652c9ad35077a0484353021221572d2f091ed662377170e5d40dcfb130": {
+      "url": "https://www.nccih.nih.gov/health/detoxes-and-cleanses-what-you-need-to-know",
+      "host": "www.nccih.nih.gov"
+    },
+    "myth_0b537ebf5b9f940ee1aeb7ba6f25285ac7f997e4addfaf60f01245d6eff3facc": {
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23666047/",
+      "host": "pubmed.ncbi.nlm.nih.gov"
+    },
+    "myth_987a61ea65d98f90953a8e035a7ca07c98e8698387d4ea7bdca9ec68b7f29174": {
+      "url": "https://www.unicef.org/indonesia/media/2796/file/Aksi-Bergizi-Student-2019.pdf#page=117",
+      "host": "www.unicef.org"
+    },
+    "myth_2b9a36f59a88bf934ba8ba9068e31041d725e70278d544997421c13f396d24f5": {
+      "url": "https://www.nccih.nih.gov/health/soy",
+      "host": "www.nccih.nih.gov"
+    },
+    "myth_8d416f97325ba0afda76567b2e5be18d929d0cfc97339c68940aca71c398d847": {
+      "url": "https://www.nccih.nih.gov/health/menopausal-symptoms-in-depth",
+      "host": "www.nccih.nih.gov"
     }
   },
   "claims": {
@@ -665,6 +693,65 @@
       "content_sha256": "1952348f3f214b1d60f2692956a0e36c0301598574458fdf8aa37f7686036263",
       "source_checked": "2026-12-13",
       "section": null,
+      "status": "source_checked"
+    }
+  },
+  "myth_claims": {
+    "Should I train and eat by cycle phase?": {
+      "source_ids": [
+        "myth_7f080b06f138228cbd31085019efa2239ddb0e29077d003d4094f3284831ca71"
+      ],
+      "content_sha256": "bd6554f5999cb6d4ceb5a63c5620c8b60697b1894807a5217cd04cfc0b04e759",
+      "source_checked": "2026-12-13",
+      "status": "source_checked"
+    },
+    "Does seed cycling balance hormones?": {
+      "source_ids": [
+        "myth_7c24ec09db4fa216577bf1feb0448e50977f5da1c9ffca745692bfd1a1b9f80f"
+      ],
+      "content_sha256": "9e8c0881ad8b98f602fc77d497d6470f99f7cfda3844b77c6821a1cbf6944ef9",
+      "source_checked": "2026-12-13",
+      "status": "source_checked"
+    },
+    "Do detox teas fix periods?": {
+      "source_ids": [
+        "myth_0b911c652c9ad35077a0484353021221572d2f091ed662377170e5d40dcfb130"
+      ],
+      "content_sha256": "e09ef664da733de996c18e430bf998f87256780b4c2c5f2b3cdda07bddd6e761",
+      "source_checked": "2026-12-13",
+      "status": "source_checked"
+    },
+    "Does apple cider vinegar treat PCOS?": {
+      "source_ids": [
+        "myth_0b537ebf5b9f940ee1aeb7ba6f25285ac7f997e4addfaf60f01245d6eff3facc"
+      ],
+      "content_sha256": "a7753b622c1d35a78841a9b5a0118c16a84fa99ff231991f038766757414680e",
+      "source_checked": "2026-12-13",
+      "status": "source_checked"
+    },
+    "Should I avoid hair washing or activity during periods?": {
+      "source_ids": [
+        "myth_987a61ea65d98f90953a8e035a7ca07c98e8698387d4ea7bdca9ec68b7f29174",
+        "pain"
+      ],
+      "content_sha256": "2d4f9d235b531a4a59d362fd50c5213b9d706ea0158c56924395e8ec9ebb39c4",
+      "source_checked": "2026-12-13",
+      "status": "source_checked"
+    },
+    "Are soy foods harmful in midlife?": {
+      "source_ids": [
+        "myth_2b9a36f59a88bf934ba8ba9068e31041d725e70278d544997421c13f396d24f5"
+      ],
+      "content_sha256": "b51b646659a1050c790b072bcbb312b18b96668b54fbe6790e46af5f5d8cc950",
+      "source_checked": "2026-12-13",
+      "status": "source_checked"
+    },
+    "Will herbal supplements stop hot flushes?": {
+      "source_ids": [
+        "myth_8d416f97325ba0afda76567b2e5be18d929d0cfc97339c68940aca71c398d847"
+      ],
+      "content_sha256": "c81b3aa05775637cea96b931220d398f22ff439496cde6b0699c86776a95ec1c",
+      "source_checked": "2026-12-13",
       "status": "source_checked"
     }
   }

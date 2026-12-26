@@ -293,6 +293,28 @@ def test_model_reproduction_split_direction_and_runtime_digest(tmp_path):
         load_intelligence_config(CONFIG_DIR, foundation | {"quality": changed_quality})
 
 
+def test_claim_ledger_rejects_changed_myths_and_insecure_sources():
+    from app.intelligence.claim_ledger import check_ledger, ledger_for
+
+    catalog = {
+        "sources": {"source": "https://example.org/reference"},
+        "entries": [{"id": "card", "source": "source", "review_status": "source_checked", "checked_at": "2026-12-13"}],
+        "myths": [{"question": "Example?", "answer": "Fictional answer.", "links": ["card"],
+                   "url": "https://example.org/myth", "checked_at": "2026-12-13"}],
+    }
+    ledger = ledger_for(catalog)
+    catalog["myths"][0]["answer"] = "Changed text."
+    with pytest.raises(ValueError, match="matching claim ledger"):
+        check_ledger(catalog, ledger)
+    catalog["myths"][0]["url"] = "http://example.org/myth"
+    with pytest.raises(ValueError, match="HTTPS"):
+        ledger_for(catalog)
+    catalog["myths"][0]["url"] = "https://example.org/myth"
+    catalog["myths"][0]["links"] = ["missing"]
+    with pytest.raises(ValueError, match="Invalid myth claim links"):
+        ledger_for(catalog)
+
+
 def test_library_sources_and_review_gates():
     from app.intelligence.library import Reading, load_library
 

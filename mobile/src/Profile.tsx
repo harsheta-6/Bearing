@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { Action, Field, Heading, styles } from "./Controls";
-import { ageBandFor, displayedBmi, history, measurement, metricsAllowed } from "./workspace";
+import { ageBandFor, displayedBmi, history, measurement, metricsAllowed, readingAllowed } from "./workspace";
 import type { AgeBand, Measurement, Profile, Workspace } from "./workspace";
 
 const bands: AgeBand[] = ["13–17", "18–39", "40+"];
@@ -22,9 +22,10 @@ export function ProfileForm({ profile, today, busy, save }: {
       run={() => { setAge(band); setDob(""); }} />)}</View>
     <Field label="Birth date · YYYY-MM-DD" value={dob} onChangeText={setDob} />
     <Field label="Nickname (optional)" value={name} onChangeText={setName} maxLength={60} />
-    <Text style={styles.body}>Pregnancy or breastfeeding (optional)</Text>
+    <Text style={styles.body}>Pregnancy, postpartum, or breastfeeding (optional)</Text>
     <View style={styles.row}>{([
-      ["pregnant", "Pregnant"], ["breastfeeding", "Breastfeeding"], ["neither", "Neither"], [undefined, "Skip"],
+      ["pregnant", "Pregnant"], ["postpartum", "Postpartum"], ["breastfeeding", "Breastfeeding"],
+      ["neither", "None apply"], [undefined, "Skip"],
     ] as const).map(([value, title]) => <Action key={title} label={title} selected={pregnancy === value} run={() => setPregnancy(value)} />)}</View>
     <Text style={styles.body}>Would you prefer to hide body measurements for eating or weight-related support?</Text>
     <View style={styles.row}>
@@ -37,8 +38,8 @@ export function ProfileForm({ profile, today, busy, save }: {
         if (!ageBand) throw new Error("Choose an age range or enter a birth date.");
         setError("");
         save({ ageBand, dob: dob.trim() || undefined, name: name.trim() || undefined, pregnancy, restriction,
-          units: profile?.units, showBmi: profile?.showBmi && ageBand !== "13–17" && !restriction &&
-            pregnancy !== "pregnant" && pregnancy !== "breastfeeding" });
+          units: profile?.units, readingContext: profile?.readingContext, showBmi: profile?.showBmi &&
+            ageBand !== "13–17" && !restriction && readingAllowed({ pregnancy }) });
       } catch (reason) { setError(reason instanceof Error ? reason.message : "Check the profile."); }
     }} />
     {!!error && <Text style={styles.body} accessibilityRole="alert">{error}</Text>}

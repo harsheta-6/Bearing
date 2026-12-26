@@ -39,6 +39,15 @@ Run `npm.cmd test --workspace bearing-mobile` for portable vault tests. They cov
 
 Device QA still needs to verify the lock and unlock flow, file handling, PDF sharing, accessibility, and unit-entry ergonomics on Android and iOS.
 
+## Evaluate This week
+
+1. On a fictional adult profile, save a recent check-in with heavy flow and tiredness. Open **This week → Food** and expand **Why this?** on the iron reading. Check the recorded date, strength label, review status, and source.
+2. Save a recent cramps entry. Compare **Movement** and **What to watch**, then check **Myths** for source-linked explanations associated with available reading.
+3. Skip the food question, leave the screen, then return. The question should stay dismissed. Use **Reading preferences** to set or change a diet. For an adult with matching irregular-cycle observations, a separate optional question lets the reader declare an existing PCOS diagnosis.
+4. A source link opens the system browser with a fixed public URL. Reading, matching, and preference changes work offline.
+
+The app bundles the 66-card graph and seven myth claims. CI checks the versioned ledger and compares the mobile artifacts with the Python exporter. Checks cover claim fingerprints and source references. Live link availability and clinical validity require separate review.
+
 ## Python reference fixtures
 
 ```powershell
@@ -53,4 +62,4 @@ The suite covers 8 date cases, 21 extraction cases, 5 full note proposals, 2 cyc
 
 ## Verification
 
-The mobile TypeScript check, 44 core tests, and 10 mobile tests passed. The mobile tests cover both the vault and workspace logic. Expo exported Android and iOS bundles. Earlier Android prebuild verification produced the SQLCipher setting, OS backup setting, and release permission overlay. The built APK manifest and native device behavior remain unverified.
+Both TypeScript checks, 46 core tests, 12 mobile tests, and 271 Python tests passed. The ledger and Python reference artifact checks passed. Expo exported Android and iOS bundles. Earlier Android prebuild verification produced the SQLCipher setting, OS backup setting, and release permission overlay. The built APK manifest and native device behavior remain unverified.
