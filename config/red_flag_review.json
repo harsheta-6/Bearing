@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "candidates": [
+    {
+      "id": "bleeding_with_systemic_symptoms",
+      "topic": "Heavy bleeding with faintness or collapse",
+      "source": "https://www.ouh.nhs.uk/patient-guide/leaflets/files/104058triage.pdf",
+      "review_question": "Define applicability, required inputs, escalation wording and safe handling of incomplete logs.",
+      "enabled": false,
+      "status": "awaiting_review"
+    },
+    {
+      "id": "severe_pelvic_pain",
+      "topic": "Severe or worsening pelvic pain",
+      "source": "https://www.nhs.uk/symptoms/period-pain/",
+      "review_question": "Separate period pain, other pelvic pain, and pregnancy-related routes. Verify urgency wording by region.",
+      "enabled": false,
+      "status": "awaiting_review"
+    },
+    {
+      "id": "bleeding_after_menopause",
+      "topic": "Bleeding after menopause",
+      "source": "https://www.nhs.uk/symptoms/post-menopausal-bleeding/",
+      "review_question": "Confirm required history and referral wording. Distinguish referral from emergency escalation.",
+      "enabled": false,
+      "status": "awaiting_review"
+    },
+    {
+      "id": "missed_period_pain_bleeding",
+      "topic": "Missed period with unusual bleeding and pelvic pain",
+      "source": "https://www.nhs.uk/symptoms/vaginal-bleeding-between-periods-or-after-sex/",
+      "review_question": "Verify the clinical routing and exclusions for possible pregnancy and ambiguous dates.",
+      "enabled": false,
+      "status": "awaiting_review"
+    }
+  ]
+}

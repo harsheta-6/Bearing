@@ -36,7 +36,8 @@ test("Context prompts are optional, relevant and prioritized one at a time", () 
   const cards = matchReading([...events, irregular], options);
   assert.equal(nextContextQuestion(cards, {}, age), "diet");
   assert.equal(nextContextQuestion(cards, { diet: "not_provided" }, age), "pcos");
-  assert.equal(nextContextQuestion(cards, { diet: "vegan", pcos: "not_provided" }, age), undefined);
+  assert.equal(nextContextQuestion(cards, { diet: "vegan", pcos: "not_provided" }, age), "contraception");
+  assert.equal(nextContextQuestion(cards, { diet: "vegan", pcos: "not_provided", contraception: "not_provided" }, age), undefined);
   assert.equal(nextContextQuestion(cards, { diet: "vegan" }, 16), undefined);
   assert.equal(nextContextQuestion(matchReading([], options), {}, age), undefined);
   const pcosCards = matchReading(events, { ...options, contexts: { condition: ["pcos"] } });
@@ -86,10 +87,10 @@ for (const { input, expected } of data.proposals) {
 }
 
 for (const entry of data.reading) {
-  test(`Reading parity · age ${entry.age} · ${entry.diet}`, () => {
+  test(`Reading parity · age ${entry.age} · ${entry.diet} · ${entry.contexts?.contraception ?? "default"}`, () => {
     const actual = matchReading(entry.events, {
       userId: entry.events[0].user_id, today: data.anchor, age: entry.age,
-      diet: entry.diet, gapThreshold: entry.gap_threshold, resolved: entry.resolved,
+      diet: entry.diet, gapThreshold: entry.gap_threshold, resolved: entry.resolved, contexts: entry.contexts,
     });
     assert.deepEqual(actual.map(card => Object.fromEntries(
       Object.keys(entry.expected[0]).map(key => [key, card[key]]),

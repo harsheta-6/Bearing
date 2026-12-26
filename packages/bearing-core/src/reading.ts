@@ -1,4 +1,4 @@
-import { catalog, matches, observationLabels, reasons } from "./catalog.ts";
+import { catalog, diarySymptoms, diaryWindowDays, matches, observationLabels, reasons } from "./catalog.ts";
 import { deriveCycles, deriveStarts } from "./cycles.ts";
 import type { Event, GapPair } from "./cycles.ts";
 import { daysBetween, shiftDay } from "./dates.ts";
@@ -21,16 +21,26 @@ function historyFor(events: readonly Event[], today: string, userId: string, res
   const cycles = deriveCycles(userId, dated, resolved, threshold, starts);
   const comparable = (cycle: (typeof cycles)[number]) => cycle.eligible && exact.has(cycle.start_date) && exact.has(cycle.next_start_date);
   const usable = cycles.slice(-3).filter(comparable);
+  const diary: Dates = new Map();
+  let diaryCycles = 0;
   const byCycle = usable.map(cycle => {
     const groups: Dates = new Map();
+    let hasDiary = false;
     for (const event of dated) {
       if (event.event_date < cycle.start_date || event.event_date >= cycle.next_start_date) continue;
       if (isHeavy(event)) add(groups, "heavy", event.event_date);
       const name = event.payload_json.name;
+      if (cycle.gap_status === "confirmed" && event.source === "logged_same_day" &&
+        event.type === "symptom" && name && diarySymptoms.includes(name) && event.payload_json.severity &&
+        daysBetween(event.event_date, cycle.next_start_date) <= diaryWindowDays) {
+        add(diary, name, event.event_date);
+        hasDiary = true;
+      }
       if (event.type === "symptom" && name && (fatigue.includes(name) || name === "cramps")) {
         add(groups, name, event.event_date);
       }
     }
+    if (hasDiary) diaryCycles++;
     return { start: cycle.start_date, groups };
   });
   const heavy = byCycle.filter(cycle => cycle.groups.has("heavy"));
@@ -72,6 +82,9 @@ function historyFor(events: readonly Event[], today: string, userId: string, res
   const sleepDays = new Set(dated.filter(event =>
     (event.type === "symptom" && ["poor_sleep", "sleep_disruption"].includes(event.payload_json.name ?? "")) ||
     (event.type === "checkin" && (event.payload_json.answers?.sleep ?? 5) <= 2)).map(event => event.event_date)).size;
+  if (diaryCycles >= 2) historical.set("preperiod_diary", {
+    reason: `You rated symptoms in the ${diaryWindowDays} days before ${diaryCycles} recorded period starts.`, dates: diary,
+  });
   return { historical, baseline, sleepDays };
 }
 
@@ -82,7 +95,7 @@ export interface ReadingOptions {
   gapThreshold: number;
   resolved?: readonly GapPair[];
   diet?: string | null;
-  contexts?: { diet?: string | null; condition?: readonly string[] };
+  contexts?: { diet?: string | null; condition?: readonly string[]; contraception?: "hormonal" | "copper_iud" };
   pause?: boolean;
 }
 
@@ -119,6 +132,14 @@ export function matchReading(events: readonly Event[], options: ReadingOptions) 
     ratings.set(key, Math.max(ratings.get(key) ?? 0, severity));
   }
   const signals = new Set(groups.keys());
+  if (contexts.contraception) {
+    for (const event of events) {
+      if (event.type === "flow" && event.payload_json.level !== "none" && event.event_date >= cutoff && event.event_date <= today) {
+        add(groups, "bleeding", event.event_date);
+      }
+    }
+    if (groups.has("bleeding")) signals.add(contexts.contraception === "hormonal" ? "hormonal_bleeding" : "copper_bleeding");
+  }
   const hasAny = (names: string[]) => names.some(name => signals.has(name));
   if (hasAny(fatigue)) {
     signals.add("fatigue");
@@ -134,6 +155,7 @@ export function matchReading(events: readonly Event[], options: ReadingOptions) 
   if (pause || (hasAny(["missed_three_periods", "no_period_three_months"]) &&
     hasAny(["heavy_training", "restricted_eating"]))) signals.add("care");
   const { historical, baseline, sleepDays } = historyFor(events, today, userId, resolved, gapThreshold);
+  if (contexts.contraception === "hormonal") historical.delete("preperiod_diary");
   for (const key of historical.keys()) signals.add(key);
 
   return catalog.filter(node => {

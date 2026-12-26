@@ -46,6 +46,7 @@ export function Week({ workspace, today, busy, save }: {
     {preferences && <>
       <ContextPrompt name="diet" context={context} busy={busy} save={save} />
       {age >= 18 && <ContextPrompt name="pcos" context={context} busy={busy} save={save} />}
+      {age >= 18 && <ContextPrompt name="contraception" context={context} busy={busy} save={save} />}
     </>}
     {showPlanner && (tab === "food" || tab === "movement") && <Planner key={tab} mode={tab} />}
     {tab === "myths" ? <>
@@ -69,12 +70,23 @@ function ContextPrompt({ name, context, busy, save }: {
 }) {
   const options = name === "diet"
     ? [["vegan", "Vegan"], ["vegetarian", "Vegetarian"], ["omnivore", "All foods"]]
-    : [["declared", "Yes, diagnosed"], ["none", "No"]];
+    : name === "pcos" ? [["declared", "Yes, diagnosed"], ["none", "No"]]
+      : [["hormonal", "Hormonal method"], ["copper_iud", "Copper IUD"], ["none", "Neither"]];
+  const titles = {
+    diet: "Which foods would you like to see?",
+    pcos: "Have you been diagnosed with PCOS?",
+    contraception: "Are you using either of these contraceptive methods?",
+  };
+  const explanations = {
+    diet: "This helps choose examples that fit your diet.",
+    pcos: "This can add reading about your declared condition.",
+    contraception: "This can make bleeding-related reading more relevant to your method.",
+  };
   return <View style={styles.card}>
     <Text accessibilityRole="header" style={styles.body}>
-      {name === "diet" ? "Which foods would you like to see?" : "Have you been diagnosed with PCOS?"}
+      {titles[name]}
     </Text>
-    <Text style={styles.muted}>{name === "diet" ? "This helps choose examples that fit your diet." : "This can add reading about your declared condition."}</Text>
+    <Text style={styles.muted}>{explanations[name]}</Text>
     <View style={styles.row}>
       {[...options, ["not_provided", "Skip"]].map(([value, title]) =>
         <Action key={value} label={title} selected={context[name] === value} disabled={busy} run={() => save(name, value)} />)}

@@ -46,7 +46,9 @@ Device QA still needs to verify the lock and unlock flow, file handling, PDF sha
 3. Skip the food question, leave the screen, then return. The question should stay dismissed. Use **Reading preferences** to set or change a diet. For an adult with matching irregular-cycle observations, a separate optional question lets the reader declare an existing PCOS diagnosis.
 4. A source link opens the system browser with a fixed public URL. Reading, matching, and preference changes work offline.
 
-The app bundles the 66-card graph and seven myth claims. CI checks the versioned ledger and compares the mobile artifacts with the Python exporter. Checks cover claim fingerprints and source references. Live link availability and clinical validity require separate review.
+The app bundles the 75-card graph and seven myth claims. CI checks the versioned ledger and compares the mobile artifacts and review worksheet with their Python exporters. Wave 1 includes pre-period diary reading and separate hormonal contraception and copper IUD cards. Clinical review remains pending. [Review guide](../docs/wave1-review.md)
+
+For a quick fictional coverage check, save a recent flow entry, then compare **Hormonal method** and **Copper IUD** under **Reading preferences**. The TypeScript fixtures exercise the longer diary pattern with rated observations recorded on the day they occurred.
 
 ## Evaluate the planner previews
 
@@ -71,4 +73,4 @@ The suite covers 8 date cases, 21 extraction cases, 5 full note proposals, 2 cyc
 
 ## Verification
 
-Both TypeScript checks, 50 core tests, and 12 mobile tests passed. Planner tests cover seven distinct meals, ingredient exclusions, swap validation, shopping totals, and movement and medication gates. The built APK manifest and native device behavior remain unverified.
+Both TypeScript checks, 236 core tests, and 12 mobile tests passed. The core suite includes 180 Wave 1 vignettes plus specificity and safety cases. The Python suite and the added severe-log API regression passed. The ledger, fixture and review worksheet regeneration checks passed, and Expo exported Android and iOS bundles. The built APK manifest and native device behavior remain unverified.

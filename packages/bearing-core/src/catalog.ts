@@ -339,6 +339,54 @@ export const catalog = [
   },
   {
     "reading": {
+      "id": "cramps_impact_diary",
+      "category": "watch",
+      "title": "Keep a record of period pain",
+      "body": "Note when pain starts, when it eases, and whether it interrupts usual activities.",
+      "rationale": "A record of timing and impact gives a clinician context when discussing period pain.",
+      "stage_tags": [
+        "adolescent",
+        "reproductive",
+        "perimenopause"
+      ],
+      "symptom_triggers": [
+        "cramps"
+      ],
+      "evidence_level": "general_wellness",
+      "source_citation": "https://www.nhs.uk/symptoms/period-pain/",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life. A trusted adult can help you get support."
+      ],
+      "dietary_tags": [],
+      "min_age": 13,
+      "max_age": null,
+      "adolescent_safe": true,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "cramps",
+    "min_age": 13,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "pain"
+    ]
+  },
+  {
+    "reading": {
       "id": "cramp_help",
       "category": "watch",
       "title": "Try warmth for cramps",
@@ -469,6 +517,52 @@ export const catalog = [
     "diets": [],
     "source_ids": [
       "menopause"
+    ]
+  },
+  {
+    "reading": {
+      "id": "midlife_symptom_diary",
+      "category": "watch",
+      "title": "Record hot flushes, sleep and bleeding changes",
+      "body": "Use your notes to describe which changes you have noticed and when they began.",
+      "rationale": "The NHS describes hot flushes and disturbed sleep among possible symptoms of menopause and perimenopause.",
+      "stage_tags": [
+        "perimenopause"
+      ],
+      "symptom_triggers": [
+        "sweats"
+      ],
+      "evidence_level": "general_wellness",
+      "source_citation": "https://www.nhs.uk/conditions/menopause-and-perimenopause/symptoms/",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life."
+      ],
+      "dietary_tags": [],
+      "min_age": 40,
+      "max_age": null,
+      "adolescent_safe": false,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "sweats",
+    "min_age": 40,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "midlife_symptoms"
     ]
   },
   {
@@ -651,6 +745,52 @@ export const catalog = [
     "diets": [],
     "source_ids": [
       "sleep"
+    ]
+  },
+  {
+    "reading": {
+      "id": "pcos_cycle_conversation",
+      "category": "watch",
+      "title": "Bring your cycle record to a PCOS conversation",
+      "body": "Note the periods you remember, any gaps, and the effects on daily life you want to discuss.",
+      "rationale": "The international PCOS guideline discusses menstrual history and the context needed to interpret it.",
+      "stage_tags": [
+        "reproductive"
+      ],
+      "symptom_triggers": [
+        "pcos"
+      ],
+      "evidence_level": "guideline_backed",
+      "source_citation": "https://integration.asrm.org/globalassets/_asrm/practice-guidance/practice-guidelines/pdf/recommendations_from_the_2023_int_evidence-based_guideline_on_pcos.pdf#page=12",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life."
+      ],
+      "dietary_tags": [],
+      "min_age": 18,
+      "max_age": null,
+      "adolescent_safe": false,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "pcos",
+    "min_age": 18,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "pcos_guideline"
     ]
   },
   {
@@ -949,6 +1089,52 @@ export const catalog = [
     "diets": [],
     "source_ids": [
       "pcos"
+    ]
+  },
+  {
+    "reading": {
+      "id": "heavy_impact_diary",
+      "category": "watch",
+      "title": "Record how bleeding affects your day",
+      "body": "Note flow changes and any effect on sleep, school, work or usual activities. Bring that record to a healthcare conversation if helpful.",
+      "rationale": "NICE includes the effect on daily life when assessing heavy bleeding.",
+      "stage_tags": [
+        "reproductive"
+      ],
+      "symptom_triggers": [
+        "heavy"
+      ],
+      "evidence_level": "guideline_backed",
+      "source_citation": "https://www.nice.org.uk/guidance/ng88/chapter/recommendations",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life."
+      ],
+      "dietary_tags": [],
+      "min_age": 18,
+      "max_age": null,
+      "adolescent_safe": false,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "heavy",
+    "min_age": 18,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "heavy_nice"
     ]
   },
   {
@@ -2144,6 +2330,54 @@ export const catalog = [
   },
   {
     "reading": {
+      "id": "sleep_energy_diary",
+      "category": "watch",
+      "title": "Look at sleep alongside daytime energy",
+      "body": "Note when you sleep, when you wake, and how you feel during the day. Share persistent difficulties with a clinician.",
+      "rationale": "CDC sleep guidance includes sleep quality and daytime tiredness.",
+      "stage_tags": [
+        "adolescent",
+        "reproductive",
+        "perimenopause"
+      ],
+      "symptom_triggers": [
+        "fatigue"
+      ],
+      "evidence_level": "general_wellness",
+      "source_citation": "https://www.cdc.gov/sleep/about/index.html",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life. A trusted adult can help you get support."
+      ],
+      "dietary_tags": [],
+      "min_age": 13,
+      "max_age": null,
+      "adolescent_safe": true,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "fatigue",
+    "min_age": 13,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "sleep"
+    ]
+  },
+  {
+    "reading": {
       "id": "sports_fuel",
       "category": "food",
       "title": "Plan a snack after practice",
@@ -3088,6 +3322,198 @@ export const catalog = [
   },
   {
     "reading": {
+      "id": "cycle_change_diary",
+      "category": "watch",
+      "title": "Track changes in your cycle",
+      "body": "Keep known starts separate from uncertain dates and note recent changes you want to discuss.",
+      "rationale": "Late or missed periods can have several causes. The log helps describe what changed.",
+      "stage_tags": [
+        "adolescent",
+        "reproductive",
+        "perimenopause"
+      ],
+      "symptom_triggers": [
+        "irregular"
+      ],
+      "evidence_level": "general_wellness",
+      "source_citation": "https://www.nhs.uk/symptoms/missed-or-late-periods/",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life. A trusted adult can help you get support."
+      ],
+      "dietary_tags": [],
+      "min_age": 13,
+      "max_age": null,
+      "adolescent_safe": true,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "irregular",
+    "min_age": 13,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "miss"
+    ]
+  },
+  {
+    "reading": {
+      "id": "preperiod_diary",
+      "category": "watch",
+      "title": "Compare symptoms before and after a period starts",
+      "body": "Keep a daily diary across at least two cycles, including when symptoms ease and how they affect daily life.",
+      "rationale": "The NHS suggests keeping a symptom diary across two cycles to support a healthcare conversation.",
+      "stage_tags": [
+        "adolescent",
+        "reproductive",
+        "perimenopause"
+      ],
+      "symptom_triggers": [
+        "preperiod_diary"
+      ],
+      "evidence_level": "general_wellness",
+      "source_citation": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life. A trusted adult can help you get support."
+      ],
+      "dietary_tags": [],
+      "min_age": 13,
+      "max_age": null,
+      "adolescent_safe": true,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "preperiod_diary",
+    "min_age": 13,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "pms"
+    ]
+  },
+  {
+    "reading": {
+      "id": "hormonal_bleeding_diary",
+      "category": "watch",
+      "title": "Note bleeding changes with hormonal contraception",
+      "body": "Bring your bleeding record and the name of your method to the clinician or service that provides it.",
+      "rationale": "Bleeding patterns differ by contraceptive method. A log alone cannot explain a change.",
+      "stage_tags": [
+        "adolescent",
+        "reproductive",
+        "perimenopause"
+      ],
+      "symptom_triggers": [
+        "hormonal_bleeding"
+      ],
+      "evidence_level": "guideline_backed",
+      "source_citation": "https://www.cdc.gov/mmwr/volumes/73/rr/rr7303a1.htm",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life. A trusted adult can help you get support."
+      ],
+      "dietary_tags": [],
+      "min_age": 13,
+      "max_age": null,
+      "adolescent_safe": true,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "hormonal_bleeding",
+    "min_age": 13,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "contraception_bleeding"
+    ]
+  },
+  {
+    "reading": {
+      "id": "copper_bleeding_diary",
+      "category": "watch",
+      "title": "Note bleeding changes with a copper IUD",
+      "body": "Save when the bleeding changed and how daily life was affected. Bring that timeline when discussing your IUD with a clinician.",
+      "rationale": "CDC guidance discusses bleeding changes as a separate consideration for copper IUD users.",
+      "stage_tags": [
+        "adolescent",
+        "reproductive",
+        "perimenopause"
+      ],
+      "symptom_triggers": [
+        "copper_bleeding"
+      ],
+      "evidence_level": "guideline_backed",
+      "source_citation": "https://www.cdc.gov/mmwr/volumes/73/rr/rr7303a1.htm",
+      "cautions": [
+        "Speak with a clinician about symptoms that persist, worsen or interrupt daily life. A trusted adult can help you get support."
+      ],
+      "dietary_tags": [],
+      "min_age": 13,
+      "max_age": null,
+      "adolescent_safe": true,
+      "review_status": "pending",
+      "enabled": false,
+      "history_note": null,
+      "observation_note": null,
+      "additional_source": null,
+      "matched_because": null,
+      "evidence": null,
+      "observation_days": [],
+      "observation_groups": [],
+      "timing_note": null,
+      "source_status": "source_checked",
+      "checked_at": "2026-12-26",
+      "reviewer": null,
+      "reviewed_at": null,
+      "myths": []
+    },
+    "signal": "copper_bleeding",
+    "min_age": 13,
+    "max_age": null,
+    "diets": [],
+    "source_ids": [
+      "contraception_bleeding"
+    ]
+  },
+  {
+    "reading": {
       "id": "water",
       "category": "food",
       "title": "Keep water within reach",
@@ -3637,6 +4063,18 @@ export const matches = {
     "no_period_three_months",
     "heavy_training",
     "restricted_eating"
+  ],
+  "preperiod_diary": [
+    "mood_changes",
+    "low_mood",
+    "bloating",
+    "headache"
+  ],
+  "hormonal_bleeding": [
+    "bleeding"
+  ],
+  "copper_bleeding": [
+    "bleeding"
   ]
 };
 export const reasons = {
@@ -3651,7 +4089,9 @@ export const reasons = {
   "fatigue": "You logged tiredness, low energy or dizziness in the last 28 days.",
   "training": "You logged heavy training in the last 28 days.",
   "irregular": "You logged irregular or missed periods in the last 28 days.",
-  "care": "You shared information about missed periods and training or restricted eating."
+  "care": "You shared information about missed periods and training or restricted eating.",
+  "hormonal_bleeding": "You logged bleeding and reported using hormonal contraception.",
+  "copper_bleeding": "You logged bleeding and reported using a copper IUD."
 };
 export const observationLabels = {
   "heavy": "Heavy flow",
@@ -3733,6 +4173,22 @@ export const evidenceRegistry = {
       "url": "https://www.niddk.nih.gov/health-information/weight-management/take-charge-health-guide-teenagers",
       "host": "www.niddk.nih.gov"
     },
+    "heavy_nice": {
+      "url": "https://www.nice.org.uk/guidance/ng88/chapter/recommendations",
+      "host": "www.nice.org.uk"
+    },
+    "pms": {
+      "url": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/",
+      "host": "www.nhs.uk"
+    },
+    "midlife_symptoms": {
+      "url": "https://www.nhs.uk/conditions/menopause-and-perimenopause/symptoms/",
+      "host": "www.nhs.uk"
+    },
+    "contraception_bleeding": {
+      "url": "https://www.cdc.gov/mmwr/volumes/73/rr/rr7303a1.htm",
+      "host": "www.cdc.gov"
+    },
     "myth_7f080b06f138228cbd31085019efa2239ddb0e29077d003d4094f3284831ca71": {
       "url": "https://pubmed.ncbi.nlm.nih.gov/32661839/",
       "host": "pubmed.ncbi.nlm.nih.gov"
@@ -3763,6 +4219,87 @@ export const evidenceRegistry = {
     }
   },
   "claims": {
+    "heavy_impact_diary": {
+      "source_ids": [
+        "heavy_nice"
+      ],
+      "content_sha256": "bf25012d6c91bbfc36a07e2b6a117144651fc86e57b771be58cff356f0f06397",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "cramps_impact_diary": {
+      "source_ids": [
+        "pain"
+      ],
+      "content_sha256": "97ac7c998caceca5d826ddcf4fff3475c11175fb75802ba341f88e294b0884ac",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "cycle_change_diary": {
+      "source_ids": [
+        "miss"
+      ],
+      "content_sha256": "96c6a73b15773c49ce2908e96738f95a9f4896e704bdf10c0cb9cae290ff4675",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "pcos_cycle_conversation": {
+      "source_ids": [
+        "pcos_guideline"
+      ],
+      "content_sha256": "94654140cfca0034c14a64f1eaf5e17345c53186793f5e77bf0dc719428ada31",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "preperiod_diary": {
+      "source_ids": [
+        "pms"
+      ],
+      "content_sha256": "9181b61e0267828acec7286d3fb17e1065250edf3914863b50d9fa1ab876497d",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "sleep_energy_diary": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "0d68d55e0eb0b46f0ff914419d4b1ed90d8b8ed2455e56a4df1230d6e1f5c641",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "midlife_symptom_diary": {
+      "source_ids": [
+        "midlife_symptoms"
+      ],
+      "content_sha256": "c72305f37a78618bb68b1ac1a8f404d8fcf871a1199f5cbb1a86bfce77e36352",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "hormonal_bleeding_diary": {
+      "source_ids": [
+        "contraception_bleeding"
+      ],
+      "content_sha256": "812f972c471030cfe674580ae326f16ca08a88f677c5c187bb63cf442bb83ccc",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "copper_bleeding_diary": {
+      "source_ids": [
+        "contraception_bleeding"
+      ],
+      "content_sha256": "eebbe64822dcade22cc15be648c208fcd58817740ee8cdd228dcdbac2f652200",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
     "school_iron": {
       "source_ids": [
         "iron"
@@ -4420,3 +4957,10 @@ export const evidenceRegistry = {
     }
   }
 };
+export const diarySymptoms = [
+  "mood_changes",
+  "low_mood",
+  "bloating",
+  "headache"
+];
+export const diaryWindowDays = 7;

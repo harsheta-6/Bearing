@@ -61,6 +61,24 @@ def test_invalid_checkin_never_partially_writes(api, change):
     assert client.get(root + "/timeline").json()["events"] == []
 
 
+def test_wave1_reading_stays_educational_for_severe_fictional_logs(api):
+    client, _ = api
+    root = profile(client, medication_context=["copper_iud"])
+    saved = client.post(root + "/checkins", json=checkin(flow="very_heavy", symptoms=[
+        {"name": "pain", "severity": 5}, {"name": "dizziness", "severity": 5},
+    ]))
+    assert saved.status_code == 201, saved.text
+    response = client.post(root + "/reading", json={})
+    assert response.is_success, response.text
+    reading = {card["id"]: card for card in response.json()}
+    assert reading["copper_bleeding_diary"]["observation_days"] == ["2026-12-11"]
+    assert "hormonal_bleeding_diary" not in reading
+    assert all(not card["enabled"] for card in reading.values())
+    run = client.get(root + "/overview").json()
+    assert run["alerts"] == run["plan"] == []
+    assert run["result"]["result_json"]["top_stage"] is None
+
+
 def test_checkin_conflict_scope_and_monthly_review(api):
     client, _ = api
     root = profile(client)

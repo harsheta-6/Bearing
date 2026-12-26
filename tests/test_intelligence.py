@@ -315,6 +315,23 @@ def test_claim_ledger_rejects_changed_myths_and_insecure_sources():
         ledger_for(catalog)
 
 
+def test_wave1_review_package_rejects_enabling_red_flags(tmp_path, monkeypatch):
+    import json
+    import shutil
+    from scripts import export_wave1_review
+
+    for name in ("library.yaml", "claim_ledger.json", "red_flag_review.json"):
+        shutil.copyfile(export_wave1_review.CONFIG_DIR / name, tmp_path / name)
+    monkeypatch.setattr(export_wave1_review, "CONFIG_DIR", tmp_path)
+    assert "preperiod_diary" in export_wave1_review.export()
+    path = tmp_path / "red_flag_review.json"
+    config = json.loads(path.read_text(encoding="utf-8"))
+    config["candidates"][0]["enabled"] = True
+    path.write_text(json.dumps(config), encoding="utf-8")
+    with pytest.raises(ValueError, match="disabled pending review"):
+        export_wave1_review.export()
+
+
 def test_library_sources_and_review_gates():
     from app.intelligence.library import Reading, load_library
 

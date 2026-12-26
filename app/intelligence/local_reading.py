@@ -1,6 +1,9 @@
 """Connect local observations to authored, source-linked education."""
 
+from datetime import timedelta
+
 from app.intelligence.library import ReadingObservation, observed_days, topics_from_observations
+from app.intelligence.reading_history import DIARY_SYMPTOMS, DIARY_WINDOW_DAYS
 
 MATCHES = {
     "iron": ("heavy", "tiredness", "fatigue", "dizziness"),
@@ -13,6 +16,9 @@ MATCHES = {
     "training": ("heavy_training",),
     "irregular": ("irregular_cycles", "irregular_periods", "missed_three_periods"),
     "care": ("missed_three_periods", "no_period_three_months", "heavy_training", "restricted_eating"),
+    "preperiod_diary": DIARY_SYMPTOMS,
+    "hormonal_bleeding": ("bleeding",),
+    "copper_bleeding": ("bleeding",),
 }
 
 READING_REASONS = {
@@ -28,6 +34,8 @@ READING_REASONS = {
     "training": "You logged heavy training in the last 28 days.",
     "irregular": "You logged irregular or missed periods in the last 28 days.",
     "care": "You shared information about missed periods and training or restricted eating.",
+    "hormonal_bleeding": "You logged bleeding and reported using hormonal contraception.",
+    "copper_bleeding": "You logged bleeding and reported using a copper IUD.",
 }
 
 
@@ -86,8 +94,24 @@ def reading_for_profile(graph, events, today, age, contexts, diet, pause, histor
         key = name, event.event_date
         ratings[key] = max(ratings.get(key, 0), event.payload_json["severity"])
     signals = topics_from_observations(observations, age, "pcos" in contexts.get("condition", []))
+    medications = contexts.get("medication") or []
+    contraception = contexts.get("contraception")
+    hormonal = contraception == "hormonal" or "hormonal_contraception" in medications
+    copper = contraception == "copper_iud" or "copper_iud" in medications
+    bleeding = {event.event_date for event in events if event.type == "flow"
+                and event.payload_json["level"] != "none" and today - timedelta(days=27) <= event.event_date <= today}
+    if bleeding and (hormonal or copper):
+        observations["bleeding"] = bleeding
+        if hormonal:
+            signals.add("hormonal_bleeding")
+        if copper:
+            signals.add("copper_bleeding")
     history = history or {}
     historical = {}
+    if not hormonal and history.get("diary_cycles", 0) >= 2:
+        historical["preperiod_diary"] = (
+            f"You rated symptoms in the {DIARY_WINDOW_DAYS} days before {history['diary_cycles']} recorded period starts."
+        )
     if history.get("heavy_cycles", 0) >= 2:
         historical["heavy"] = (
             f"You logged heavy flow in {history['heavy_cycles']} of "

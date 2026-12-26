@@ -62,7 +62,8 @@ export function parseWorkspace(value: string): Workspace {
   const context = result.profile.readingContext;
   if (context !== undefined && (!context || typeof context !== "object" || Array.isArray(context) ||
     (context.diet !== undefined && !["vegan", "vegetarian", "omnivore", "not_provided"].includes(context.diet)) ||
-    (context.pcos !== undefined && !["declared", "none", "not_provided"].includes(context.pcos)))) {
+    (context.pcos !== undefined && !["declared", "none", "not_provided"].includes(context.pcos)) ||
+    (context.contraception !== undefined && !["hormonal", "copper_iud", "none", "not_provided"].includes(context.contraception)))) {
     throw new Error("Invalid reading preferences.");
   }
   for (const event of result.events) {
@@ -207,7 +208,10 @@ export function weekReading(workspace: Workspace, today: string) {
   const cards = readingAllowed(profile) ? matchReading(activeEvents(workspace.events, workspace.undone), {
     today, userId: profile.id, age, gapThreshold, resolved: workspace.resolved,
     diet: context.diet !== "not_provided" ? context.diet : undefined,
-    contexts: { condition: context.pcos === "declared" ? ["pcos"] : [] },
+    contexts: {
+      condition: context.pcos === "declared" ? ["pcos"] : [],
+      contraception: context.contraception === "hormonal" || context.contraception === "copper_iud" ? context.contraception : undefined,
+    },
   }).filter(card => !!evidenceFor(card.id)) : [];
   return { age, context, cards };
 }

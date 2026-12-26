@@ -16,6 +16,10 @@ sources:
   who: https://www.who.int/europe/publications/i/item/9789240014886
   heart: https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/nutrition-basics/suggested-servings-from-each-food-group
   teen: https://www.niddk.nih.gov/health-information/weight-management/take-charge-health-guide-teenagers
+  heavy_nice: https://www.nice.org.uk/guidance/ng88/chapter/recommendations
+  pms: https://www.nhs.uk/conditions/pre-menstrual-syndrome/
+  midlife_symptoms: https://www.nhs.uk/conditions/menopause-and-perimenopause/symptoms/
+  contraception_bleeding: https://www.cdc.gov/mmwr/volumes/73/rr/rr7303a1.htm
 myths:
 - question: Should I train and eat by cycle phase?
   answer: Exercise studies show small, variable differences. They do not establish a universal training or meal schedule.
@@ -81,6 +85,105 @@ myths:
   url: https://www.nccih.nih.gov/health/menopausal-symptoms-in-depth
   checked_at: '2026-12-13'
 entries:
+- id: heavy_impact_diary
+  category: watch
+  title: Record how bleeding affects your day
+  body: Note flow changes and any effect on sleep, school, work or usual activities. Bring that record to a healthcare conversation if helpful.
+  rationale: NICE includes the effect on daily life when assessing heavy bleeding.
+  source: heavy_nice
+  group: adult
+  trigger: heavy
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-26'
+- id: cramps_impact_diary
+  category: watch
+  title: Keep a record of period pain
+  body: Note when pain starts, when it eases, and whether it interrupts usual activities.
+  rationale: A record of timing and impact gives a clinician context when discussing period pain.
+  source: pain
+  group: all
+  trigger: cramps
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-26'
+- id: cycle_change_diary
+  category: watch
+  title: Track changes in your cycle
+  body: Keep known starts separate from uncertain dates and note recent changes you want to discuss.
+  rationale: Late or missed periods can have several causes. The log helps describe what changed.
+  source: miss
+  group: all
+  trigger: irregular
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-26'
+- id: pcos_cycle_conversation
+  category: watch
+  title: Bring your cycle record to a PCOS conversation
+  body: Note the periods you remember, any gaps, and the effects on daily life you want to discuss.
+  rationale: The international PCOS guideline discusses menstrual history and the context needed to interpret it.
+  source: pcos_guideline
+  group: adult
+  trigger: pcos
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-26'
+- id: preperiod_diary
+  category: watch
+  title: Compare symptoms before and after a period starts
+  body: Keep a daily diary across at least two cycles, including when symptoms ease and how they affect daily life.
+  rationale: The NHS suggests keeping a symptom diary across two cycles to support a healthcare conversation.
+  source: pms
+  group: all
+  trigger: preperiod_diary
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-26'
+- id: sleep_energy_diary
+  category: watch
+  title: Look at sleep alongside daytime energy
+  body: Note when you sleep, when you wake, and how you feel during the day. Share persistent difficulties with a clinician.
+  rationale: CDC sleep guidance includes sleep quality and daytime tiredness.
+  source: sleep
+  group: all
+  trigger: fatigue
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-26'
+- id: midlife_symptom_diary
+  category: watch
+  title: Record hot flushes, sleep and bleeding changes
+  body: Use your notes to describe which changes you have noticed and when they began.
+  rationale: The NHS describes hot flushes and disturbed sleep among possible symptoms of menopause and perimenopause.
+  source: midlife_symptoms
+  group: mid
+  trigger: sweats
+  evidence_level: general_wellness
+  review_status: source_checked
+  checked_at: '2026-12-26'
+- id: hormonal_bleeding_diary
+  category: watch
+  title: Note bleeding changes with hormonal contraception
+  body: Bring your bleeding record and the name of your method to the clinician or service that provides it.
+  rationale: Bleeding patterns differ by contraceptive method. A log alone cannot explain a change.
+  source: contraception_bleeding
+  group: all
+  trigger: hormonal_bleeding
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-26'
+- id: copper_bleeding_diary
+  category: watch
+  title: Note bleeding changes with a copper IUD
+  body: Save when the bleeding changed and how daily life was affected. Bring that timeline when discussing your IUD with a clinician.
+  rationale: CDC guidance discusses bleeding changes as a separate consideration for copper IUD users.
+  source: contraception_bleeding
+  group: all
+  trigger: copper_bleeding
+  evidence_level: guideline_backed
+  review_status: source_checked
+  checked_at: '2026-12-26'
 - id: school_iron
   category: food
   title: Pack a bean wrap

@@ -69,6 +69,22 @@
       "url": "https://www.niddk.nih.gov/health-information/weight-management/take-charge-health-guide-teenagers",
       "host": "www.niddk.nih.gov"
     },
+    "heavy_nice": {
+      "url": "https://www.nice.org.uk/guidance/ng88/chapter/recommendations",
+      "host": "www.nice.org.uk"
+    },
+    "pms": {
+      "url": "https://www.nhs.uk/conditions/pre-menstrual-syndrome/",
+      "host": "www.nhs.uk"
+    },
+    "midlife_symptoms": {
+      "url": "https://www.nhs.uk/conditions/menopause-and-perimenopause/symptoms/",
+      "host": "www.nhs.uk"
+    },
+    "contraception_bleeding": {
+      "url": "https://www.cdc.gov/mmwr/volumes/73/rr/rr7303a1.htm",
+      "host": "www.cdc.gov"
+    },
     "myth_7f080b06f138228cbd31085019efa2239ddb0e29077d003d4094f3284831ca71": {
       "url": "https://pubmed.ncbi.nlm.nih.gov/32661839/",
       "host": "pubmed.ncbi.nlm.nih.gov"
@@ -99,6 +115,87 @@
     }
   },
   "claims": {
+    "heavy_impact_diary": {
+      "source_ids": [
+        "heavy_nice"
+      ],
+      "content_sha256": "bf25012d6c91bbfc36a07e2b6a117144651fc86e57b771be58cff356f0f06397",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "cramps_impact_diary": {
+      "source_ids": [
+        "pain"
+      ],
+      "content_sha256": "97ac7c998caceca5d826ddcf4fff3475c11175fb75802ba341f88e294b0884ac",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "cycle_change_diary": {
+      "source_ids": [
+        "miss"
+      ],
+      "content_sha256": "96c6a73b15773c49ce2908e96738f95a9f4896e704bdf10c0cb9cae290ff4675",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "pcos_cycle_conversation": {
+      "source_ids": [
+        "pcos_guideline"
+      ],
+      "content_sha256": "94654140cfca0034c14a64f1eaf5e17345c53186793f5e77bf0dc719428ada31",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "preperiod_diary": {
+      "source_ids": [
+        "pms"
+      ],
+      "content_sha256": "9181b61e0267828acec7286d3fb17e1065250edf3914863b50d9fa1ab876497d",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "sleep_energy_diary": {
+      "source_ids": [
+        "sleep"
+      ],
+      "content_sha256": "0d68d55e0eb0b46f0ff914419d4b1ed90d8b8ed2455e56a4df1230d6e1f5c641",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "midlife_symptom_diary": {
+      "source_ids": [
+        "midlife_symptoms"
+      ],
+      "content_sha256": "c72305f37a78618bb68b1ac1a8f404d8fcf871a1199f5cbb1a86bfce77e36352",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "hormonal_bleeding_diary": {
+      "source_ids": [
+        "contraception_bleeding"
+      ],
+      "content_sha256": "812f972c471030cfe674580ae326f16ca08a88f677c5c187bb63cf442bb83ccc",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
+    "copper_bleeding_diary": {
+      "source_ids": [
+        "contraception_bleeding"
+      ],
+      "content_sha256": "eebbe64822dcade22cc15be648c208fcd58817740ee8cdd228dcdbac2f652200",
+      "source_checked": "2026-12-26",
+      "section": null,
+      "status": "source_checked"
+    },
     "school_iron": {
       "source_ids": [
         "iron"

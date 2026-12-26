@@ -2,7 +2,7 @@
 
 Bearing keeps profile data on the device. Weekly suggestions use structured observations and a curated library. Matching preserves separate dates for flow and symptoms, so it can distinguish a shared date from observations recorded farther apart. Missing days remain unknown.
 
-The local graph compiles the 66 published education entries into nodes with a signal, age range, dietary eligibility and registered source IDs. It combines the latest 28 days with supported heavy-flow and cramp patterns from up to three comparable completed cycles and descriptive comparisons within 183 days. Reading cards can show the highest recorded symptom rating and the longest streak of consecutive logged heavy-flow days. Inferred and uncertain starts and unresolved gaps cannot establish a comparable interval. The current context question saves a food preference or a skip. It appears only when matched food content is available.
+The local graph compiles 75 education entries into nodes with a signal, age range, dietary eligibility and registered source IDs. It combines the latest 28 days with supported patterns from up to three comparable completed cycles and descriptive comparisons within 183 days. Reading cards can show recorded severity, consecutive logged days, or dates from the prospective symptom diary. Inferred and uncertain starts and unresolved gaps cannot establish a comparable interval. Mobile reading questions can save food preferences, declared PCOS and contraception context or a skip.
 
 ## Scope for a local model
 

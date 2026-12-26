@@ -5,8 +5,9 @@ export type ReadingCard = ReturnType<typeof matchReading>[number];
 export type WeekContext = {
   diet?: "vegan" | "vegetarian" | "omnivore" | "not_provided";
   pcos?: "declared" | "none" | "not_provided";
+  contraception?: "hormonal" | "copper_iud" | "none" | "not_provided";
 };
-export type ContextQuestion = "diet" | "pcos";
+export type ContextQuestion = "diet" | "pcos" | "contraception";
 
 interface Claim {
   source_ids: string[];
@@ -30,4 +31,8 @@ export function nextContextQuestion(cards: readonly ReadingCard[], context: Week
   if (context.diet === undefined && cards.some(card => card.category === "food" && card.matched_because)) return "diet";
   if (context.pcos === undefined && age >= 18 && cards.some(card =>
     card.symptom_triggers.some(signal => signal === "irregular") && card.matched_because)) return "pcos";
+  if (context.contraception === undefined && age >= 18 && cards.some(card =>
+    card.matched_because && card.symptom_triggers.some(signal => ["heavy", "iron", "irregular"].includes(signal)))) {
+    return "contraception";
+  }
 }
