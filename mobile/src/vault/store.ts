@@ -17,15 +17,22 @@ const secure = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY 
 const auth = { ...secure, requireAuthentication: true, authenticationPrompt: "Unlock your Bearing vault" };
 const dbName = "bearing-vault.db";
 
+function vaultDatabaseFile(suffix = "") {
+  const directory = defaultDatabaseDirectory.startsWith("file://")
+    ? defaultDatabaseDirectory
+    : `file://${defaultDatabaseDirectory}`;
+  return new File(directory, dbName + suffix);
+}
+
 export async function vaultExists() {
   if (await SecureStore.getItemAsync(eraseKey, secure)) await finishErase();
   return (await SecureStore.getItemAsync(wrappedKey, secure)) !== null;
 }
 
 async function finishErase() {
-  if (new File(defaultDatabaseDirectory, dbName).exists) await deleteDatabaseAsync(dbName);
+  if (vaultDatabaseFile().exists) await deleteDatabaseAsync(dbName);
   for (const suffix of ["-wal", "-shm", "-journal"]) {
-    const sidecar = new File(defaultDatabaseDirectory, dbName + suffix);
+    const sidecar = vaultDatabaseFile(suffix);
     if (sidecar.exists) sidecar.delete();
   }
   const pdfCache = new Directory(Paths.cache, "bearing-pdf");
@@ -66,7 +73,7 @@ export class MobileVault {
   async setup(passphrase: string) {
     if (passphrase.length < 12) throw new Error("Use at least 12 characters.");
     if (await vaultExists()) throw new Error("A vault already exists.");
-    if (new File(defaultDatabaseDirectory, dbName).exists) throw new Error("The vault database exists but its recovery key is unavailable.");
+    if (vaultDatabaseFile().exists) throw new Error("The vault database exists but its recovery key is unavailable.");
     const bytes = await getRandomBytesAsync(32);
     const key = bytesToHex(bytes);
     bytes.fill(0);
