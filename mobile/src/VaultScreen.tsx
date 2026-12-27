@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Alert, AppState, BackHandler, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Alert, AppState, BackHandler, Keyboard, ScrollView, StyleSheet, Text, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
@@ -12,8 +12,11 @@ import { maxFileBytes, timeVaultStep } from "./vault/envelope";
 import { colors } from "./tokens";
 import { Action, Field, styles as controls } from "./Controls";
 import { MobileWorkspace } from "./MobileWorkspace";
-import { localToday, parseWorkspace, workspaceFromWeb, workspaceId } from "./workspace";
+import type { SaveLogs } from "./MobileWorkspace";
+import { localToday, parseWorkspace, undoObservationSave, workspaceFromWeb, workspaceId } from "./workspace";
 import type { Workspace } from "./workspace";
+import { dateLabel, describeSave, observationLabel } from "./saveOutcome";
+import type { SaveFeedback } from "./saveOutcome";
 import { workspaceTabs } from "./workspaceTabs";
 import type { WorkspaceTab } from "./workspaceTabs";
 
@@ -37,6 +40,12 @@ export function VaultScreen() {
   const [showProgress, setShowProgress] = useState(false);
   const [covered, setCovered] = useState(() => ["background", "inactive"].includes(AppState.currentState));
   const [message, setMessage] = useState("");
+  const [logFeedback, setLogFeedback] = useState<(SaveFeedback & {
+    undo?: () => void;
+    resolve?: (choice: "keep" | "replace") => void;
+    canReplace?: boolean;
+  }) | null>(null);
+  const [showSaveDetails, setShowSaveDetails] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [staged, setStaged] = useState(0);
@@ -88,6 +97,12 @@ export function VaultScreen() {
     return () => clearTimeout(progressTimer);
   }, [busy, mode]);
 
+  useEffect(() => {
+    if (!logFeedback?.quiet) return;
+    const timeout = setTimeout(() => setLogFeedback(null), 4500);
+    return () => clearTimeout(timeout);
+  }, [logFeedback]);
+
   function lock() {
     generation.current++;
     lifecycle.clear();
@@ -103,6 +118,7 @@ export function VaultScreen() {
     setPending("");
     setWebFile("");
     setMessage("");
+    setLogFeedback(null);
     setWorkspace(null);
     setStaged(0);
     const operation = task.current;
@@ -114,6 +130,7 @@ export function VaultScreen() {
     if (next === page) return;
     setPage(next);
     setMessage("");
+    setLogFeedback(null);
     if (page === "Privacy and security") {
       setPassphraseChange(null);
       setBackupPass("");
@@ -166,6 +183,8 @@ export function VaultScreen() {
     const mayReveal = () => epoch === generation.current;
     setBusy(true);
     setMessage("");
+    setLogFeedback(null);
+    setShowSaveDetails(false);
     const job = Promise.resolve(draftWrite.current).then(() => action(mayReveal)).catch(error => {
       if (mayReveal()) setMessage(error instanceof Error ? error.message : "The vault operation failed.");
     }).finally(async () => {
@@ -196,16 +215,75 @@ export function VaultScreen() {
   function saveWorkspace(change: (current: Workspace | null) => Workspace, notice: string, done?: () => void) {
     run(async mayReveal => {
       const stored = await vault.get(workspaceId);
-      const next = change(stored ? parseWorkspace(stored) : null);
+      const current = stored ? parseWorkspace(stored) : null;
+      const next = change(current);
       if (!mayReveal()) return;
-      await vault.put({ id: workspaceId, value: JSON.stringify(next) });
+      const payload = JSON.stringify(next);
+      const changed = payload !== JSON.stringify(current);
+      if (changed) await vault.put({ id: workspaceId, value: payload });
       if (mayReveal()) {
         setWorkspace(next);
-        setMessage(notice);
+        setMessage(changed ? notice : "No changes to save.");
         done?.();
       }
     });
   }
+
+  async function currentWorkspace() {
+    const stored = await vault.get(workspaceId);
+    if (!stored) throw new Error("Create a profile first.");
+    return parseWorkspace(stored);
+  }
+
+  async function writeLogWorkspace(next: Workspace) {
+    try {
+      await vault.put({ id: workspaceId, value: JSON.stringify(next) });
+    } catch {
+      throw new Error("Couldn’t save. Your entry is kept in the form. Try again.");
+    }
+  }
+
+  const saveLogs: SaveLogs = (plan, done, imported) => {
+    function attempt(choices = new Map<string, "keep" | "replace">()) {
+      run(async mayReveal => {
+        const current = await currentWorkspace();
+        const { workspace: next, changes, writtenIds, conflict } = plan(current, choices);
+        if (!mayReveal()) return;
+        if (conflict) {
+          Keyboard.dismiss();
+          const date = dateLabel(conflict.entry.event_date);
+          const incoming = observationLabel(conflict.entry);
+          const existing = conflict.existing.map(observationLabel).join(", ");
+          setLogFeedback({
+            text: conflict.existing.length === 1 ? `${date} has ${existing}. Keep it or use ${incoming}?`
+              : `${date} has several matching entries. Keep them or review them in History.`,
+            canReplace: conflict.existing.length === 1,
+            resolve: choice => attempt(new Map(choices).set(conflict.key, choice)),
+          });
+          return;
+        }
+        if (writtenIds.length) await writeLogWorkspace(next);
+        if (!mayReveal()) return;
+        if (writtenIds.length) setWorkspace(next);
+        setLogFeedback({
+          ...describeSave(changes, imported),
+          undo: writtenIds.length ? () => run(async canReveal => {
+            const latest = await currentWorkspace();
+            if (latest.profile.id !== current.profile.id) throw new Error("The active profile has changed.");
+            const restored = undoObservationSave(latest, writtenIds);
+            if (!canReveal()) return;
+            await writeLogWorkspace(restored);
+            if (canReveal()) {
+              setWorkspace(restored);
+              setLogFeedback({ text: "Save undone.", quiet: true });
+            }
+          }) : undefined,
+        });
+        done?.();
+      });
+    }
+    attempt();
+  };
 
   function unlock(biometric = false) {
     const operation = mode === "setup" ? "create vault total" : biometric ? "biometric unlock total" : "passphrase unlock total";
@@ -274,7 +352,10 @@ export function VaultScreen() {
   return <View style={styles.shell}>
     <View style={styles.shell} accessibilityElementsHidden={covered}
       importantForAccessibility={covered ? "no-hide-descendants" : "auto"} pointerEvents={covered ? "none" : "auto"}>
-    <ScrollView style={styles.shell} contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled">
+    <ScrollView style={styles.shell} contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled"
+      pointerEvents={logFeedback?.resolve ? "none" : "auto"}
+      accessibilityElementsHidden={!!logFeedback?.resolve}
+      importantForAccessibility={logFeedback?.resolve ? "no-hide-descendants" : "auto"}>
     {mode === "open" && page !== "Privacy and security" ? <DraftContext.Provider value={{
       read: key => drafts.current[key],
       write: (key, value) => {
@@ -292,7 +373,7 @@ export function VaultScreen() {
       <Action label="Privacy and security" selected={false} disabled={busy} run={() => navigate("Privacy and security")} />
     </View>}
     <MobileWorkspace key={page} page={page} workspace={workspace}
-      stagedProfiles={staged} busy={busy} save={saveWorkspace} run={run} systemDialog={systemDialog} />
+      stagedProfiles={staged} busy={busy} save={saveWorkspace} saveLogs={saveLogs} run={run} systemDialog={systemDialog} />
     </DraftContext.Provider> : <>
     {mode === "open" && <>
       <Action label="Back to Profile" selected={false} disabled={busy} run={() => navigate("Profile")} />
@@ -443,6 +524,22 @@ export function VaultScreen() {
     {busy && <Text style={styles.body} accessibilityLiveRegion="polite">Working…</Text>}
     {!!message && <Text style={styles.body} accessibilityRole="alert">{message}</Text>}
     </ScrollView>
+    {mode === "open" && logFeedback && <View style={[controls.card, styles.saveFeedback]}>
+      <Text accessibilityLiveRegion="polite" style={controls.body}>{logFeedback.text}</Text>
+      <View style={controls.row}>
+        {!!logFeedback.details?.length && <Action label={showSaveDetails ? "Hide details" : "Details"} selected={false}
+          expanded={showSaveDetails} run={() => setShowSaveDetails(value => !value)} />}
+        {logFeedback.undo && <Action label={logFeedback.undoLabel ?? "Undo"} selected={false} disabled={busy} run={logFeedback.undo} />}
+        {logFeedback.resolve && <>
+          <Action label="Keep existing" selected={false} disabled={busy} run={() => logFeedback.resolve?.("keep")} />
+          {logFeedback.canReplace && <Action label="Use new entry" disabled={busy} run={() => logFeedback.resolve?.("replace")} />}
+          <Action label="Cancel save" selected={false} run={() => setLogFeedback(null)} />
+        </>}
+      </View>
+      {showSaveDetails && <ScrollView style={styles.saveDetails} nestedScrollEnabled>
+        {logFeedback.details?.map((detail, index) => <Text key={index} style={controls.body}>{detail}</Text>)}
+      </ScrollView>}
+    </View>}
     {mode === "open" && <View accessibilityRole="tablist" accessibilityLabel="Workspace navigation" style={styles.navigation}>
       {workspaceTabs.map(({ label, icon }) => <Action label={label} icon={icon} key={label} role="tab"
         selected={page === label || label === "Profile" && page === "Privacy and security"}
@@ -464,4 +561,6 @@ const styles = StyleSheet.create({
   navigation: { flexDirection: "row", padding: 4, gap: 4, borderTopWidth: 1, borderColor: colors.muted },
   cover: { ...StyleSheet.absoluteFill, backgroundColor: colors.page, padding: 20 },
   body: { color: colors.ink, fontSize: 17 },
+  saveFeedback: { marginHorizontal: 12, marginBottom: 4 },
+  saveDetails: { maxHeight: 112 },
 });

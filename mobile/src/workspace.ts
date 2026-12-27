@@ -113,39 +113,169 @@ export function birthBound(profile: Profile): string {
   return profile.dob ? birthDateBounds(profile.dob).earliest : "1900-01-01";
 }
 
-export function appendObservations(
+type SaveSource = "extracted_text" | "imported" | "manual";
+export type ObservationChange = {
+  kind: "created" | "updated" | "unchanged" | "merged" | "skipped";
+  entry: Observation;
+  previous?: Observation;
+};
+export type ObservationSave = {
+  workspace: Workspace;
+  changes: ObservationChange[];
+  writtenIds: string[];
+  conflict?: { key: string; entry: Observation; existing: Observation[] };
+};
+type ConflictChoices = ReadonlyMap<string, "keep" | "replace">;
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) => item && typeof item === "object" && !Array.isArray(item)
+    ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
+}
+
+function normalized(entry: Observation, dob: string, today: string, recalled: boolean): Observation {
+  const validated = validateObservation(entry, dob, today, recalled);
+  if (validated.type !== "note") return validated;
+  return { ...validated, payload_json: { ...validated.payload_json, text: String(validated.payload_json.text).trim() } };
+}
+
+function content(entry: Observation) {
+  const { type, event_date, date_uncertainty_days, payload_json } = entry;
+  const payload = type === "note" ? { ...payload_json, text: String(payload_json.text).trim() } : payload_json;
+  return stableJson([type, event_date, date_uncertainty_days, payload]);
+}
+
+function saveIdentity(entry: Observation) {
+  return observationIdentity(entry.type === "note"
+    ? { ...entry, payload_json: { ...entry.payload_json, text: String(entry.payload_json.text).trim() } }
+    : entry);
+}
+
+function mergeCheckIn(existing: Observation, incoming: Observation, replaceOverlaps = false): Observation | undefined {
+  if (incoming.type !== "checkin") return;
+  const { answers: before = {}, ...beforeContext } = existing.payload_json;
+  const { answers: after = {}, ...afterContext } = incoming.payload_json;
+  if (stableJson(beforeContext) !== stableJson(afterContext) ||
+    (!replaceOverlaps && Object.keys(after).some(key => Object.hasOwn(before, key) && before[key] !== after[key]))) return;
+  return { ...incoming, payload_json: { ...afterContext, answers: { ...before, ...after } } };
+}
+
+export function saveObservations(
   workspace: Workspace, entries: readonly Observation[], today: string, id: () => string,
-  recordedAt: string, source: "extracted_text" | "imported" | "manual" = "manual",
-): Workspace {
-  const existing = activeEvents(workspace.events, workspace.undone);
-  const additions: Event[] = [];
-  for (const entry of entries) {
+  recordedAt: string, source: SaveSource = "manual", choices?: ConflictChoices,
+): ObservationSave {
+  const dob = birthBound(workspace.profile);
+  let active = activeEvents(workspace.events, workspace.undone);
+  const ids = new Set(workspace.events.map(event => event.id));
+  const records: Event[] = [];
+  const changes: ObservationChange[] = [];
+  const changePositions = new Map<string, number>();
+  for (const [index, entry] of entries.entries()) {
     const recalled = entry.date_uncertainty_days > 0 || "earliest_date" in entry.payload_json;
-    const observation = validateObservation(entry, birthBound(workspace.profile), today, recalled);
+    let observation = normalized(entry, dob, today, recalled);
     const inputSource = recalled ? "recalled" : source === "manual"
       ? (entry.event_date === today ? "logged_same_day" : "logged_late") : source;
-    const candidates = [...existing, ...additions].filter(event =>
-      observationIdentity(event) === observationIdentity(observation));
-    if (candidates.some(event =>
-      (event.type === "period_start" && !recalled && !event.date_uncertainty_days) ||
-      (event.date_uncertainty_days === observation.date_uncertainty_days &&
-        JSON.stringify(event.payload_json) === JSON.stringify(observation.payload_json)))) continue;
-    const manual = ["logged_same_day", "logged_late"];
-    if (candidates.some(event => event.source === inputSource || manual.includes(inputSource) && manual.includes(event.source))) {
-      throw new Error("An entry of this type already exists for that date. Edit it in History.");
+    const signature = content(observation);
+    const candidates = active.filter(event =>
+      saveIdentity(event) === saveIdentity(observation) &&
+      (event.type !== "period_start" || (event.date_uncertainty_days > 0 || "earliest_date" in event.payload_json) === recalled));
+    let kind: ObservationChange["kind"] = "created";
+    const previous = candidates.length === 1 ? candidates[0] : undefined;
+    const merged = previous && mergeCheckIn(previous, observation);
+    if (candidates.some(event => content(event) === signature) || merged && previous && content(merged) === content(previous)) {
+      changes.push({ kind: "unchanged", entry: observation });
+      continue;
     }
-    additions.push({
-      ...observation, id: id(), user_id: workspace.profile.id, recorded_at: recordedAt, source: inputSource,
+    if (merged) {
+      observation = merged;
+      kind = "merged";
+    } else if (candidates.length) {
+      const key = stableJson([index, signature, candidates.map(event =>
+        [records.includes(event) ? null : event.id, content(event)])]);
+      const choice = choices?.get(key);
+      if (choice === "keep") {
+        changes.push({ kind: "skipped", entry: observation });
+        continue;
+      }
+      if (choice !== "replace" || !previous) {
+        return { workspace, changes: [], writtenIds: [], conflict: { key, entry: observation, existing: candidates } };
+      }
+      observation = mergeCheckIn(previous, observation, true) ?? observation;
+      kind = "updated";
+    }
+    const recordId = id();
+    if (ids.has(recordId)) throw new Error("An observation ID was reused. Try saving again.");
+    ids.add(recordId);
+    const saved: Event = {
+      ...observation, id: recordId, user_id: workspace.profile.id, recorded_at: recordedAt, source: inputSource,
       quality_weight: { recalled: 0.5, extracted_text: 0.7, imported: 0.8, logged_same_day: 1, logged_late: 0.9 }[inputSource],
-    });
+      ...(previous && { supersedes_id: previous.id }),
+    };
+    records.push(saved);
+    active = [...active.filter(event => event.id !== previous?.id), saved];
+    changePositions.set(saved.id, changes.length);
+    changes.push({ kind, entry: observation, previous });
   }
-  return { ...workspace, events: [...workspace.events, ...additions] };
+  const superseded = new Set(records.map(record => record.supersedes_id));
+  const staged = new Map(records.map(record => [record.id, record]));
+  const hiddenChanges = new Set<number>();
+  const writes = records.flatMap(record => {
+    if (superseded.has(record.id)) {
+      hiddenChanges.add(changePositions.get(record.id)!);
+      return [];
+    }
+    let previousId = record.supersedes_id;
+    while (previousId && staged.has(previousId)) previousId = staged.get(previousId)!.supersedes_id;
+    if (previousId === record.supersedes_id) return [record];
+    const position = changePositions.get(record.id)!;
+    const previous = workspace.events.find(event => event.id === previousId);
+    if (previous && content(previous) === content(record)) {
+      changes[position] = { kind: "unchanged", entry: record };
+      return [];
+    }
+    changes[position] = { ...changes[position], kind: previous ? changes[position].kind : "created", previous };
+    return [{ ...record, supersedes_id: previousId }];
+  });
+  return { workspace: writes.length ? { ...workspace, events: [...workspace.events, ...writes] } : workspace,
+    changes: changes.filter((_change, position) => !hiddenChanges.has(position)), writtenIds: writes.map(record => record.id) };
+}
+
+export function appendObservations(
+  workspace: Workspace, entries: readonly Observation[], today: string, id: () => string,
+  recordedAt: string, source: SaveSource = "manual",
+): Workspace {
+  const result = saveObservations(workspace, entries, today, id, recordedAt, source);
+  if (result.conflict) throw new Error("This conflicts with a saved observation. Review it in History.");
+  return result.workspace;
+}
+
+export function saveCorrection(workspace: Workspace, originalId: string, entry: Observation, today: string, id: string, now: string): ObservationSave {
+  const active = activeEvents(workspace.events, workspace.undone);
+  const original = active.find(event => event.id === originalId);
+  const dob = birthBound(workspace.profile);
+  const next = normalized(entry, dob, today, original?.source === "recalled");
+  if (original && content(original) === content(next)) {
+    return { workspace, changes: [{ kind: "unchanged", entry: next }], writtenIds: [] };
+  }
+  if (active.some(event => event.id !== originalId && content(event) === content(next))) {
+    throw new Error("That observation is already present on the selected date. Choose a different date or edit the existing observation.");
+  }
+  const correction = createCorrection(workspace.events, workspace.profile.id, originalId, next,
+    { today, dob, id, recorded_at: now }, workspace.undone);
+  return { workspace: { ...workspace, events: [...workspace.events, correction] },
+    changes: [{ kind: "updated", entry: correction, previous: original }], writtenIds: [id] };
 }
 
 export function correctObservation(workspace: Workspace, originalId: string, entry: Observation, today: string, id: string, now: string): Workspace {
-  const correction = createCorrection(workspace.events, workspace.profile.id, originalId, entry,
-    { today, dob: birthBound(workspace.profile), id, recorded_at: now }, workspace.undone);
-  return { ...workspace, events: [...workspace.events, correction] };
+  return saveCorrection(workspace, originalId, entry, today, id, now).workspace;
+}
+
+export function undoObservationSave(workspace: Workspace, ids: readonly string[]): Workspace {
+  const removed = new Set(ids);
+  if (!ids.length || ids.some(id => !workspace.events.some(event => event.id === id) || workspace.undone?.includes(id)) ||
+    workspace.events.some(event => event.supersedes_id && removed.has(event.supersedes_id) && !removed.has(event.id))) {
+    throw new Error("These observations have changed since this save.");
+  }
+  return { ...workspace, events: workspace.events.filter(event => !removed.has(event.id)) };
 }
 
 export function workspaceFromWeb(raw: string, today: string): Workspace {

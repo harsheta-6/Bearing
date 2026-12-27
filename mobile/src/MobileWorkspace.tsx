@@ -8,18 +8,22 @@ import { History } from "./History";
 import { describe, Today, types } from "./Logging";
 import { Metrics, ProfileForm } from "./Profile";
 import { Week } from "./Week";
-import { appendObservations, correctObservation, history, localToday, newWorkspace, parseWorkspace, recordGapAnswer } from "./workspace";
-import type { Workspace } from "./workspace";
+import { history, localToday, newWorkspace, parseWorkspace, recordGapAnswer, saveCorrection, saveObservations } from "./workspace";
+import type { ObservationSave, Workspace } from "./workspace";
 
 export type Run = (task: (mayReveal: () => boolean) => Promise<void>) => void;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 
-export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, run, systemDialog }: {
+export type SaveLogs = (plan: (current: Workspace, choices: ReadonlyMap<string, "keep" | "replace">) => ObservationSave,
+  done?: () => void, imported?: boolean) => void;
+
+export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, saveLogs, run, systemDialog }: {
   page: "Today" | "History" | "This week" | "Profile";
   workspace: Workspace | null; stagedProfiles: number; busy: boolean;
   save: (change: (current: Workspace | null) => Workspace, success: string, done?: () => void) => void;
+  saveLogs: SaveLogs;
   run: Run;
   systemDialog: <T>(show: () => Promise<T>) => Promise<T>;
 }) {
@@ -38,8 +42,8 @@ export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, r
     }, message, done);
   }
   if (page === "Today") return <Today workspace={workspace} today={today} busy={busy}
-    save={(entries, source, done) => update(current =>
-      appendObservations(current, entries, today, randomUUID, new Date().toISOString(), source), "Entries saved or already logged.", done)} />;
+    save={(entries, source, done) => saveLogs((current, choices) =>
+      saveObservations(current, entries, today, randomUUID, new Date().toISOString(), source, choices), done, source === "imported")} />;
   if (page === "This week") return <Week workspace={workspace} today={today} busy={busy}
     save={(key, value) => update(current => ({ ...current, profile: {
       ...current.profile, readingContext: { ...current.profile.readingContext, [key]: value },
@@ -55,16 +59,16 @@ export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, r
         "Measurements saved.", done)} />
   </View>;
   return <History workspace={workspace} today={today} busy={busy}
-    correct={(eventId, entry, done) => update(current =>
-      correctObservation(current, eventId, entry, today, randomUUID(), new Date().toISOString()), "Correction saved.", done)}
+    correct={(eventId, entry, done) => saveLogs(current =>
+      saveCorrection(current, eventId, entry, today, randomUUID(), new Date().toISOString()), done)}
     answerGap={(pair, answer) => update(current => recordGapAnswer(current, pair, answer, today), "Gap review saved.")}
-    addMissing={(pair, date) => update(current => {
+    addMissing={(pair, date) => saveLogs((current, choices) => {
       if (date <= pair[0] || date >= pair[1]) throw new Error("The missing date must fall inside this gap.");
       if (!history(current, today).cycles.some(cycle => cycle.start_date === pair[0] && cycle.next_start_date === pair[1] &&
         cycle.gap_status === "unconfirmed")) throw new Error("This gap has changed.");
-      return appendObservations(current, [{ type: "period_start", event_date: date, date_uncertainty_days: 0, payload_json: {} }],
-        today, randomUUID, new Date().toISOString());
-    }, "Missing period start saved.")}
+      return saveObservations(current, [{ type: "period_start", event_date: date, date_uncertainty_days: 0, payload_json: {} }],
+        today, randomUUID, new Date().toISOString(), "manual", choices);
+    })}
     exportPdf={() => Alert.alert("Share a PDF summary?", "The exported PDF is unencrypted. Choose where to share it.",
       [{ text: "Cancel", style: "cancel" }, { text: "Generate PDF", onPress: () => run(async mayReveal => {
         if (!await Sharing.isAvailableAsync()) throw new Error("Sharing is unavailable on this device.");

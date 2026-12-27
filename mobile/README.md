@@ -63,6 +63,13 @@ Device QA still needs to verify the lock and unlock flow, file handling, PDF sha
 
 For the age checks, try a birth date one day short of the tenth birthday and then a birth date exactly ten years before today. Ages 10–12 and profiles marked **Not yet** under periods see general first-period education and raw logs. Cycle summaries, body metrics, and planner previews stay hidden in this branch. Bearing’s copy awaits clinical review. [NHS first-period guidance](https://www.nhs.uk/conditions/periods/starting-periods/)
 
+### Verify save outcomes
+
+1. Save medium flow for a fictional date, then save medium flow again for that date. The second confirmation should say the entry is already present, and History should contain one flow entry.
+2. Try heavy flow on the same date. Choose **Keep existing** to leave medium flow in place, or **Use new entry** to update it. **Undo** restores the previous value. The undo action is available until you leave the screen or start another operation.
+3. Save an energy rating, then save a sleep rating for the same day. The ratings should combine in one check-in. A repeat of either rating should leave it unchanged.
+4. Import CSV containing one new observation and one existing observation. Expand **Details** to verify the counts, then tap **Undo all** and check that the original entry remains. If a row conflicts, the batch waits for your choice before saving. **Cancel save** leaves the preview available for editing.
+
 ## Evaluate This week
 
 1. On a fictional adult profile, save a recent check-in with heavy flow and tiredness. Open **This week → Food** and expand **Why this?** on the iron reading. Check the recorded date, strength label, review status, and source.
