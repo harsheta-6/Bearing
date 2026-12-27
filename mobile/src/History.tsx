@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { Action, Field, Heading, styles } from "./Controls";
 import { describe, ObservationEdit, types } from "./Logging";
 import { colors } from "./tokens";
-import { birthBound, history } from "./workspace";
+import { birthBound, history, pubertyReadingOnly } from "./workspace";
 import type { Workspace } from "./workspace";
 import type { GapPair, Observation } from "bearing-core";
 
@@ -18,14 +18,15 @@ export function History({ workspace, today, busy, correct, answerGap, addMissing
   const [editing, setEditing] = useState("");
   const [gapDate, setGapDate] = useState("");
   const [limit, setLimit] = useState(16);
-  const { events, starts, cycles } = history(workspace);
+  const { events, starts, cycles } = history(workspace, today);
   const boundaries = new Map(starts.map(start => [start.anchor_event_id, start]));
   const gap = cycles.find(cycle => cycle.gap_status === "unconfirmed" && !cycle.answered_unknown);
   const visible = [...events].reverse().filter(event =>
     [types[event.type], event.event_date, describe(event)].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   return <View style={styles.panel}>
     <Heading>History</Heading>
-    {!starts.length ? <Text style={styles.body}>Add a period start to begin your cycle history.</Text> : <View style={styles.card}>
+    {pubertyReadingOnly(workspace.profile, today) ? <Text style={styles.body}>Your saved observations appear here.</Text>
+      : !starts.length ? <Text style={styles.body}>Add a period start to begin your cycle history.</Text> : <View style={styles.card}>
       {cycles.slice(-6).map(cycle => {
         const uncertain = cycle.gap_status === "unconfirmed" || [cycle.start_event_id, cycle.next_start_event_id].some(id => {
           const start = boundaries.get(id);

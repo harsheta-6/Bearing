@@ -53,13 +53,15 @@ Run `npm.cmd test --workspace bearing-mobile` for portable vault tests. They cov
 
 ## Evaluate onboarding and logging
 
-1. Under **Today**, choose an age range or enter a birth date. Skip the other fields and create the profile.
+1. Under **Today**, enter a fictional birth month and year (`YYYY-MM`) or include the day (`YYYY-MM-DD`). Skip the optional fields and create the profile. If the day is missing, age checks use the last possible day in that month. Legacy profiles with only an age range can keep using their logs and enter a birth date in **Profile** to resume age-based reading.
 2. Save two period starts more than 45 days apart. In **History**, review the gap and try editing a saved start. The timeline should use the correction while the vault retains its history.
 3. In **Today → Write a note**, enter `10th December 2026: I felt tired` using a date on or before your device's current date. Review the proposed observation, edit or skip entries as needed, and save. **Paste CSV** supports ISO dates and the headers listed in the screen. It previews the batch before writing it.
 4. On an adult profile, open **Profile → Body measurements**. Add optional height, weight, or waist measurements, switch units, and try editing an entry. BMI requires explicit opt-in. Body metrics are hidden on adolescent profiles and with declared pregnancy, breastfeeding, or restriction contexts. BMI bands and metric-driven recommendations await review.
 5. Use **History → Share PDF summary** to check a locally generated summary. The PDF omits free-text notes and body measurements and uses an unencrypted file for explicit sharing. [Expo Print](https://docs.expo.dev/versions/v56.0.0/sdk/print/)
 
 Device QA still needs to verify the lock and unlock flow, file handling, PDF sharing, accessibility, and unit-entry ergonomics on Android and iOS.
+
+For the age checks, try a birth date one day short of the tenth birthday and then a birth date exactly ten years before today. Ages 10–12 and profiles marked **Not yet** under periods see general first-period education and raw logs. Cycle summaries, body metrics, and planner previews stay hidden in this branch. Bearing’s copy awaits clinical review. [NHS first-period guidance](https://www.nhs.uk/conditions/periods/starting-periods/)
 
 ## Evaluate This week
 

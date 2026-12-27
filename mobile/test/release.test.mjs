@@ -74,7 +74,7 @@ test("Fictional onboarding, note review, history, and matching work while fetch 
   const denied = t.mock.method(globalThis, "fetch", () => { throw new Error("Network blocked"); });
   const today = "2026-12-14";
   const id = "00000000-0000-0000-0000-000000000001";
-  const profile = newWorkspace({ id, ageBand: "18–39" });
+  const profile = newWorkspace({ id, dob: "1990-01" }, today);
   const proposals = parseNotes("2026-12-14: period started; heavy flow; I felt tired", today, "1900-01-01");
   let number = 0;
   const saved = appendObservations(profile, proposals.map(item => item.event), today, () => "offline-" + ++number, today, "extracted_text");

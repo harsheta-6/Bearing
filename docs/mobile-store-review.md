@@ -17,7 +17,7 @@ Bearing is not a medical device and does not diagnose, treat, cure, or prevent a
 ## Reviewer access
 
 1. Launch Bearing and create a vault with a temporary passphrase of at least 12 characters. Skip biometric setup if the device has no enrollment.
-2. Choose a fictional adult age range and skip the optional profile fields. Save a period start and a check-in with fictional data in **Today**.
+2. Enter a fictional adult birth month and year and skip the optional profile fields. Save a period start and a check-in with fictional data in **Today**.
 3. Open **History** and edit the entry. In **This week**, open **Why this?** and check the source label. Food and movement planners are labeled fictional previews.
 4. Lock and unlock the vault, then check the data remains. Under **Profile → Privacy and security**, open **Privacy and intended use**. **Erase local vault** is available after unlock.
 
@@ -30,6 +30,8 @@ Bearing is not a medical device and does not diagnose, treat, cure, or prevent a
 | Both stores | Confirm developer identity, support contact, intended jurisdictions, permitted audience, and final listing claims. Obtain regulatory advice on classification where needed. |
 
 Use the [privacy policy draft](mobile-privacy-policy.md) as the starting text. Fill in the operator details and publish the policy at a public URL before submission. The console disclosures must reflect the actual release dependency tree, platform behavior, and user-directed file handoffs. [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Apple app privacy details](https://developer.apple.com/app-store/app-privacy-details/) · [Google Play health declaration](https://support.google.com/googleplay/android-developer/answer/14738291) · [Google Play Data safety and user data](https://support.google.com/googleplay/android-developer/answer/10144311)
+
+The internal mobile build accepts fictional profiles starting at age 10. Before distributing it to under-13s, confirm the intended jurisdictions and audience, obtain qualified privacy and clinical review, and verify store requirements for children and mixed audiences. Include the birth-date fields, outbound source links, and user-directed file exports in that assessment. [FTC COPPA guidance](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions) · [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Google Play Families Policies](https://support.google.com/googleplay/android-developer/answer/9893335)
 
 ## Release verification
 

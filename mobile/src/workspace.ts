@@ -1,15 +1,15 @@
 import { activeEvents, createCorrection, dateReadings, deriveCycles, deriveStarts, evidenceFor, matchReading,
   observationIdentity, validateObservation } from "bearing-core";
 import type { Event, GapPair, Observation, WeekContext } from "bearing-core";
+import { ageMonthsFor, birthDateBounds, minimumAgeMonths, requireEligibleBirthDate } from "./birthDate.ts";
 
 export const workspaceId = "mobile-workspace.v1";
 export const gapThreshold = 45;
-export type AgeBand = "13–17" | "18–39" | "40+";
 export type Profile = {
   id: string;
-  ageBand: AgeBand;
   name?: string;
   dob?: string;
+  periods?: "started" | "not_started";
   pregnancy?: "pregnant" | "breastfeeding" | "postpartum" | "neither";
   restriction?: boolean;
   showBmi?: boolean;
@@ -36,29 +36,33 @@ export function exactDate(value: string, today: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && dateReadings(value, today)[0]?.kind === "exact";
 }
 
-export function ageFor(dob: string, today: string): number {
-  if (!exactDate(dob, today) || dob > today) throw new Error("Enter a valid birth date as YYYY-MM-DD.");
-  const years = Number(today.slice(0, 4)) - Number(dob.slice(0, 4)) - Number(today.slice(5) < dob.slice(5));
-  if (years < 13 || years > 120) throw new Error("Choose an age range between 13 and 120.");
-  return years;
+export function profileAgeMonths(profile: Profile, today: string): number | undefined {
+  if (!profile.dob || birthDateBounds(profile.dob).latest > today) return undefined;
+  return ageMonthsFor(profile.dob, today);
 }
 
-export function ageBandFor(dob: string, today: string): AgeBand {
-  const years = ageFor(dob, today);
-  return years < 18 ? "13–17" : years < 40 ? "18–39" : "40+";
+export function pubertyReadingOnly(profile: Profile, today: string): boolean {
+  const months = profileAgeMonths(profile, today);
+  return profile.periods === "not_started" || (months !== undefined && months < 13 * 12);
 }
 
-export function parseWorkspace(value: string): Workspace {
-  const result = JSON.parse(value) as Workspace;
+export function parseWorkspace(value: string, today = localToday()): Workspace {
+  const result = JSON.parse(value) as Workspace & { profile: Profile & { ageBand?: unknown } };
   if (!result || result.version !== 1 || !result.profile?.id ||
-    !["13–17", "18–39", "40+"].includes(result.profile.ageBand) ||
     !Array.isArray(result.events) || !Array.isArray(result.resolved) ||
     !Array.isArray(result.unknown) || !Array.isArray(result.metrics)) {
     throw new Error("The mobile workspace could not be read.");
   }
   const ids = new Set<string>();
   const end = "9999-12-31";
-  if (result.profile.dob && !exactDate(result.profile.dob, end)) throw new Error("Invalid profile birth date.");
+  if (result.profile.dob !== undefined) {
+    if (typeof result.profile.dob !== "string") throw new Error("Invalid profile birth date.");
+    requireEligibleBirthDate(result.profile.dob, today);
+  }
+  delete result.profile.ageBand;
+  if (result.profile.periods !== undefined && !["started", "not_started"].includes(result.profile.periods)) {
+    throw new Error("Invalid period history preference.");
+  }
   const context = result.profile.readingContext;
   if (context !== undefined && (!context || typeof context !== "object" || Array.isArray(context) ||
     (context.diet !== undefined && !["vegan", "vegetarian", "omnivore", "not_provided"].includes(context.diet)) ||
@@ -89,12 +93,14 @@ export function parseWorkspace(value: string): Workspace {
   return result;
 }
 
-export function newWorkspace(profile: Profile): Workspace {
+export function newWorkspace(profile: Profile, today = localToday()): Workspace {
+  requireEligibleBirthDate(profile.dob ?? "", today);
   return { version: 1, profile, events: [], resolved: [], unknown: [], metrics: [] };
 }
 
-export function history(workspace: Workspace) {
+export function history(workspace: Workspace, today = localToday()) {
   const events = activeEvents(workspace.events, workspace.undone);
+  if (pubertyReadingOnly(workspace.profile, today)) return { events, starts: [], cycles: [] };
   const starts = deriveStarts(events);
   const cycles = deriveCycles(workspace.profile.id, events, workspace.resolved, gapThreshold, starts).map(cycle => ({
     ...cycle,
@@ -104,7 +110,7 @@ export function history(workspace: Workspace) {
 }
 
 export function birthBound(profile: Profile): string {
-  return profile.dob ?? "1900-01-01";
+  return profile.dob ? birthDateBounds(profile.dob).earliest : "1900-01-01";
 }
 
 export function appendObservations(
@@ -147,10 +153,11 @@ export function workspaceFromWeb(raw: string, today: string): Workspace {
   const profile = data?.profile;
   if (data?.format !== "bearing-local-v1" || typeof profile?.id !== "string" || typeof profile.dob !== "string" ||
     !Array.isArray(data.events)) throw new Error("Invalid Bearing web profile.");
+  requireEligibleBirthDate(profile.dob, today);
   const stage = newWorkspace({
-    id: profile.id, ageBand: ageBandFor(profile.dob, today), dob: profile.dob,
+    id: profile.id, dob: profile.dob,
     name: typeof profile.nickname === "string" ? profile.nickname.slice(0, 60) : undefined,
-  });
+  }, today);
   const ids = new Set<string>();
   stage.events = data.events.map((event: Event) => {
     if (!event || event.user_id !== stage.profile.id || typeof event.id !== "string" || ids.has(event.id) ||
@@ -158,7 +165,7 @@ export function workspaceFromWeb(raw: string, today: string): Workspace {
       throw new Error("Invalid observation in the web export.");
     }
     ids.add(event.id);
-    return { ...event, ...validateObservation(event, profile.dob, today, event.source === "recalled") };
+    return { ...event, ...validateObservation(event, birthBound(stage.profile), today, event.source === "recalled") };
   });
   if (stage.events.some(event => event.supersedes_id && (!ids.has(event.supersedes_id) || event.supersedes_id === event.id))) {
     throw new Error("The export has an invalid correction reference.");
@@ -180,8 +187,8 @@ export function workspaceFromWeb(raw: string, today: string): Workspace {
   return stage;
 }
 
-export function recordGapAnswer(workspace: Workspace, pair: GapPair, answer: "resolved" | "unknown"): Workspace {
-  const cycle = history(workspace).cycles.find(cycle => cycle.start_date === pair[0] && cycle.next_start_date === pair[1]);
+export function recordGapAnswer(workspace: Workspace, pair: GapPair, answer: "resolved" | "unknown", today = localToday()): Workspace {
+  const cycle = history(workspace, today).cycles.find(cycle => cycle.start_date === pair[0] && cycle.next_start_date === pair[1]);
   if (cycle?.gap_status !== "unconfirmed") throw new Error("This gap is no longer awaiting review.");
   const without = (pairs: GapPair[]) => pairs.filter(([start, next]) => start !== pair[0] || next !== pair[1]);
   return {
@@ -191,10 +198,11 @@ export function recordGapAnswer(workspace: Workspace, pair: GapPair, answer: "re
 }
 
 export function metricsAllowed(profile: Profile, today: string, events: readonly Event[] = []): boolean {
-  const age = profile.dob ? ageBandFor(profile.dob, today) : profile.ageBand;
+  const age = profileAgeMonths(profile, today);
   const restriction = events.some(event => event.type === "symptom" &&
     ["restricted_eating", "eating_disorder"].includes(event.payload_json.name ?? ""));
-  return age !== "13–17" && !profile.restriction && !restriction && readingAllowed(profile);
+  return age !== undefined && age >= 18 * 12 && !pubertyReadingOnly(profile, today) &&
+    !profile.restriction && !restriction && readingAllowed(profile);
 }
 
 export function readingAllowed(profile: Pick<Profile, "pregnancy">): boolean {
@@ -204,8 +212,9 @@ export function readingAllowed(profile: Pick<Profile, "pregnancy">): boolean {
 export function weekReading(workspace: Workspace, today: string) {
   const profile = workspace.profile;
   const context = profile.readingContext ?? {};
-  const age = profile.dob ? ageFor(profile.dob, today) : { "13–17": 13, "18–39": 18, "40+": 40 }[profile.ageBand];
-  const cards = readingAllowed(profile) ? matchReading(activeEvents(workspace.events, workspace.undone), {
+  const months = profileAgeMonths(profile, today);
+  const age = months === undefined ? 0 : months / 12;
+  const cards = age >= minimumAgeMonths / 12 && !pubertyReadingOnly(profile, today) && readingAllowed(profile) ? matchReading(activeEvents(workspace.events, workspace.undone), {
     today, userId: profile.id, age, gapThreshold, resolved: workspace.resolved,
     diet: context.diet !== "not_provided" ? context.diet : undefined,
     contexts: {
@@ -245,7 +254,7 @@ export function measurement(
 }
 
 export function displayedBmi(workspace: Workspace, today: string): number | undefined {
-  if (!workspace.profile.showBmi || !metricsAllowed(workspace.profile, today, history(workspace).events)) return undefined;
+  if (!workspace.profile.showBmi || !metricsAllowed(workspace.profile, today, activeEvents(workspace.events, workspace.undone))) return undefined;
   const sorted = [...workspace.metrics].sort((a, b) => b.date.localeCompare(a.date));
   const height = sorted.find(record => record.heightCm)?.heightCm;
   const weight = sorted.find(record => record.weightKg)?.weightKg;

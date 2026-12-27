@@ -4,7 +4,7 @@ import { activeEvents, evidenceFor, nextContextQuestion } from "bearing-core";
 import type { ContextQuestion, ReadingCard, WeekContext } from "bearing-core";
 import { Action, Heading, styles } from "./Controls";
 import { Planner } from "./Planner";
-import { metricsAllowed, readingAllowed, weekReading } from "./workspace";
+import { metricsAllowed, profileAgeMonths, pubertyReadingOnly, readingAllowed, weekReading } from "./workspace";
 import type { Workspace } from "./workspace";
 
 const tabs = [
@@ -24,6 +24,20 @@ export function Week({ workspace, today, busy, save }: {
   if (!readingAllowed(profile)) return <View style={styles.panel}>
     <Heading>This week</Heading>
     <Text style={styles.body}>Bearing’s cycle reading is paused for your selected pregnancy, postpartum, or breastfeeding context. You can still review your saved observations in History.</Text>
+  </View>;
+  if (profileAgeMonths(profile, today) === undefined) return <View style={styles.panel}>
+    <Heading>This week</Heading>
+    <Text style={styles.body}>Add your birth month and year in Profile to see age-appropriate reading.</Text>
+  </View>;
+  if (pubertyReadingOnly(profile, today)) return <View style={styles.panel}>
+    <Heading>Puberty and first periods</Heading>
+    <View style={styles.card}>
+      <Text style={styles.body}>As you grow, you may notice breast development or hair under your arms. Your first period may be light, and early periods can be irregular.</Text>
+      <Text style={styles.body}>If you have questions about when to expect your first period or what to use, talk with an adult you trust. A school nurse or healthcare professional can also help.</Text>
+      <Text style={styles.muted}>General education · Bearing clinical review pending</Text>
+      <Action label="Starting your periods · NHS" role="link" selected={false}
+        run={() => { void Linking.openURL("https://www.nhs.uk/conditions/periods/starting-periods/").catch(() => undefined); }} />
+    </View>
   </View>;
   const { age, context, cards: reading } = weekReading(workspace, today);
   const showPlanner = metricsAllowed(profile, today, activeEvents(workspace.events, workspace.undone));

@@ -160,7 +160,7 @@ export function matchReading(events: readonly Event[], options: ReadingOptions) 
 
   return catalog.filter(node => {
     if (signals.has("care") && node.reading.id !== "care") return false;
-    return age >= node.min_age && age <= (node.max_age ?? age) &&
+    return age >= node.min_age && (node.max_age === null || node.max_age === undefined || age < node.max_age + 1) &&
       (age >= 18 || node.reading.adolescent_safe) && (!node.diets.length || node.diets.some(value => value === diet)) &&
       (node.signal === null || signals.has(node.signal));
   }).map(node => {
