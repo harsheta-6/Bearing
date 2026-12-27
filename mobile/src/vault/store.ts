@@ -6,14 +6,18 @@ import { Directory, File, Paths } from "expo-file-system";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { seal, timeVaultStep, unseal } from "./envelope";
 import type { VaultTiming } from "./envelope";
+import { deriveNativeKey, requireNativeKdf } from "./nativeKdf";
 import { readSnapshot, readWebExport, replaceRecords, undoRestore } from "./snapshot";
 import type { VaultRecord } from "./snapshot";
 import { parseWorkspace, workspaceId } from "../workspace";
+import { readLockDelay } from "./backgroundLock";
+import type { LockDelay } from "./backgroundLock";
 
 const wrappedKey = "bearing.vault.v1";
 const biometricKey = "bearing.biometric.v1";
 const retryKey = "bearing.retry.v1";
 const eraseKey = "bearing.erase.v1";
+const lockDelayKey = "bearing.lock-delay.v1";
 const secure = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
 const auth = { ...secure, requireAuthentication: true, authenticationPrompt: "Unlock your Bearing vault" };
 const dbName = "bearing-vault.db";
@@ -28,6 +32,15 @@ function vaultDatabaseFile(suffix = "") {
 export async function vaultExists() {
   if (await SecureStore.getItemAsync(eraseKey, secure)) await finishErase();
   return (await SecureStore.getItemAsync(wrappedKey, secure)) !== null;
+}
+
+export async function readVaultLockDelay() {
+  const saved = await SecureStore.getItemAsync(lockDelayKey, secure);
+  return readLockDelay(saved === null ? undefined : Number(saved));
+}
+
+export async function saveVaultLockDelay(delay: LockDelay) {
+  await SecureStore.setItemAsync(lockDelayKey, String(delay), secure);
 }
 
 async function finishErase() {
@@ -81,7 +94,7 @@ export class MobileVault {
     const bytes = await getRandomBytesAsync(32);
     const key = bytesToHex(bytes);
     bytes.fill(0);
-    const wrapped = await timeVaultStep(this.timing, "wrap key total", () => seal(key, passphrase, "key", getRandomBytesAsync, this.timing));
+    const wrapped = await timeVaultStep(this.timing, "wrap key total", () => seal(key, passphrase, "key", getRandomBytesAsync, deriveNativeKey, this.timing));
     // Persist recovery material before creating a database so setup can resume after interruption.
     await timeVaultStep(this.timing, "write secure store", () => SecureStore.setItemAsync(wrappedKey, wrapped, secure));
     await this.open(key);
@@ -89,19 +102,34 @@ export class MobileVault {
 
   async unlock(passphrase: string) {
     if (await SecureStore.getItemAsync(eraseKey, secure)) throw new Error("Restart Bearing to finish erasing the vault.");
+    await this.open(await this.readPassphraseKey(passphrase));
+  }
+
+  private async readPassphraseKey(passphrase: string) {
     const wrapped = await timeVaultStep(this.timing, "read secure store", () => SecureStore.getItemAsync(wrappedKey, secure));
     if (!wrapped) throw new Error("Create a vault first.");
     const retry = Number(await SecureStore.getItemAsync(retryKey, secure)) || 0;
     if (retry > Date.now()) throw new Error("Wait a few seconds before trying again.");
+    requireNativeKdf();
     let key: string;
     try {
-      key = await timeVaultStep(this.timing, "unwrap key total", () => unseal(wrapped, passphrase, "key", this.timing));
+      key = await timeVaultStep(this.timing, "unwrap key total", () => unseal(wrapped, passphrase, "key", deriveNativeKey, this.timing));
     } catch {
       await SecureStore.setItemAsync(retryKey, String(Date.now() + 5000), secure);
       throw new Error("Could not unlock with that passphrase.");
     }
     await SecureStore.deleteItemAsync(retryKey, secure);
-    await this.open(key);
+    return key;
+  }
+
+  async changePassphrase(current: string, next: string) {
+    const key = this.key;
+    if (!key) throw new Error("Unlock first.");
+    if (next.length < 12) throw new Error("Use at least 12 characters for the new passphrase.");
+    if (current === next) throw new Error("Choose a different passphrase.");
+    if (await this.readPassphraseKey(current) !== key) throw new Error("Could not verify the vault key.");
+    const wrapped = await seal(key, next, "key", getRandomBytesAsync, deriveNativeKey);
+    await SecureStore.setItemAsync(wrappedKey, wrapped, secure);
   }
 
   async unlockWithBiometrics() {
@@ -159,7 +187,7 @@ export class MobileVault {
   async export(passphrase: string) {
     if (passphrase.length < 12) throw new Error("Use at least 12 characters for the backup passphrase.");
     const records = await this.requireDb().getAllAsync<VaultRecord>("SELECT id, value FROM records ORDER BY id");
-    return seal(JSON.stringify({ version: 1, records }), passphrase, "backup", getRandomBytesAsync);
+    return seal(JSON.stringify({ version: 1, records }), passphrase, "backup", getRandomBytesAsync, deriveNativeKey);
   }
 
   async importWebProfile(raw: string) {
@@ -169,9 +197,10 @@ export class MobileVault {
 
   async restore(encrypted: string, passphrase: string) {
     const db = this.requireDb();
+    requireNativeKdf();
     let plaintext: string;
     try {
-      plaintext = await unseal(encrypted, passphrase, "backup");
+      plaintext = await unseal(encrypted, passphrase, "backup", deriveNativeKey);
     } catch {
       throw new Error("Could not read the backup. Check the file and passphrase.");
     }

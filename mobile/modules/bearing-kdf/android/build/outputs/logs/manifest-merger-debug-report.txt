@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml:2:13-83
+INJECTED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml:2:13-83
+	package
+		INJECTED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml
+	xmlns:android
+		ADDED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml:2:23-81
+uses-sdk
+INJECTED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml reason: use-sdk injection requested
+INJECTED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml
+INJECTED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml
+	android:targetSdkVersion
+		INJECTED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml
+	android:minSdkVersion
+		INJECTED from C:\Users\Harsheta\Downloads\Bearing\mobile\modules\bearing-kdf\android\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest17044624560525874237.xml

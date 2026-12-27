@@ -32,16 +32,24 @@ If the list is empty, start an emulator in Device Manager or authorize USB debug
 
 Development builds print `[Bearing vault timing]` lines for initial vault status, key derivation and wrapping, secure-store access, database open, schema creation, first encrypted read, and workspace load. Create a vault on a clean test device with fictional data, then lock and unlock it three times to compare the totals. Biometric timing includes time spent responding to the system prompt. The timing lines contain operation names and elapsed milliseconds only.
 
-In a three-run Windows Node baseline, key derivation took 577–684 ms, wrapping took 583–614 ms, and unwrapping took 625–685 ms. The measurements exercise the existing envelope code. Native vault totals, biometric latency, and cold launch still require device measurements.
+Before the native integration, three Windows Node runs measured 577–684 ms for key derivation, 583–614 ms for wrapping, and 625–685 ms for unwrapping. Three Windows JDK runs using the Android dependency measured 1,023 ms on the first invocation and 607 and 722 ms afterward. All three Java runs matched the reference Unicode key. These desktop timings measure individual crypto steps. Full Android and iOS vault totals, biometric latency, and cold launch still require device measurements.
 
-1. Rebuild the development client so it includes SQLCipher and SecureStore. Create a vault passphrase with at least 12 characters.
-2. Create a fictional profile and save an observation in Today. Lock the vault, unlock again, and verify the entry in History. Try enabling biometrics on an enrolled device. Background the app or leave the vault idle for two minutes to check auto-lock.
+1. Rebuild the development client so it includes the native key derivation module, SQLCipher, and SecureStore. Create a fictional vault passphrase with at least 12 characters.
+2. Create a fictional profile and save an observation in Today. Lock the vault, unlock again, and verify the entry in History. Try enabling biometrics on an enrolled device.
 3. Enter a separate backup passphrase and share the encrypted backup to a local location. Choose the file again and restore it. Confirm replacement, then try **Undo last restore** to check the retained rollback copy.
-4. To use a fictional web profile in an empty mobile workspace, choose a Bearing JSON export in Vault, import it, and select **Activate staged web profile**. The mobile timeline reads the transferred observations, corrections, and gap answers. Web-only reports and assessments stay in the encrypted staged export.
+4. To use a fictional web profile in an empty mobile workspace, open **Profile → Privacy and security**, choose a Bearing JSON export, import it, and select **Activate staged web profile**. The mobile timeline reads the transferred observations, corrections, and gap answers. Web-only reports and assessments stay in the encrypted staged export.
+5. Under **Profile → Privacy and security**, change the vault passphrase. Lock, confirm the old passphrase is rejected, wait for the retry delay, then unlock with the new passphrase. Existing backups still use their original backup passphrases.
 
-SQLCipher encrypts the local database. The vault wraps its random database key with the passphrase using scrypt and AES-GCM. The biometric option keeps a separate authenticated copy of the key in the device key store. Backups have a separate passphrase and include the current logical records. Use fictional data pending independent security review. Device authentication, app-switcher shielding, file picker behavior, and SQLCipher behavior require verification on actual devices. [Expo SQLCipher](https://docs.expo.dev/versions/v56.0.0/sdk/sqlite/#sqlcipher) · [Expo SecureStore](https://docs.expo.dev/versions/v56.0.0/sdk/securestore/)
+SQLCipher encrypts the local database. The vault wraps its random database key with the passphrase using scrypt and AES-GCM. The local Expo module dispatches scrypt to a background queue using Bouncy Castle on Android and CryptoSwift on iOS. It retains the original parameters and envelope format for existing vaults and backups. The biometric option keeps a separate authenticated copy of the key in the device key store. Backups have a separate passphrase and include the current logical records. Use fictional data pending independent security review. [OWASP scrypt guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) · [Expo SQLCipher](https://docs.expo.dev/versions/v56.0.0/sdk/sqlite/#sqlcipher) · [Expo SecureStore](https://docs.expo.dev/versions/v56.0.0/sdk/securestore/)
 
 Run `npm.cmd test --workspace bearing-mobile` for portable vault tests. They cover encryption, wrong passphrases, tamper rejection, file validation, and transactional restore with rollback.
+
+### Check background locking and drafts
+
+1. In **Profile → Privacy and security**, leave **Lock after leaving Bearing** set to **2 seconds**. Start a fictional check-in or type part of a note without saving it.
+2. Return after about one second in another app. The vault should stay open and the draft should still be visible. Repeat after about three seconds, then unlock and verify the fields come back.
+3. On an enrolled device, test biometric unlock and open the file picker or share sheet. Verify that the privacy cover hides the workspace and the system prompt itself does not trigger a lock. Leave Bearing foregrounded for more than two minutes to verify it stays open.
+4. Check **Profile → Privacy and security → Lock now** and try a different background delay. Draft fields are written to the encrypted vault and included in encrypted backups. Backup passphrase fields are cleared on lock. A note or CSV draft reopens as source text for review.
 
 ## Evaluate onboarding and logging
 
@@ -87,6 +95,8 @@ The suite covers 8 date cases, 21 extraction cases, 5 full note proposals, 2 cyc
 
 ## Verification
 
-Both TypeScript checks, 236 core tests, and 16 mobile tests passed. The core suite includes 180 Wave 1 vignettes plus specificity and safety cases. The mobile tests cover contrast, accessibility semantics, offline matching, and vault backup behavior. Android prebuild generated the release network restrictions and enabled SQLCipher. The signed APK manifest, screen-reader behavior, and airplane-mode workflows still require device testing.
+At 320 dp with system text set to 200%, check that **Today**, **History**, **This week**, and **Profile** fit on one row. Verify selected tab announcements and open **Profile → Privacy and security**. The tab labels cap their font scaling at 1.2×. Page content follows the device text size.
+
+The core suite includes 180 Wave 1 vignettes plus specificity and safety cases. The mobile suite covers contrast, accessibility semantics, offline matching, and vault backup behavior. It also opens a legacy vault envelope with an independent scrypt implementation. The Android native key derivation module compiled, and Expo resolved the iOS module. An iOS build still needs verification on a Mac. The signed APK manifest, screen-reader behavior, and airplane-mode workflows still require device testing.
 
 Build a fresh native development client before evaluation so it includes the screen protection module. Use fictional records and follow the device checklist in the [store review packet](../docs/mobile-store-review.md). The [privacy policy draft](../docs/mobile-privacy-policy.md) and [threat model](../docs/mobile-threat-model.md) describe local storage, user-directed exports, and open review items.

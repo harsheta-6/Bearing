@@ -3,15 +3,18 @@ import type { TextInputProps } from "react-native";
 import { useState } from "react";
 import { colors } from "./tokens";
 
-export function Action({ label, run, disabled = false, selected, expanded, role = "button" }: {
+export function Action({ label, run, disabled = false, selected, expanded, role = "button", icon }: {
   label: string; run: () => void; disabled?: boolean; selected?: boolean; expanded?: boolean;
-  role?: "button" | "link" | "tab";
+  role?: "button" | "link" | "tab"; icon?: string;
 }) {
   const [focused, setFocused] = useState(false);
-  return <Pressable accessibilityRole={role} accessibilityState={{ disabled, selected, expanded }} disabled={disabled}
+  return <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={{ disabled, selected, expanded }} disabled={disabled}
     onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={run}
-    style={[styles.button, selected === false && styles.inactive, disabled && styles.disabled, focused && styles.focused]}>
-    <Text style={[styles.buttonText, selected === false && styles.inactiveText]}>{label}</Text>
+    style={[styles.button, icon && styles.tab, selected === false && styles.inactive, disabled && styles.disabled, focused && styles.focused]}>
+    {icon && <Text accessible={false} maxFontSizeMultiplier={1.2}
+      style={[styles.buttonText, styles.tabIcon, selected === false && styles.inactiveText]}>{icon}</Text>}
+    <Text numberOfLines={icon ? 1 : undefined} maxFontSizeMultiplier={icon ? 1.2 : undefined}
+      style={[styles.buttonText, icon && styles.tabLabel, selected === false && styles.inactiveText]}>{label}</Text>
   </Pressable>;
 }
 
@@ -46,6 +49,9 @@ export const styles = StyleSheet.create({
   inactive: { backgroundColor: colors.page },
   disabled: { opacity: 0.55 },
   buttonText: { color: colors.page, fontFamily: "Figtree", fontSize: 16 },
+  tab: { flex: 1, minWidth: 48, alignItems: "center", paddingHorizontal: 0, paddingVertical: 2 },
+  tabIcon: { fontFamily: undefined, fontSize: 20, lineHeight: 22 },
+  tabLabel: { fontSize: 13 },
   inactiveText: { color: colors.ink },
   focused: { outlineColor: colors.ink, outlineWidth: 3, outlineOffset: 3, outlineStyle: "solid" },
 });

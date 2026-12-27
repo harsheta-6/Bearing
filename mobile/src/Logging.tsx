@@ -6,6 +6,7 @@ import { Action, Field, Heading, styles } from "./Controls";
 import { previewCsv } from "./imports";
 import { birthBound, exactDate } from "./workspace";
 import type { Workspace } from "./workspace";
+import { useDraftField } from "./vault/drafts";
 
 export const types: Record<Observation["type"], string> = {
   period_start: "Period start", period_end: "Period end", flow: "Flow",
@@ -106,18 +107,18 @@ export function Today({ workspace, today, busy, save }: {
   workspace: Workspace; today: string; busy: boolean;
   save: (entries: Observation[], source?: "imported" | "extracted_text" | "manual", done?: () => void) => void;
 }) {
-  const [method, setMethod] = useState("Period start");
-  const [date, setDate] = useState(today);
-  const [earliest, setEarliest] = useState("");
-  const [latest, setLatest] = useState("");
-  const [flow, setFlow] = useState("");
-  const [symptom, setSymptom] = useState("");
-  const [energy, setEnergy] = useState("");
-  const [sleep, setSleep] = useState("");
-  const [stress, setStress] = useState("");
-  const [moreRatings, setMoreRatings] = useState(false);
-  const [severity, setSeverity] = useState("");
-  const [text, setText] = useState("");
+  const [method, setMethod] = useDraftField<string>("today.method", "Period start");
+  const [date, setDate] = useDraftField<string>("today.date", today);
+  const [earliest, setEarliest] = useDraftField<string>("today.earliest", "");
+  const [latest, setLatest] = useDraftField<string>("today.latest", "");
+  const [flow, setFlow] = useDraftField<string>("today.flow", "");
+  const [symptom, setSymptom] = useDraftField<string>("today.symptom", "");
+  const [energy, setEnergy] = useDraftField<string>("today.energy", "");
+  const [sleep, setSleep] = useDraftField<string>("today.sleep", "");
+  const [stress, setStress] = useDraftField<string>("today.stress", "");
+  const [moreRatings, setMoreRatings] = useDraftField<boolean>("today.moreRatings", false);
+  const [severity, setSeverity] = useDraftField<string>("today.severity", "");
+  const [text, setText] = useDraftField<string>("today.text", "");
   const [error, setError] = useState("");
   const [proposals, setProposals] = useState<NoteProposal[]>([]);
   const [skipped, setSkipped] = useState<number[]>([]);
@@ -152,6 +153,7 @@ export function Today({ workspace, today, busy, save }: {
       }
       save(entries, "manual", () => {
         setFlow(""); setSymptom(""); setEnergy(""); setSeverity(""); setSleep(""); setStress("");
+        setDate(today); setEarliest(""); setLatest("");
       });
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Check the entry."); }
   }

@@ -16,11 +16,12 @@ export type Run = (task: (mayReveal: () => boolean) => Promise<void>) => void;
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 
-export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, run }: {
+export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, run, systemDialog }: {
   page: "Today" | "History" | "This week" | "Profile";
   workspace: Workspace | null; stagedProfiles: number; busy: boolean;
   save: (change: (current: Workspace | null) => Workspace, success: string, done?: () => void) => void;
   run: Run;
+  systemDialog: <T>(show: () => Promise<T>) => Promise<T>;
 }) {
   const today = localToday();
   if (!workspace) return <View style={styles.panel}>
@@ -28,7 +29,7 @@ export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, r
       if (current) throw new Error("A mobile profile already exists.");
       return newWorkspace({ ...value, id: randomUUID() });
     }, "Profile created.")} />
-    {stagedProfiles > 0 && <Text style={styles.muted}>A staged web profile can be activated from Vault.</Text>}
+    {stagedProfiles > 0 && <Text style={styles.muted}>Activate your staged web profile under Profile → Privacy and security.</Text>}
   </View>;
   function update(change: (current: Workspace) => Workspace, message: string, done?: () => void) {
     save(current => {
@@ -79,7 +80,7 @@ export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, r
             const directory = new Directory(Paths.cache, "bearing-pdf");
             directory.create({ idempotent: true });
             file.move(new File(directory, "bearing-" + Date.now() + ".pdf"));
-            await Sharing.shareAsync(file.uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" });
+            await systemDialog(() => Sharing.shareAsync(file.uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" }));
           }
         } finally { if (file.exists) file.delete(); }
       }) }])} />;

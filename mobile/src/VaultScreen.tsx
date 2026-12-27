@@ -1,19 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Alert, AppState, BackHandler, ScrollView, StyleSheet, Text, View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
-import { MobileVault, vaultExists } from "./vault/store";
+import { MobileVault, readVaultLockDelay, saveVaultLockDelay, vaultExists } from "./vault/store";
+import { backgroundLock, lockDelays } from "./vault/backgroundLock";
+import type { LockDelay } from "./vault/backgroundLock";
+import { DraftContext, draftRecordId, readDrafts } from "./vault/drafts";
+import type { Drafts } from "./vault/drafts";
 import { maxFileBytes, timeVaultStep } from "./vault/envelope";
 import { colors } from "./tokens";
 import { Action, Field, styles as controls } from "./Controls";
 import { MobileWorkspace } from "./MobileWorkspace";
 import { localToday, parseWorkspace, workspaceFromWeb, workspaceId } from "./workspace";
 import type { Workspace } from "./workspace";
+import { workspaceTabs } from "./workspaceTabs";
+import type { WorkspaceTab } from "./workspaceTabs";
 
-const idleMs = 120_000;
+const delayLabels = ["Immediately", "2 seconds", "30 seconds", "1 minute", "5 minutes"];
 type Mode = "loading" | "setup" | "locked" | "open";
-const tabs = ["Today", "History", "This week", "Profile", "Vault"] as const;
 const timing = __DEV__ ? (step: string, elapsedMs: number) => {
   console.info(`[Bearing vault timing] ${step}: ${Math.round(elapsedMs)} ms`);
 } : undefined;
@@ -35,10 +40,44 @@ export function VaultScreen() {
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [staged, setStaged] = useState(0);
-  const [page, setPage] = useState<(typeof tabs)[number]>("Today");
+  const [page, setPage] = useState<WorkspaceTab | "Privacy and security">("Today");
+  const [passphraseChange, setPassphraseChange] = useState<{ current: string; next: string; confirm: string } | null>(null);
   const task = useRef<Promise<void> | null>(null);
   const generation = useRef(0);
-  const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [lockDelay, setLockDelay] = useState<LockDelay>(2_000);
+  const delayRef = useRef<LockDelay>(2_000);
+  const drafts = useRef<Drafts>({});
+  const pendingDrafts = useRef<Drafts | undefined>(undefined);
+  const draftDirty = useRef(false);
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const draftWrite = useRef<Promise<void> | undefined>(undefined);
+  const [lifecycle] = useState(() => backgroundLock(lock));
+
+  function flushDrafts() {
+    if (!draftDirty.current || task.current || draftWrite.current) return;
+    const snapshot = drafts.current;
+    draftWrite.current = vault.put({ id: draftRecordId, value: JSON.stringify(snapshot) })
+      .then(() => { if (drafts.current === snapshot) draftDirty.current = false; })
+      .catch(() => { setMessage("Could not save the draft. Keep Bearing open and try again."); })
+      .finally(() => {
+        draftWrite.current = undefined;
+        if (drafts.current !== snapshot) flushDrafts();
+      });
+  }
+
+  function systemDialog<T>(show: () => Promise<T>) {
+    return lifecycle.dialog(show, () => AppState.currentState);
+  }
+
+  async function finishLock() {
+    const snapshot = pendingDrafts.current;
+    pendingDrafts.current = undefined;
+    try {
+      if (snapshot) await vault.put({ id: draftRecordId, value: JSON.stringify(snapshot) });
+    } finally {
+      await vault.lock();
+    }
+  }
 
   useEffect(() => {
     if (!busy || (mode !== "setup" && mode !== "locked")) {
@@ -51,46 +90,75 @@ export function VaultScreen() {
 
   function lock() {
     generation.current++;
-    clearTimeout(timeout.current);
+    lifecycle.clear();
+    clearTimeout(draftTimer.current);
+    if (draftDirty.current) pendingDrafts.current = drafts.current;
+    drafts.current = {};
+    draftDirty.current = false;
     setMode(current => current === "open" ? "locked" : current);
     setPass("");
     setConfirm("");
     setBackupPass("");
+    setPassphraseChange(null);
+    setPending("");
+    setWebFile("");
     setMessage("");
     setWorkspace(null);
     setStaged(0);
     const operation = task.current;
     if (operation) return;
-    run(() => vault.lock());
+    run(() => finishLock());
   }
 
-  function resetIdle() {
-    clearTimeout(timeout.current);
-    if (mode === "open") timeout.current = setTimeout(lock, idleMs);
+  function navigate(next: typeof page) {
+    if (next === page) return;
+    setPage(next);
+    setMessage("");
+    if (page === "Privacy and security") {
+      setPassphraseChange(null);
+      setBackupPass("");
+      setPending("");
+      setWebFile("");
+    }
+    AccessibilityInfo.announceForAccessibility(next);
   }
 
   useEffect(() => {
+    if (mode !== "open" || page !== "Privacy and security") return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!busy) navigate("Profile");
+      return true;
+    });
+    return () => back.remove();
+  }, [mode, page, busy]);
+
+  useEffect(() => {
     let mounted = true;
-    void timeVaultStep(timing, "initial vault status", vaultExists).then(exists => {
-      if (mounted) setMode(exists ? "locked" : "setup");
+    void timeVaultStep(timing, "initial vault status", async () => Promise.all([vaultExists(), readVaultLockDelay()])).then(([exists, delay]) => {
+      if (mounted) {
+        delayRef.current = delay;
+        setLockDelay(delay);
+        setMode(exists ? "locked" : "setup");
+      }
     }).catch(() => { if (mounted) setMessage("Could not read the device key store."); });
     const listener = AppState.addEventListener("change", state => {
       setCovered(state !== "active");
-      if (state === "background") lock();
+      if (state === "background") flushDrafts();
+      lifecycle.change(state, delayRef.current);
     });
+    const blur = AppState.addEventListener("blur", () => setCovered(true));
+    const focus = AppState.addEventListener("focus", () => setCovered(AppState.currentState !== "active"));
     return () => {
       mounted = false;
       generation.current++;
       listener.remove();
-      clearTimeout(timeout.current);
-      if (!task.current) void vault.lock();
+      blur.remove();
+      focus.remove();
+      lifecycle.clear();
+      clearTimeout(draftTimer.current);
+      if (!task.current) void Promise.resolve(draftWrite.current).then(() => vault.lock());
     };
-  }, [vault]);
-
-  useEffect(() => {
-    resetIdle();
-    return () => clearTimeout(timeout.current);
-  }, [mode]);
+  }, [vault, lifecycle]);
 
   function run(action: (mayReveal: () => boolean) => Promise<void>) {
     if (task.current) return;
@@ -98,14 +166,15 @@ export function VaultScreen() {
     const mayReveal = () => epoch === generation.current;
     setBusy(true);
     setMessage("");
-    const job = Promise.resolve().then(() => action(mayReveal)).catch(error => {
+    const job = Promise.resolve(draftWrite.current).then(() => action(mayReveal)).catch(error => {
       if (mayReveal()) setMessage(error instanceof Error ? error.message : "The vault operation failed.");
     }).finally(async () => {
       try {
-        if (!mayReveal()) await vault.lock();
+        if (!mayReveal()) await finishLock();
       } finally {
         task.current = null;
         setBusy(false);
+        if (mayReveal()) flushDrafts();
       }
     });
     task.current = job;
@@ -115,9 +184,12 @@ export function VaultScreen() {
   async function readWorkspace(mayReveal: () => boolean) {
     const value = await vault.get(workspaceId);
     const profiles = await vault.webProfiles();
+    const savedDrafts = await vault.get(draftRecordId);
     if (mayReveal()) {
       setWorkspace(value ? parseWorkspace(value) : null);
       setStaged(profiles.length);
+      drafts.current = readDrafts(savedDrafts);
+      draftDirty.current = false;
     }
   }
 
@@ -146,7 +218,7 @@ export function VaultScreen() {
           if (await vaultExists()) setMode("locked");
           throw error;
         }
-      } else if (biometric) await vault.unlockWithBiometrics();
+      } else if (biometric) await systemDialog(() => vault.unlockWithBiometrics());
       else await vault.unlock(pass);
       try {
         if (mayReveal()) {
@@ -167,7 +239,7 @@ export function VaultScreen() {
 
   function pick(web = false) {
     run(async () => {
-      const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: !web });
+      const result = await systemDialog(() => DocumentPicker.getDocumentAsync({ copyToCacheDirectory: !web }));
       if (result.canceled) return;
       const asset = result.assets[0];
       const file = new File(asset.uri);
@@ -199,11 +271,33 @@ export function VaultScreen() {
       }) }]);
   }
 
-  if (covered) return <View style={styles.cover}><Text style={styles.body}>Bearing</Text></View>;
-  return <View style={styles.shell} onTouchStart={resetIdle}>
+  return <View style={styles.shell}>
+    <View style={styles.shell} accessibilityElementsHidden={covered}
+      importantForAccessibility={covered ? "no-hide-descendants" : "auto"} pointerEvents={covered ? "none" : "auto"}>
     <ScrollView style={styles.shell} contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled">
-    {mode === "open" && page !== "Vault" ? <MobileWorkspace key={page} page={page} workspace={workspace}
-      stagedProfiles={staged} busy={busy} save={saveWorkspace} run={run} /> : <>
+    {mode === "open" && page !== "Privacy and security" ? <DraftContext.Provider value={{
+      read: key => drafts.current[key],
+      write: (key, value) => {
+        if (value === drafts.current[key]) return;
+        const next = { ...drafts.current };
+        if (value === undefined) delete next[key];
+        else next[key] = value;
+        drafts.current = next;
+        draftDirty.current = true;
+        clearTimeout(draftTimer.current);
+        draftTimer.current = setTimeout(flushDrafts, 250);
+      },
+    }}>
+    {page === "Profile" && <View style={controls.card}>
+      <Action label="Privacy and security" selected={false} disabled={busy} run={() => navigate("Privacy and security")} />
+    </View>}
+    <MobileWorkspace key={page} page={page} workspace={workspace}
+      stagedProfiles={staged} busy={busy} save={saveWorkspace} run={run} systemDialog={systemDialog} />
+    </DraftContext.Provider> : <>
+    {mode === "open" && <>
+      <Action label="Back to Profile" selected={false} disabled={busy} run={() => navigate("Profile")} />
+      <Text accessibilityRole="header" style={controls.heading}>Privacy and security</Text>
+    </>}
     <Text style={styles.body} accessibilityRole="header">
       {mode === "setup" ? "Create your vault" : mode === "locked" ? "Vault locked" :
         mode === "open" ? "Vault unlocked" : "Opening vault settings"}
@@ -227,7 +321,14 @@ export function VaultScreen() {
     </>}
     {mode === "open" && <>
       <Text style={styles.body}>{count} saved vault records</Text>
-      <Action label="Lock vault" disabled={false} run={lock} />
+      <Action label="Lock now" disabled={false} run={lock} />
+      <Text style={styles.body} accessibilityRole="header">Lock after leaving Bearing</Text>
+      <View style={controls.row}>{lockDelays.map((delay, index) => <Action key={delay} label={delayLabels[index]}
+        selected={lockDelay === delay} disabled={busy} run={() => run(async mayReveal => {
+          await saveVaultLockDelay(delay);
+          delayRef.current = delay;
+          if (mayReveal()) setLockDelay(delay);
+        })} />)}</View>
       {canUndoRestore && <Action label="Undo last restore" disabled={busy} run={() => {
         Alert.alert("Undo the last restore?", "This replaces the current records with the saved rollback copy.",
           [{ text: "Cancel", style: "cancel" }, { text: "Undo restore", style: "destructive", onPress: () => run(async mayReveal => {
@@ -240,11 +341,31 @@ export function VaultScreen() {
           }) }]);
       }} />}
       <Action label="Enable biometric unlock" disabled={busy} run={() => run(async mayReveal => {
-        await vault.enableBiometrics();
+        await systemDialog(() => vault.enableBiometrics());
         if (mayReveal()) setMessage("Biometric unlock enabled.");
       })} />
+      <Action label={passphraseChange ? "Cancel passphrase change" : "Change vault passphrase"}
+        expanded={!!passphraseChange} selected={false} disabled={busy} run={() => setPassphraseChange(passphraseChange
+          ? null : { current: "", next: "", confirm: "" })} />
+      {passphraseChange && <View style={controls.card}>
+        <Secret label="Current vault passphrase" value={passphraseChange.current}
+          change={current => setPassphraseChange(value => value && { ...value, current })} />
+        <Secret label="New vault passphrase · at least 12 characters" value={passphraseChange.next}
+          change={next => setPassphraseChange(value => value && { ...value, next })} />
+        <Secret label="Confirm new vault passphrase" value={passphraseChange.confirm}
+          change={confirm => setPassphraseChange(value => value && { ...value, confirm })} />
+        <Action label="Save new passphrase" disabled={busy || !passphraseChange.current || !passphraseChange.confirm}
+          run={() => run(async mayReveal => {
+            if (passphraseChange.next !== passphraseChange.confirm) throw new Error("The new passphrases differ.");
+            await vault.changePassphrase(passphraseChange.current, passphraseChange.next);
+            if (mayReveal()) {
+              setPassphraseChange(null);
+              setMessage("Vault passphrase changed. Existing backups still use their original passphrases.");
+            }
+          })} />
+      </View>}
       <Secret label={pending ? "Passphrase for selected backup" : "Backup passphrase · at least 12 characters"}
-        value={backupPass} change={value => { resetIdle(); setBackupPass(value); }} />
+        value={backupPass} change={setBackupPass} />
       {pending ? <>
         <Action label="Restore encrypted backup" disabled={busy || !backupPass} run={restore} />
         <Action label="Clear selected backup" disabled={busy} run={() => { setPending(""); setBackupPass(""); }} />
@@ -257,7 +378,7 @@ export function VaultScreen() {
           try {
             file.write(backup);
             setBackupPass("");
-            await Sharing.shareAsync(file.uri, { mimeType: "application/octet-stream", UTI: "public.data" });
+            await systemDialog(() => Sharing.shareAsync(file.uri, { mimeType: "application/octet-stream", UTI: "public.data" }));
           } finally {
             if (file.exists) file.delete();
           }
@@ -303,6 +424,9 @@ export function VaultScreen() {
             setPending("");
             setWebFile("");
             setBackupPass("");
+            setPassphraseChange(null);
+            drafts.current = {};
+            draftDirty.current = false;
             setMode("locked");
             await vault.erase();
             setPage("Today");
@@ -319,16 +443,13 @@ export function VaultScreen() {
     {busy && <Text style={styles.body} accessibilityLiveRegion="polite">Working…</Text>}
     {!!message && <Text style={styles.body} accessibilityRole="alert">{message}</Text>}
     </ScrollView>
-    {mode === "open" && <View accessibilityRole="tablist" accessibilityLabel="Workspace navigation"
-      style={[controls.row, styles.navigation]}>
-      {tabs.filter(tab => workspace || tab === "Today" || tab === "Vault").map(tab =>
-        <Action label={tab} key={tab} role="tab" selected={page === tab} disabled={busy} run={() => {
-          resetIdle();
-          setPage(tab);
-          AccessibilityInfo.announceForAccessibility(tab);
-          setMessage("");
-        }} />)}
+    {mode === "open" && <View accessibilityRole="tablist" accessibilityLabel="Workspace navigation" style={styles.navigation}>
+      {workspaceTabs.map(({ label, icon }) => <Action label={label} icon={icon} key={label} role="tab"
+        selected={page === label || label === "Profile" && page === "Privacy and security"}
+        disabled={busy || !workspace && (label === "History" || label === "This week")} run={() => navigate(label)} />)}
     </View>}
+    </View>
+    {covered && <View style={styles.cover}><Text style={styles.body}>Bearing</Text></View>}
   </View>;
 }
 
@@ -340,7 +461,7 @@ function Secret({ label, value, change }: { label: string; value: string; change
 const styles = StyleSheet.create({
   shell: { flex: 1 },
   panel: { gap: 12, paddingHorizontal: 20, paddingBottom: 16 },
-  navigation: { padding: 8, justifyContent: "center", borderTopWidth: 1, borderColor: colors.muted },
-  cover: { minHeight: 480, backgroundColor: colors.page },
+  navigation: { flexDirection: "row", padding: 4, gap: 4, borderTopWidth: 1, borderColor: colors.muted },
+  cover: { ...StyleSheet.absoluteFill, backgroundColor: colors.page, padding: 20 },
   body: { color: colors.ink, fontSize: 17 },
 });

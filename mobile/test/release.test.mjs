@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { colors } from "../src/tokens.ts";
+import { workspaceTabs } from "../src/workspaceTabs.ts";
 import { parseNotes } from "bearing-core";
 import { appendObservations, history, newWorkspace, weekReading } from "../src/workspace.ts";
 
@@ -35,6 +36,20 @@ test("Shared controls expose labels, roles, state, minimum targets and focus out
   assert.doesNotMatch(controls, /allowFontScaling=\{false\}/);
   assert.match(read("../src/VaultScreen.tsx"), /accessibilityLabel="Workspace navigation"/);
   assert.match(read("../src/Week.tsx"), /accessibilityLabel="Reading topics"/);
+});
+
+test("The four workspace tabs share one row with compact, bounded labels", () => {
+  assert.deepEqual(workspaceTabs.map(tab => tab.label), ["Today", "History", "This week", "Profile"]);
+  assert.ok(workspaceTabs.every(tab => tab.icon));
+  const screen = read("../src/VaultScreen.tsx");
+  assert.match(screen, /navigation: \{ flexDirection: "row", padding: 4, gap: 4,/);
+  assert.match(screen, /label === "Profile" && page === "Privacy and security"/);
+  const controls = read("../src/Controls.tsx");
+  assert.match(controls, /tab: \{ flex: 1, minWidth: 48,/);
+  assert.match(controls, /numberOfLines=\{icon \? 1/);
+  assert.match(controls, /maxFontSizeMultiplier=\{icon \? 1\.2/);
+  const tabWidth = (320 - 2 * 4 - 3 * 4) / workspaceTabs.length;
+  assert.ok(tabWidth >= 48 && tabWidth - 2 >= 71);
 });
 
 test("The release sources have no direct network clients or analytics dependencies", () => {

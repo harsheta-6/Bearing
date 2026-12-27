@@ -3,17 +3,19 @@ import { Text, View } from "react-native";
 import { Action, Field, Heading, styles } from "./Controls";
 import { ageBandFor, displayedBmi, history, measurement, metricsAllowed, readingAllowed } from "./workspace";
 import type { AgeBand, Measurement, Profile, Workspace } from "./workspace";
+import { useDraftField } from "./vault/drafts";
 
 const bands: AgeBand[] = ["13–17", "18–39", "40+"];
 
 export function ProfileForm({ profile, today, busy, save }: {
   profile?: Profile; today: string; busy: boolean; save: (value: Omit<Profile, "id">) => void;
 }) {
-  const [age, setAge] = useState(profile?.ageBand);
-  const [dob, setDob] = useState(profile?.dob ?? "");
-  const [name, setName] = useState(profile?.name ?? "");
-  const [pregnancy, setPregnancy] = useState(profile?.pregnancy);
-  const [restriction, setRestriction] = useState(profile?.restriction);
+  const prefix = profile ? "profile" : "onboarding";
+  const [age, setAge] = useDraftField(`${prefix}.age`, profile?.ageBand);
+  const [dob, setDob] = useDraftField<string>(`${prefix}.dob`, profile?.dob ?? "");
+  const [name, setName] = useDraftField<string>(`${prefix}.name`, profile?.name ?? "");
+  const [pregnancy, setPregnancy] = useDraftField(`${prefix}.pregnancy`, profile?.pregnancy);
+  const [restriction, setRestriction] = useDraftField(`${prefix}.restriction`, profile?.restriction);
   const [error, setError] = useState("");
   return <View style={styles.panel}>
     <Heading>{profile ? "Profile" : "Create a local profile"}</Heading>
@@ -51,12 +53,12 @@ export function Metrics({ workspace, today, busy, change, save, id }: {
   change: (profile: Profile) => void; save: (entry: Measurement, done: () => void) => void; id: () => string;
 }) {
   const { profile } = workspace;
-  const [editing, setEditing] = useState<string | null>(null);
-  const [date, setDate] = useState(today);
-  const [height, setHeight] = useState("");
-  const [inches, setInches] = useState("");
-  const [weight, setWeight] = useState("");
-  const [waist, setWaist] = useState("");
+  const [editing, setEditing] = useDraftField<string | null>("metrics.editing", null);
+  const [date, setDate] = useDraftField<string>("metrics.date", today);
+  const [height, setHeight] = useDraftField<string>("metrics.height", "");
+  const [inches, setInches] = useDraftField<string>("metrics.inches", "");
+  const [weight, setWeight] = useDraftField<string>("metrics.weight", "");
+  const [waist, setWaist] = useDraftField<string>("metrics.waist", "");
   const [error, setError] = useState("");
   const imperial = profile.units === "imperial";
   const bmi = displayedBmi(workspace, today);
@@ -76,6 +78,9 @@ export function Metrics({ workspace, today, busy, change, save, id }: {
     setWeight(record?.weightKg ? round(imperial ? record.weightKg / 0.45359237 : record.weightKg) : "");
     setWaist(record?.waistCm ? round(imperial ? record.waistCm / 2.54 : record.waistCm) : "");
     setError("");
+  }
+  function closeEditor() {
+    setEditing(null); setDate(today); setHeight(""); setInches(""); setWeight(""); setWaist("");
   }
   return <View style={styles.panel}>
     <Heading>Body measurements</Heading>
@@ -101,10 +106,10 @@ export function Metrics({ workspace, today, busy, change, save, id }: {
         try {
           setError("");
           save(measurement({ id: editing === "new" ? id() : editing, date, height, weight, waist, inches }, profile, today),
-            () => setEditing(null));
+            closeEditor);
         } catch (reason) { setError(reason instanceof Error ? reason.message : "Check the measurements."); }
       }} />
-      <Action label="Cancel" selected={false} disabled={busy} run={() => setEditing(null)} />
+      <Action label="Cancel" selected={false} disabled={busy} run={closeEditor} />
     </View> : <Action label="Add measurements" disabled={busy} run={() => edit()} />}
     {!!error && <Text style={styles.body} accessibilityRole="alert">{error}</Text>}
   </View>;

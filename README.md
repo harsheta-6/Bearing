@@ -41,7 +41,7 @@ Open [Bearing](http://127.0.0.1:8000/) and create a fictional profile. On subseq
 
 ## Run the mobile app locally
 
-The Expo app has Today, History, This week, Profile, and Vault screens. It stores records in an encrypted device vault and matches readings on-device. Opening a source link hands off to the system browser.
+The Expo app has Today, History, This week, and Profile tabs. Vault controls live under **Profile → Privacy and security**. Bearing stores records in an encrypted device vault and matches readings on-device. Opening a source link hands off to the system browser.
 
 On Windows, install Node.js 22.13 or later, JDK 17, and the Android SDK with API 36 and Platform-Tools. Start an emulator or connect a USB-debugging-enabled Android phone. From the repository root, run the following once `adb devices` lists your device.
 
