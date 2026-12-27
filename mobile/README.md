@@ -53,15 +53,29 @@ Run `npm.cmd test --workspace bearing-mobile` for portable vault tests. They cov
 
 ## Evaluate onboarding and logging
 
-1. Under **Today**, enter a fictional birth month and year (`YYYY-MM`) or include the day (`YYYY-MM-DD`). Skip the optional fields and create the profile. If the day is missing, age checks use the last possible day in that month. Legacy profiles with only an age range can keep using their logs and enter a birth date in **Profile** to resume age-based reading.
-2. Save two period starts more than 45 days apart. In **History**, review the gap and try editing a saved start. The timeline should use the correction while the vault retains its history.
+1. Open **Today** and accept the local-use introduction. Enter a fictional birth month and year (`YYYY-MM`) or include the day (`YYYY-MM-DD`). Choose **Skip the rest** to review and create a profile with just that date. If the day is missing, age checks use the last possible day in that month. Legacy profiles with only an age range can keep using their logs and enter a birth date in **Profile** to resume age-based reading.
+2. Save two period starts more than 45 days apart. In **History**, review the gap and use the pencil on one date to edit its period start. The timeline should use the correction while the vault retains its history.
 3. In **Today → Write a note**, enter `10th December 2026: I felt tired` using a date on or before your device's current date. Review the proposed observation, edit or skip entries as needed, and save. **Paste CSV** supports ISO dates and the headers listed in the screen. It previews the batch before writing it.
-4. On an adult profile, open **Profile → Body measurements**. Add optional height, weight, or waist measurements, switch units, and try editing an entry. BMI requires explicit opt-in. Body metrics are hidden on adolescent profiles and with declared pregnancy, breastfeeding, or restriction contexts. BMI bands and metric-driven recommendations await review.
+4. On an eligible adult profile, open **Profile → Body**. Add optional height, weight, or waist measurements and try editing an entry. Display units and visibility controls live under **Profile → Body display settings**.
 5. Use **History → Share PDF summary** to check a locally generated summary. The PDF omits free-text notes and body measurements and uses an unencrypted file for explicit sharing. [Expo Print](https://docs.expo.dev/versions/v56.0.0/sdk/print/)
 
 Device QA still needs to verify the lock and unlock flow, file handling, PDF sharing, accessibility, and unit-entry ergonomics on Android and iOS.
 
 For the age checks, try a birth date one day short of the tenth birthday and then a birth date exactly ten years before today. Ages 10–12 and profiles marked **Not yet** under periods see general first-period education and raw logs. Cycle summaries, body metrics, and planner previews stay hidden in this branch. Bearing’s copy awaits clinical review. [NHS first-period guidance](https://www.nhs.uk/conditions/periods/starting-periods/)
+
+### Verify the onboarding flow
+
+1. On a clean fictional vault, try the birth-date-only path. Check that skipped sections show **Not provided** on review. Leave a draft mid-flow, lock, then unlock and check that the step and answers return.
+2. Use a second fictional adult profile to try the full flow. Enter a last period start, a diet, and a contraceptive method. Edit a section from **Review your profile** before finishing, then verify the start in **History** and the saved reading preferences under **This week**.
+3. Try a younger profile, **Not yet** for periods, and the adult measurement-hiding option. Verify that the Body step is skipped where applicable. Adult body measurements that pass the existing safeguards are saved with today’s date.
+
+Language, region, reminder preferences, and optional context such as medication categories, food restrictions, and movement limits are stored locally. The interface remains in English, reminders are inactive, and these answers do not activate clinical plans or medication checks. Completion time, keyboard behavior, and screen-reader announcements still need device evaluation.
+
+### Verify Body and BMI
+
+1. On a fictional adult profile, open **Profile → Body** and save 165 cm and 62 kg. The BMI card should show 22.8 kg/m². Edit the record or save a newer weight and check that the BMI updates. Switch units in Profile and check that the readings are converted without changing the saved values.
+2. Switch from the WHO adult reference to Asian population action points. The BMI value should stay the same. The band and scale use the chosen source, with neutral labels. A previously saved BMI opt-out still applies and can be changed in Profile. [WHO adult reference](https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women) · [WHO expert consultation](https://pubmed.ncbi.nlm.nih.gov/14726171/)
+3. Try **Hide body measurements** in Profile, then use fictional adolescent, pregnancy, breastfeeding, and eating-support contexts. Check that Body shows no measurement values or BMI in those cases. A very low BMI paired with an explicit missed-period observation also hides measurements and planner previews. This is a display safeguard. Clinical rules and metric-driven plans remain gated. [NHS eating disorder support](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/eating-disorders/overview/)
 
 ### Verify save outcomes
 
@@ -69,6 +83,12 @@ For the age checks, try a birth date one day short of the tenth birthday and the
 2. Try heavy flow on the same date. Choose **Keep existing** to leave medium flow in place, or **Use new entry** to update it. **Undo** restores the previous value. The undo action is available until you leave the screen or start another operation.
 3. Save an energy rating, then save a sleep rating for the same day. The ratings should combine in one check-in. A repeat of either rating should leave it unchanged.
 4. Import CSV containing one new observation and one existing observation. Expand **Details** to verify the counts, then tap **Undo all** and check that the original entry remains. If a row conflicts, the batch waits for your choice before saving. **Cancel save** leaves the preview available for editing.
+
+### Verify day cards
+
+1. For a fictional date, save a period start, flow, and symptom. In **History**, check that all three appear on one card with a weekday and one pencil. Searching for any one of those observations should keep the whole card visible.
+2. Open the pencil, change flow and symptom severity, and mark the period start for removal. Use **Save day** once. The clock on the card opens the correction history. Use **Undo all** to restore the previous entries.
+3. On the emulator, check that TalkBack reads the date in the pencil and clock labels and that both controls are easy to reach at larger text sizes.
 
 ## Evaluate This week
 

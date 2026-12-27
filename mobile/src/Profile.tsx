@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { Action, Field, Heading, styles } from "./Controls";
-import { displayedBmi, history, measurement, metricsAllowed } from "./workspace";
-import type { Measurement, Profile, Workspace } from "./workspace";
+import type { Profile } from "./workspace";
 import { useDraftField } from "./vault/drafts";
 import { ageMonthsFor, minimumAgeMonths, requireEligibleBirthDate } from "./birthDate";
 
@@ -16,6 +15,7 @@ export function ProfileForm({ profile, today, busy, save }: {
   const [name, setName] = useDraftField<string>(`${prefix}.name`, profile?.name ?? "");
   const [pregnancy, setPregnancy] = useDraftField(`${prefix}.pregnancy`, profile?.pregnancy);
   const [restriction, setRestriction] = useDraftField(`${prefix}.restriction`, profile?.restriction);
+  const [eatingHistory, setEatingHistory] = useDraftField<boolean>(`${prefix}.eatingHistory`, profile?.setupContext?.eatingHistory === "declared");
   const [error, setError] = useState("");
   let months: number | undefined;
   try { months = ageMonthsFor(dob.trim(), today); } catch { months = undefined; }
@@ -58,86 +58,47 @@ export function ProfileForm({ profile, today, busy, save }: {
           <Action label="Hide measurements" selected={restriction === true} run={() => setRestriction(true)} />
           <Action label="Clear preference" selected={restriction === undefined} run={() => setRestriction(undefined)} />
         </View>
+        <Text style={styles.body}>Private eating or weight-related health history</Text>
+        <View style={styles.row}>
+          <Action label="Record history" selected={eatingHistory} run={() => setEatingHistory(true)} />
+          <Action label="Clear history" selected={!eatingHistory} run={() => setEatingHistory(false)} />
+        </View>
       </>}
     </>}
     {!underMinimum && <Action label={profile ? "Save profile" : "Create profile"} disabled={busy} run={() => {
       try {
         const age = requireEligibleBirthDate(dob.trim(), today);
         setError("");
+        const setupContext = { ...profile?.setupContext };
+        if (age >= 18 * 12) {
+          if (eatingHistory) setupContext.eatingHistory = "declared";
+          else delete setupContext.eatingHistory;
+        }
         const next = { dob: dob.trim(), periods, name: name.trim() || undefined,
           pregnancy: age >= 13 * 12 ? pregnancy : profile?.pregnancy,
           restriction: age >= 18 * 12 ? restriction : profile?.restriction,
-          units: profile?.units, readingContext: profile?.readingContext };
-        save({ ...next, showBmi: profile?.showBmi && metricsAllowed({ ...next, id: profile.id }, today) });
+          units: profile?.units, readingContext: profile?.readingContext, bodySettings: profile?.bodySettings,
+          setupContext: Object.keys(setupContext).length ? setupContext : undefined };
+        save(next);
       } catch (reason) { setError(reason instanceof Error ? reason.message : "Check the profile."); }
     }} />}
     {!!error && <Text style={styles.body} accessibilityRole="alert">{error}</Text>}
   </View>;
 }
 
-export function Metrics({ workspace, today, busy, change, save, id }: {
-  workspace: Workspace; today: string; busy: boolean;
-  change: (profile: Profile) => void; save: (entry: Measurement, done: () => void) => void; id: () => string;
+export function BodySettings({ profile, busy, change }: {
+  profile: Profile; busy: boolean; change: (settings: Pick<Profile, "units" | "bodySettings">) => void;
 }) {
-  const { profile } = workspace;
-  const [editing, setEditing] = useDraftField<string | null>("metrics.editing", null);
-  const [date, setDate] = useDraftField<string>("metrics.date", today);
-  const [height, setHeight] = useDraftField<string>("metrics.height", "");
-  const [inches, setInches] = useDraftField<string>("metrics.inches", "");
-  const [weight, setWeight] = useDraftField<string>("metrics.weight", "");
-  const [waist, setWaist] = useDraftField<string>("metrics.waist", "");
-  const [error, setError] = useState("");
-  const imperial = profile.units === "imperial";
-  const bmi = displayedBmi(workspace, today);
-  if (!metricsAllowed(profile, today, history(workspace, today).events)) return <Text style={styles.body}>Body measurements are hidden for this profile.</Text>;
-  const round = (value: number) => String(Math.round(value * 100) / 100);
-  const display = (record: Measurement) => [
-    record.heightCm ? imperial ? `${Math.floor(record.heightCm / 30.48)} ft ${round(record.heightCm / 2.54 % 12)} in`
-      : `${round(record.heightCm)} cm height` : "",
-    record.weightKg ? `${round(imperial ? record.weightKg / 0.45359237 : record.weightKg)} ${imperial ? "lb" : "kg"}` : "",
-    record.waistCm ? `${round(imperial ? record.waistCm / 2.54 : record.waistCm)} ${imperial ? "in" : "cm"} waist` : "",
-  ].filter(Boolean).join(" · ");
-  function edit(record?: Measurement) {
-    setEditing(record?.id ?? "new");
-    setDate(record?.date ?? today);
-    setHeight(record?.heightCm ? imperial ? String(Math.floor(record.heightCm / 30.48)) : String(record.heightCm) : "");
-    setInches(record?.heightCm && imperial ? round(record.heightCm / 2.54 % 12) : "");
-    setWeight(record?.weightKg ? round(imperial ? record.weightKg / 0.45359237 : record.weightKg) : "");
-    setWaist(record?.waistCm ? round(imperial ? record.waistCm / 2.54 : record.waistCm) : "");
-    setError("");
-  }
-  function closeEditor() {
-    setEditing(null); setDate(today); setHeight(""); setInches(""); setWeight(""); setWaist("");
-  }
-  return <View style={styles.panel}>
-    <Heading>Body measurements</Heading>
+  const settings = profile.bodySettings;
+  return <View style={styles.card}>
+    <Text style={styles.body} accessibilityRole="header">Body display settings</Text>
     <View style={styles.row}>
-      <Action label="Metric" selected={!imperial} disabled={busy || !!editing} run={() => change({ ...profile, units: "metric" })} />
-      <Action label="Imperial" selected={imperial} disabled={busy || !!editing} run={() => change({ ...profile, units: "imperial" })} />
+      <Action label="Metric" selected={profile.units !== "imperial"} disabled={busy} run={() => change({ units: "metric", bodySettings: settings })} />
+      <Action label="Imperial" selected={profile.units === "imperial"} disabled={busy} run={() => change({ units: "imperial", bodySettings: settings })} />
     </View>
-    <Action label={profile.showBmi ? "Hide BMI" : "Show BMI"} disabled={busy} selected={false}
-      run={() => change({ ...profile, showBmi: !profile.showBmi })} />
-    {profile.showBmi && <Text style={styles.body}>{bmi === undefined
-      ? "BMI needs height and weight." : `BMI ${bmi}. Muscle mass, body shape, age, and ancestry can affect how this number is interpreted.`}</Text>}
-    {workspace.metrics.slice().sort((a, b) => b.date.localeCompare(a.date)).map(record => <View style={styles.card} key={record.id}>
-      <Text style={styles.body}>{record.date} · {display(record)}</Text>
-      <Action label="Edit measurement" selected={false} disabled={busy} run={() => edit(record)} />
-    </View>)}
-    {editing ? <View style={styles.card}>
-      <Field label="Measurement date · YYYY-MM-DD" value={date} onChangeText={setDate} />
-      <Field label={imperial ? "Height · feet" : "Height · cm"} value={height} keyboardType="decimal-pad" onChangeText={setHeight} />
-      {imperial && <Field label="Height · additional inches" value={inches} keyboardType="decimal-pad" onChangeText={setInches} />}
-      <Field label={imperial ? "Weight · lb" : "Weight · kg"} value={weight} keyboardType="decimal-pad" onChangeText={setWeight} />
-      <Field label={imperial ? "Waist · inches" : "Waist · cm"} value={waist} keyboardType="decimal-pad" onChangeText={setWaist} />
-      <Action label="Save measurements" disabled={busy} run={() => {
-        try {
-          setError("");
-          save(measurement({ id: editing === "new" ? id() : editing, date, height, weight, waist, inches }, profile, today),
-            closeEditor);
-        } catch (reason) { setError(reason instanceof Error ? reason.message : "Check the measurements."); }
-      }} />
-      <Action label="Cancel" selected={false} disabled={busy} run={closeEditor} />
-    </View> : <Action label="Add measurements" disabled={busy} run={() => edit()} />}
-    {!!error && <Text style={styles.body} accessibilityRole="alert">{error}</Text>}
+    <Action label={settings?.hidden ? "Show body measurements" : "Hide body measurements"} selected={false} disabled={busy}
+      run={() => change({ units: profile.units, bodySettings: { ...settings, hidden: !settings?.hidden } })} />
+    {!settings?.hidden && <Action label={settings?.hideBmi ? "Show BMI on Body" : "Hide BMI on Body"} selected={false} disabled={busy}
+      run={() => change({ units: profile.units, bodySettings: { ...settings, hideBmi: !settings?.hideBmi } })} />}
   </View>;
 }

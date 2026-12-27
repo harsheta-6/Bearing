@@ -31,6 +31,7 @@ function changeText(change: ObservationChange) {
   const label = observationLabel(entry);
   if (kind === "unchanged") return `${date} already has this: ${label}.`;
   if (kind === "skipped") return `Kept the earlier entry for ${date}.`;
+  if (kind === "deleted") return `Deleted ${label} on ${date}.`;
   if (kind === "merged") return `Combined with your earlier entry for ${date}.`;
   if (kind === "updated") {
     if (previous?.event_date !== entry.event_date && previous) return `Updated ${label} from ${dateLabel(previous.event_date)} to ${date}.`;
@@ -43,11 +44,11 @@ function changeText(change: ObservationChange) {
 }
 
 export function describeSave(changes: readonly ObservationChange[], imported = false): SaveFeedback {
-  const written = changes.some(change => ["created", "updated", "merged"].includes(change.kind));
+  const written = changes.some(change => ["created", "updated", "merged", "deleted"].includes(change.kind));
   if (changes.length === 1 && !imported) {
     return { text: changeText(changes[0]), undoLabel: written ? "Undo" : undefined, quiet: !written };
   }
-  const descriptions = { created: "saved", updated: "updated", merged: "combined", unchanged: "unchanged", skipped: "kept existing" } as const;
+  const descriptions = { created: "saved", updated: "updated", merged: "combined", deleted: "deleted", unchanged: "unchanged", skipped: "kept existing" } as const;
   const counts = Object.entries(descriptions).flatMap(([kind, label]) => {
     const count = changes.filter(change => change.kind === kind).length;
     return count ? [`${count} ${label}`] : [];

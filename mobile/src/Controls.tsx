@@ -33,6 +33,20 @@ export function Heading({ children }: { children: string }) {
   return <Text accessibilityRole="header" style={styles.heading}>{children}</Text>;
 }
 
+export function IconAction({ label, icon, run, disabled, expanded }: {
+  label: string; icon: "edit" | "history"; run: () => void; disabled: boolean; expanded?: boolean;
+}) {
+  const [focused, setFocused] = useState(false);
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, expanded }}
+    disabled={disabled} onPress={run} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+    style={[styles.iconTarget, disabled && styles.disabled, focused && styles.focused]}>
+    <View accessible={false} style={styles.iconFrame}>
+      {icon === "edit" ? <View style={styles.pencil}><View style={styles.pencilTip} /></View>
+        : <View style={styles.clock}><View style={styles.clockHands} /></View>}
+    </View>
+  </Pressable>;
+}
+
 export const styles = StyleSheet.create({
   heading: { color: colors.ink, fontFamily: "Fraunces", fontSize: 28 },
   body: { color: colors.ink, fontFamily: "Figtree", fontSize: 16 },
@@ -54,4 +68,10 @@ export const styles = StyleSheet.create({
   tabLabel: { fontSize: 13 },
   inactiveText: { color: colors.ink },
   focused: { outlineColor: colors.ink, outlineWidth: 3, outlineOffset: 3, outlineStyle: "solid" },
+  iconTarget: { width: 48, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 6 },
+  iconFrame: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
+  pencil: { width: 20, height: 7, borderWidth: 2, borderColor: colors.ink, borderRadius: 2, transform: [{ rotate: "-45deg" }] },
+  pencilTip: { width: 4, height: 4, borderLeftWidth: 2, borderColor: colors.ink },
+  clock: { width: 20, height: 20, borderWidth: 2, borderRadius: 10, borderColor: colors.ink, alignItems: "center", justifyContent: "center" },
+  clockHands: { width: 5, height: 6, borderLeftWidth: 2, borderBottomWidth: 2, borderColor: colors.ink, marginLeft: 4, marginBottom: 4 },
 });

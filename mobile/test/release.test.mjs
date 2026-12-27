@@ -43,7 +43,7 @@ test("The four workspace tabs share one row with compact, bounded labels", () =>
   assert.ok(workspaceTabs.every(tab => tab.icon));
   const screen = read("../src/VaultScreen.tsx");
   assert.match(screen, /navigation: \{ flexDirection: "row", padding: 4, gap: 4,/);
-  assert.match(screen, /label === "Profile" && page === "Privacy and security"/);
+  assert.match(screen, /label === "Profile" && \(page === "Privacy and security" \|\| page === "Body"\)/);
   const controls = read("../src/Controls.tsx");
   assert.match(controls, /tab: \{ flex: 1, minWidth: 48,/);
   assert.match(controls, /numberOfLines=\{icon \? 1/);

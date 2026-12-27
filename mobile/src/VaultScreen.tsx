@@ -49,9 +49,10 @@ export function VaultScreen() {
   const [showPrivacy, setShowPrivacy] = useState(false);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [staged, setStaged] = useState(0);
-  const [page, setPage] = useState<WorkspaceTab | "Privacy and security">("Today");
+  const [page, setPage] = useState<WorkspaceTab | "Privacy and security" | "Body">("Today");
   const [passphraseChange, setPassphraseChange] = useState<{ current: string; next: string; confirm: string } | null>(null);
   const task = useRef<Promise<void> | null>(null);
+  const scroll = useRef<ScrollView>(null);
   const generation = useRef(0);
   const [lockDelay, setLockDelay] = useState<LockDelay>(2_000);
   const delayRef = useRef<LockDelay>(2_000);
@@ -129,6 +130,7 @@ export function VaultScreen() {
   function navigate(next: typeof page) {
     if (next === page) return;
     setPage(next);
+    scroll.current?.scrollTo({ y: 0, animated: false });
     setMessage("");
     setLogFeedback(null);
     if (page === "Privacy and security") {
@@ -141,7 +143,7 @@ export function VaultScreen() {
   }
 
   useEffect(() => {
-    if (mode !== "open" || page !== "Privacy and security") return;
+    if (mode !== "open" || (page !== "Privacy and security" && page !== "Body")) return;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
       if (!busy) navigate("Profile");
       return true;
@@ -212,7 +214,7 @@ export function VaultScreen() {
     }
   }
 
-  function saveWorkspace(change: (current: Workspace | null) => Workspace, notice: string, done?: () => void) {
+  function saveWorkspace(change: (current: Workspace | null) => Workspace, notice: string | ((next: Workspace) => string), done?: () => void) {
     run(async mayReveal => {
       const stored = await vault.get(workspaceId);
       const current = stored ? parseWorkspace(stored) : null;
@@ -223,7 +225,7 @@ export function VaultScreen() {
       if (changed) await vault.put({ id: workspaceId, value: payload });
       if (mayReveal()) {
         setWorkspace(next);
-        setMessage(changed ? notice : "No changes to save.");
+        setMessage(changed ? typeof notice === "string" ? notice : notice(next) : "No changes to save.");
         done?.();
       }
     });
@@ -247,7 +249,7 @@ export function VaultScreen() {
     function attempt(choices = new Map<string, "keep" | "replace">()) {
       run(async mayReveal => {
         const current = await currentWorkspace();
-        const { workspace: next, changes, writtenIds, conflict } = plan(current, choices);
+        const { workspace: next, changes, writtenIds, deletedIds, conflict } = plan(current, choices);
         if (!mayReveal()) return;
         if (conflict) {
           Keyboard.dismiss();
@@ -262,15 +264,16 @@ export function VaultScreen() {
           });
           return;
         }
-        if (writtenIds.length) await writeLogWorkspace(next);
+        const changed = next !== current;
+        if (changed) await writeLogWorkspace(next);
         if (!mayReveal()) return;
-        if (writtenIds.length) setWorkspace(next);
+        if (changed) setWorkspace(next);
         setLogFeedback({
           ...describeSave(changes, imported),
-          undo: writtenIds.length ? () => run(async canReveal => {
+          undo: changed ? () => run(async canReveal => {
             const latest = await currentWorkspace();
             if (latest.profile.id !== current.profile.id) throw new Error("The active profile has changed.");
-            const restored = undoObservationSave(latest, writtenIds);
+            const restored = undoObservationSave(latest, writtenIds, deletedIds);
             if (!canReveal()) return;
             await writeLogWorkspace(restored);
             if (canReveal()) {
@@ -352,7 +355,7 @@ export function VaultScreen() {
   return <View style={styles.shell}>
     <View style={styles.shell} accessibilityElementsHidden={covered}
       importantForAccessibility={covered ? "no-hide-descendants" : "auto"} pointerEvents={covered ? "none" : "auto"}>
-    <ScrollView style={styles.shell} contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled"
+    <ScrollView ref={scroll} style={styles.shell} contentContainerStyle={styles.panel} keyboardShouldPersistTaps="handled"
       pointerEvents={logFeedback?.resolve ? "none" : "auto"}
       accessibilityElementsHidden={!!logFeedback?.resolve}
       importantForAccessibility={logFeedback?.resolve ? "no-hide-descendants" : "auto"}>
@@ -373,7 +376,8 @@ export function VaultScreen() {
       <Action label="Privacy and security" selected={false} disabled={busy} run={() => navigate("Privacy and security")} />
     </View>}
     <MobileWorkspace key={page} page={page} workspace={workspace}
-      stagedProfiles={staged} busy={busy} save={saveWorkspace} saveLogs={saveLogs} run={run} systemDialog={systemDialog} />
+      stagedProfiles={staged} busy={busy} save={saveWorkspace} saveLogs={saveLogs} run={run} systemDialog={systemDialog}
+      scrollTop={() => scroll.current?.scrollTo({ y: 0, animated: false })} navigate={navigate} />
     </DraftContext.Provider> : <>
     {mode === "open" && <>
       <Action label="Back to Profile" selected={false} disabled={busy} run={() => navigate("Profile")} />
@@ -542,7 +546,7 @@ export function VaultScreen() {
     </View>}
     {mode === "open" && <View accessibilityRole="tablist" accessibilityLabel="Workspace navigation" style={styles.navigation}>
       {workspaceTabs.map(({ label, icon }) => <Action label={label} icon={icon} key={label} role="tab"
-        selected={page === label || label === "Profile" && page === "Privacy and security"}
+        selected={page === label || label === "Profile" && (page === "Privacy and security" || page === "Body")}
         disabled={busy || !workspace && (label === "History" || label === "This week")} run={() => navigate(label)} />)}
     </View>}
     </View>

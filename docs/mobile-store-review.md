@@ -17,7 +17,7 @@ Bearing is not a medical device and does not diagnose, treat, cure, or prevent a
 ## Reviewer access
 
 1. Launch Bearing and create a vault with a temporary passphrase of at least 12 characters. Skip biometric setup if the device has no enrollment.
-2. Enter a fictional adult birth month and year and skip the optional profile fields. Save a period start and a check-in with fictional data in **Today**.
+2. Accept the onboarding introduction, enter a fictional adult birth month and year, then use **Skip the rest** and **Create profile**. Save a period start and a check-in with fictional data in **Today**.
 3. Open **History** and edit the entry. In **This week**, open **Why this?** and check the source label. Food and movement planners are labeled fictional previews.
 4. Lock and unlock the vault, then check the data remains. Under **Profile → Privacy and security**, open **Privacy and intended use**. **Erase local vault** is available after unlock.
 

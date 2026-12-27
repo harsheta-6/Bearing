@@ -114,9 +114,8 @@ test("Body measurements use canonical units and BMI stays hidden behind its gate
   const item = measurement({ id: "m", date: today, height: "5", inches: "8", weight: "150", waist: "" }, profile, today);
   assert.ok(Math.abs(item.heightCm - 172.72) < 0.001);
   const workspace = { ...newWorkspace(profile), metrics: [item] };
-  assert.equal(displayedBmi(workspace, today), undefined);
-  const enabled = { ...workspace, profile: { ...profile, showBmi: true } };
-  assert.equal(displayedBmi(enabled, today), 22.8);
+  assert.equal(displayedBmi(workspace, today).toFixed(1), "22.8");
+  const enabled = workspace;
   for (const context of [{ dob: "2008-12-15" }, { restriction: true }, { pregnancy: "breastfeeding" }]) {
     assert.equal(displayedBmi({ ...enabled, profile: { ...enabled.profile, ...context } }, today), undefined);
   }

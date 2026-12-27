@@ -2,6 +2,8 @@ import { activeEvents, createCorrection, dateReadings, deriveCycles, deriveStart
   observationIdentity, validateObservation } from "bearing-core";
 import type { Event, GapPair, Observation, WeekContext } from "bearing-core";
 import { ageMonthsFor, birthDateBounds, minimumAgeMonths, requireEligibleBirthDate } from "./birthDate.ts";
+import { cleanAnswers, onboardingAnswers } from "./onboarding.ts";
+import type { Answers } from "./onboarding.ts";
 
 export const workspaceId = "mobile-workspace.v1";
 export const gapThreshold = 45;
@@ -12,9 +14,10 @@ export type Profile = {
   periods?: "started" | "not_started";
   pregnancy?: "pregnant" | "breastfeeding" | "postpartum" | "neither";
   restriction?: boolean;
-  showBmi?: boolean;
+  bodySettings?: { reference?: "who" | "asian_action_points"; hidden?: boolean; hideBmi?: boolean };
   units?: "metric" | "imperial";
   readingContext?: WeekContext;
+  setupContext?: Answers;
 };
 export type Measurement = { id: string; date: string; heightCm?: number; weightKg?: number; waistCm?: number };
 export type Workspace = {
@@ -47,7 +50,7 @@ export function pubertyReadingOnly(profile: Profile, today: string): boolean {
 }
 
 export function parseWorkspace(value: string, today = localToday()): Workspace {
-  const result = JSON.parse(value) as Workspace & { profile: Profile & { ageBand?: unknown } };
+  const result = JSON.parse(value) as Workspace & { profile: Profile & { ageBand?: unknown; showBmi?: unknown } };
   if (!result || result.version !== 1 || !result.profile?.id ||
     !Array.isArray(result.events) || !Array.isArray(result.resolved) ||
     !Array.isArray(result.unknown) || !Array.isArray(result.metrics)) {
@@ -60,6 +63,17 @@ export function parseWorkspace(value: string, today = localToday()): Workspace {
     requireEligibleBirthDate(result.profile.dob, today);
   }
   delete result.profile.ageBand;
+  if (result.profile.showBmi === false && result.profile.bodySettings?.hideBmi === undefined) {
+    result.profile.bodySettings = { ...result.profile.bodySettings, hideBmi: true };
+  }
+  delete result.profile.showBmi;
+  const body = result.profile.bodySettings;
+  if (body !== undefined && (!body || typeof body !== "object" || Array.isArray(body) ||
+    (body.reference !== undefined && !["who", "asian_action_points"].includes(body.reference)) ||
+    (body.hidden !== undefined && typeof body.hidden !== "boolean") || (body.hideBmi !== undefined && typeof body.hideBmi !== "boolean"))) {
+    throw new Error("Invalid body display settings.");
+  }
+  if (result.profile.setupContext !== undefined) result.profile.setupContext = cleanAnswers(result.profile.setupContext);
   if (result.profile.periods !== undefined && !["started", "not_started"].includes(result.profile.periods)) {
     throw new Error("Invalid period history preference.");
   }
@@ -98,6 +112,33 @@ export function newWorkspace(profile: Profile, today = localToday()): Workspace 
   return { version: 1, profile, events: [], resolved: [], unknown: [], metrics: [] };
 }
 
+export function workspaceFromOnboarding(input: Answers, today: string, id: () => string, now: string): Workspace {
+  const answers = onboardingAnswers(input, today);
+  const { dob, name, units, periods, pregnancy, restriction, diet, contraception, conditions, lastStart,
+    height, inches, weight, waist, bmiReference, ...context } = answers;
+  const readingContext: WeekContext = {};
+  if (diet === "omnivore" || diet === "vegetarian" || diet === "vegan") readingContext.diet = diet;
+  if (contraception === "hormonal" || contraception === "copper_iud" || contraception === "none") readingContext.contraception = contraception;
+  if (Array.isArray(conditions) && conditions.includes("pcos")) readingContext.pcos = "declared";
+  const profile: Profile = { id: id(), dob: String(dob) };
+  if (typeof name === "string") profile.name = name;
+  if (units === "metric" || units === "imperial") profile.units = units;
+  if (periods === "started" || periods === "not_started") profile.periods = periods;
+  else if (periods) context.periods = periods;
+  if (pregnancy === "pregnant" || pregnancy === "postpartum" || pregnancy === "breastfeeding" || pregnancy === "neither") profile.pregnancy = pregnancy;
+  if (restriction === "yes") profile.restriction = true;
+  if (Object.keys(readingContext).length) profile.readingContext = readingContext;
+  if (conditions) context.conditions = conditions;
+  if (Object.keys(context).length) profile.setupContext = context;
+  if (bmiReference === "who" || bmiReference === "asian_action_points") profile.bodySettings = { reference: bmiReference };
+  let workspace = newWorkspace(profile, today);
+  if (typeof lastStart === "string") workspace = appendObservations(workspace, [{ type: "period_start", event_date: lastStart,
+    date_uncertainty_days: 0, payload_json: {} }], today, id, now);
+  if (height || inches || weight || waist) workspace.metrics.push(measurement({ id: id(), date: today,
+    height: String(height ?? ""), inches: String(inches ?? ""), weight: String(weight ?? ""), waist: String(waist ?? "") }, profile, today));
+  return workspace;
+}
+
 export function history(workspace: Workspace, today = localToday()) {
   const events = activeEvents(workspace.events, workspace.undone);
   if (pubertyReadingOnly(workspace.profile, today)) return { events, starts: [], cycles: [] };
@@ -109,13 +150,28 @@ export function history(workspace: Workspace, today = localToday()) {
   return { events, starts, cycles };
 }
 
+export function historyDays(workspace: Workspace, events: readonly Event[]) {
+  const days = new Map<string, { date: string; entries: Event[]; changes: Event[] }>();
+  for (const entry of [...events].reverse()) {
+    const day = days.get(entry.event_date) ?? { date: entry.event_date, entries: [], changes: [] };
+    day.entries.push(entry);
+    days.set(day.date, day);
+  }
+  const activeIds = new Set(events.map(entry => entry.id));
+  for (const entry of [...workspace.events].reverse()) {
+    if (activeIds.has(entry.id) && !entry.supersedes_id) continue;
+    days.get(entry.event_date)?.changes.push(entry);
+  }
+  return [...days.values()];
+}
+
 export function birthBound(profile: Profile): string {
   return profile.dob ? birthDateBounds(profile.dob).earliest : "1900-01-01";
 }
 
 type SaveSource = "extracted_text" | "imported" | "manual";
 export type ObservationChange = {
-  kind: "created" | "updated" | "unchanged" | "merged" | "skipped";
+  kind: "created" | "updated" | "unchanged" | "merged" | "skipped" | "deleted";
   entry: Observation;
   previous?: Observation;
 };
@@ -123,6 +179,7 @@ export type ObservationSave = {
   workspace: Workspace;
   changes: ObservationChange[];
   writtenIds: string[];
+  deletedIds?: string[];
   conflict?: { key: string; entry: Observation; existing: Observation[] };
 };
 type ConflictChoices = ReadonlyMap<string, "keep" | "replace">;
@@ -269,13 +326,36 @@ export function correctObservation(workspace: Workspace, originalId: string, ent
   return saveCorrection(workspace, originalId, entry, today, id, now).workspace;
 }
 
-export function undoObservationSave(workspace: Workspace, ids: readonly string[]): Workspace {
+export function saveDayEdits(workspace: Workspace, day: string, edits: ReadonlyMap<string, Observation | null>,
+  today: string, id: () => string, now: string): ObservationSave {
+  const byId = new Map(activeEvents(workspace.events, workspace.undone)
+    .filter(event => event.event_date === day).map(event => [event.id, event]));
+  if ([...edits.keys()].some(key => !byId.has(key))) throw new Error("This day has changed. Reopen it to edit the latest entries.");
+  const deletedIds = [...edits].filter(([, entry]) => entry === null).map(([key]) => key);
+  const result: ObservationSave = {
+    workspace: deletedIds.length ? { ...workspace, undone: [...(workspace.undone ?? []), ...deletedIds] } : workspace,
+    writtenIds: [], deletedIds,
+    changes: deletedIds.map(key => ({ kind: "deleted", entry: byId.get(key)! })),
+  };
+  for (const [key, entry] of edits) {
+    if (!entry) continue;
+    const correction = saveCorrection(result.workspace, key, entry, today, id(), now);
+    result.workspace = correction.workspace;
+    result.writtenIds.push(...correction.writtenIds);
+    result.changes.push(...correction.changes);
+  }
+  return result;
+}
+
+export function undoObservationSave(workspace: Workspace, ids: readonly string[], deleted: readonly string[] = []): Workspace {
   const removed = new Set(ids);
-  if (!ids.length || ids.some(id => !workspace.events.some(event => event.id === id) || workspace.undone?.includes(id)) ||
+  if ((!ids.length && !deleted.length) || deleted.some(id => !workspace.undone?.includes(id)) ||
+    ids.some(id => !workspace.events.some(event => event.id === id) || workspace.undone?.includes(id)) ||
     workspace.events.some(event => event.supersedes_id && removed.has(event.supersedes_id) && !removed.has(event.id))) {
     throw new Error("These observations have changed since this save.");
   }
-  return { ...workspace, events: workspace.events.filter(event => !removed.has(event.id)) };
+  return { ...workspace, events: workspace.events.filter(event => !removed.has(event.id)),
+    ...(deleted.length ? { undone: workspace.undone?.filter(id => !deleted.includes(id)) } : {}) };
 }
 
 export function workspaceFromWeb(raw: string, today: string): Workspace {
@@ -332,7 +412,7 @@ export function metricsAllowed(profile: Profile, today: string, events: readonly
   const restriction = events.some(event => event.type === "symptom" &&
     ["restricted_eating", "eating_disorder"].includes(event.payload_json.name ?? ""));
   return age !== undefined && age >= 18 * 12 && !pubertyReadingOnly(profile, today) &&
-    !profile.restriction && !restriction && readingAllowed(profile);
+    !profile.restriction && profile.setupContext?.eatingHistory !== "declared" && !restriction && readingAllowed(profile);
 }
 
 export function readingAllowed(profile: Pick<Profile, "pregnancy">): boolean {
@@ -384,12 +464,47 @@ export function measurement(
 }
 
 export function displayedBmi(workspace: Workspace, today: string): number | undefined {
-  if (!workspace.profile.showBmi || !metricsAllowed(workspace.profile, today, activeEvents(workspace.events, workspace.undone))) return undefined;
-  const sorted = [...workspace.metrics].sort((a, b) => b.date.localeCompare(a.date));
+  if (workspace.profile.bodySettings?.hideBmi || bodyAccess(workspace, today) !== "visible") return undefined;
+  return measuredBmi(workspace.metrics, today);
+}
+
+function measuredBmi(metrics: readonly Measurement[], today: string) {
+  const sorted = metrics.filter(record => record.date <= today).reverse().sort((a, b) => b.date.localeCompare(a.date));
   const height = sorted.find(record => record.heightCm)?.heightCm;
   const weight = sorted.find(record => record.weightKg)?.weightKg;
   if (height && weight) {
     const bmi = weight / ((height / 100) ** 2);
-    if (Number.isFinite(bmi)) return Math.round(bmi * 10) / 10;
+    if (Number.isFinite(bmi) && bmi > 0) return bmi;
   }
+}
+
+export function saveMeasurement(workspace: Workspace, entry: Measurement, today: string): Workspace {
+  if (bodyAccess(workspace, today) !== "visible") throw new Error("Body measurements are unavailable for this profile.");
+  const existing = workspace.metrics.find(record => record.id === entry.id);
+  const candidates = existing ? [existing] : workspace.metrics;
+  const equal = candidates.some(record => record.date === entry.date && record.heightCm === entry.heightCm &&
+    record.weightKg === entry.weightKg && record.waistCm === entry.waistCm);
+  return equal ? workspace : { ...workspace, metrics: [...workspace.metrics.filter(record => record.id !== entry.id), entry] };
+}
+
+export function bodyAccess(workspace: Workspace, today: string): "visible" | "hidden" | "unavailable" | "supportive" {
+  const { profile } = workspace;
+  const events = activeEvents(workspace.events, workspace.undone);
+  const age = profileAgeMonths(profile, today);
+  if (age === undefined || age < 18 * 12 || pubertyReadingOnly(profile, today) || !readingAllowed(profile)) return "unavailable";
+  const symptoms = events.filter(event => event.type === "symptom").map(event => event.payload_json.name);
+  if (profile.restriction || profile.setupContext?.eatingHistory === "declared" ||
+    symptoms.some(name => name === "restricted_eating" || name === "eating_disorder")) return "supportive";
+  const bmi = measuredBmi(workspace.metrics, today);
+  if (bmi !== undefined && bmi < 16 && symptoms.some(name => name === "missed_three_periods" || name === "no_period_three_months")) {
+    return "supportive";
+  }
+  return profile.bodySettings?.hidden ? "hidden" : "visible";
+}
+
+export function bmiBand(value: number, reference: NonNullable<NonNullable<Profile["bodySettings"]>["reference"]>) {
+  const [middle, upper] = reference === "asian_action_points" ? [23, 27.5] : [25, 30];
+  if (value < 18.5) return "Below the lower reference point";
+  if (value < middle) return "Between the lower and first upper reference points";
+  return value < upper ? "Between the two upper reference points" : "At or above the highest reference point";
 }

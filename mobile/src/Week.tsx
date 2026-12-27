@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Linking, Text, View } from "react-native";
-import { activeEvents, evidenceFor, nextContextQuestion } from "bearing-core";
+import { evidenceFor, nextContextQuestion } from "bearing-core";
 import type { ContextQuestion, ReadingCard, WeekContext } from "bearing-core";
 import { Action, Heading, styles } from "./Controls";
 import { Planner } from "./Planner";
-import { metricsAllowed, profileAgeMonths, pubertyReadingOnly, readingAllowed, weekReading } from "./workspace";
+import { bodyAccess, profileAgeMonths, pubertyReadingOnly, readingAllowed, weekReading } from "./workspace";
 import type { Workspace } from "./workspace";
 
 const tabs = [
@@ -40,7 +40,8 @@ export function Week({ workspace, today, busy, save }: {
     </View>
   </View>;
   const { age, context, cards: reading } = weekReading(workspace, today);
-  const showPlanner = metricsAllowed(profile, today, activeEvents(workspace.events, workspace.undone));
+  const access = bodyAccess(workspace, today);
+  const showPlanner = access === "visible" || access === "hidden";
   const question = nextContextQuestion(reading, context, age);
   const availableMyths = reading.flatMap<ReadingCard["myths"][number]>(card => card.myths);
   const myths = [...new Map(availableMyths.map(myth => [myth.question, myth])).values()]

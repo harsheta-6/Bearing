@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useImperativeHandle, useState } from "react";
+import type { Ref } from "react";
 import { Text, View } from "react-native";
 import { activeEvents, parseNotes, validateObservation } from "bearing-core";
 import type { NoteProposal, Observation } from "bearing-core";
@@ -29,8 +30,11 @@ export function describe(entry: Observation): string {
 const observation = (type: Observation["type"], date: string, payload_json: Observation["payload_json"] = {}): Observation =>
   ({ type, event_date: date, date_uncertainty_days: 0, payload_json });
 
-export function ObservationEdit({ initial, today, dob, onApply, close, busy }: {
-  initial: Observation; today: string; dob: string; onApply: (value: Observation) => void; close: () => void; busy: boolean;
+export type ObservationEditor = { read: () => Observation };
+
+export function ObservationEdit({ initial, today, dob, onApply, close, busy, editorRef }: {
+  initial: Observation; today: string; dob: string; onApply?: (value: Observation) => void; close?: () => void; busy: boolean;
+  editorRef?: Ref<ObservationEditor>;
 }) {
   const payload = initial.payload_json;
   const recalled = "earliest_date" in payload;
@@ -39,12 +43,13 @@ export function ObservationEdit({ initial, today, dob, onApply, close, busy }: {
   const [severity, setSeverity] = useState(String(payload.severity ?? ""));
   const [earliest, setEarliest] = useState(String(payload.earliest_date ?? ""));
   const [latest, setLatest] = useState(String(payload.latest_date ?? ""));
+  const [duration, setDuration] = useState(String(payload.duration_days ?? ""));
+  const [periodNotes, setPeriodNotes] = useState(String(payload.notes ?? ""));
   const [answers, setAnswers] = useState(() => Object.fromEntries(
     Object.entries(payload.answers ?? {}).map(([key, rating]) => [key, String(rating)]),
   ));
   const [error, setError] = useState("");
-  function apply() {
-    try {
+  function read() {
       const next = { ...payload };
       let uncertainty = 0;
       if (recalled) {
@@ -53,6 +58,14 @@ export function ObservationEdit({ initial, today, dob, onApply, close, busy }: {
         uncertainty = Math.max(Date.parse(date) - Date.parse(earliest), Date.parse(latest) - Date.parse(date)) / 86400000;
       }
       if (initial.type === "flow") next.level = value;
+      if (initial.type === "period_start" || initial.type === "period_end") {
+        if (periodNotes.trim()) next.notes = periodNotes;
+        else delete next.notes;
+        if (initial.type === "period_start" && !recalled) {
+          if (duration.trim()) next.duration_days = Number(duration);
+          else delete next.duration_days;
+        }
+      }
       if (initial.type === "symptom") {
         next.name = value;
         if (severity) next.severity = Number(severity);
@@ -70,37 +83,48 @@ export function ObservationEdit({ initial, today, dob, onApply, close, busy }: {
         next.answers = Object.fromEntries(Object.entries(answers).filter(([, rating]) => rating !== "")
           .map(([name, rating]) => [name, Number(rating)]));
       }
-      onApply(validateObservation({
+      return validateObservation({
         type: initial.type, event_date: date, date_uncertainty_days: uncertainty, payload_json: next,
-      }, dob, today, recalled));
+      }, dob, today, recalled);
+  }
+  useImperativeHandle(editorRef, () => ({ read }));
+  function apply() {
+    try {
+      onApply?.(read());
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Check the entry."); }
   }
   return <View style={styles.card}>
-    <Field label="Date · YYYY-MM-DD" value={date} onChangeText={setDate} />
+    <Field label="Date · YYYY-MM-DD" value={date} onChangeText={setDate} editable={!busy} />
     {recalled && <>
-      <Field label="Earliest date" value={earliest} onChangeText={setEarliest} />
-      <Field label="Latest date" value={latest} onChangeText={setLatest} />
+      <Field label="Earliest date" value={earliest} onChangeText={setEarliest} editable={!busy} />
+      <Field label="Latest date" value={latest} onChangeText={setLatest} editable={!busy} />
     </>}
-    {initial.type === "flow" && <Choices values={flowLevels} value={value} onPick={setValue} />}
+    {initial.type === "period_start" && !recalled && <Field label="Duration in days (optional)" value={duration}
+      onChangeText={setDuration} keyboardType="number-pad" editable={!busy} />}
+    {(initial.type === "period_start" || initial.type === "period_end") && <Field label="Period note (optional)"
+      value={periodNotes} onChangeText={setPeriodNotes} multiline editable={!busy} />}
+    {initial.type === "flow" && <Choices values={flowLevels} value={value} onPick={setValue} disabled={busy} />}
     {initial.type === "symptom" && <>
-      <Field label="Symptom" value={value} onChangeText={setValue} />
-      <Field label="Severity · 1 to 5 (optional)" value={severity} onChangeText={setSeverity} keyboardType="number-pad" />
+      <Field label="Symptom" value={value} onChangeText={setValue} editable={!busy} />
+      <Field label="Severity · 1 to 5 (optional)" value={severity} onChangeText={setSeverity} keyboardType="number-pad" editable={!busy} />
     </>}
-    {initial.type === "note" && <Field label="Note" value={value} onChangeText={setValue} multiline />}
+    {initial.type === "note" && <Field label="Note" value={value} onChangeText={setValue} multiline editable={!busy} />}
     {initial.type === "checkin" && ["energy", "sleep", "stress", "activity", "sleep_hours"].map(key =>
-      <Field key={key} label={label(key)} value={answers[key] ?? ""} keyboardType="decimal-pad"
+      <Field key={key} label={label(key)} value={answers[key] ?? ""} keyboardType="decimal-pad" editable={!busy}
         onChangeText={rating => setAnswers(current => ({ ...current, [key]: rating }))} />)}
     {!!error && <Text accessibilityRole="alert" style={styles.body}>{error}</Text>}
-    <View style={styles.row}>
+    {onApply && close && <View style={styles.row}>
       <Action label="Apply changes" run={apply} disabled={busy} />
       <Action label="Cancel" run={close} disabled={busy} selected={false} />
-    </View>
+    </View>}
   </View>;
 }
 
-function Choices({ values, value, onPick }: { values: string[]; value: string; onPick: (value: string) => void }) {
+function Choices({ values, value, onPick, disabled = false }: {
+  values: string[]; value: string; onPick: (value: string) => void; disabled?: boolean;
+}) {
   return <View style={styles.row}>{values.map(item =>
-    <Action label={label(item)} key={item} selected={item === value} run={() => onPick(item)} />)}</View>;
+    <Action label={label(item)} key={item} selected={item === value} disabled={disabled} run={() => onPick(item)} />)}</View>;
 }
 
 export function Today({ workspace, today, busy, save }: {
