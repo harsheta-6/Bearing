@@ -1,8 +1,5 @@
-import { Alert, Text, View } from "react-native";
-import { randomUUID } from "expo-crypto";
-import { printToFileAsync } from "expo-print";
-import { Directory, File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
+import { Text, View } from "react-native";
+import { randomUUID, shareSummary } from "./workspacePlatform";
 import { Action, styles } from "./Controls";
 import { Body, measurementLabel } from "./Body";
 import { History } from "./History";
@@ -85,25 +82,13 @@ export function MobileWorkspace({ page, workspace, stagedProfiles, busy, save, s
       return saveObservations(current, [{ type: "period_start", event_date: date, date_uncertainty_days: 0, payload_json: {} }],
         today, randomUUID, new Date().toISOString(), "manual", choices);
     })}
-    exportPdf={() => Alert.alert("Share a PDF summary?", "The exported PDF is unencrypted. Choose where to share it.",
-      [{ text: "Cancel", style: "cancel" }, { text: "Generate PDF", onPress: () => run(async mayReveal => {
-        if (!await Sharing.isAvailableAsync()) throw new Error("Sharing is unavailable on this device.");
-        if (!mayReveal()) return;
+    exportPdf={() => {
         const data = history(workspace, today);
         const cycles = data.cycles.slice(-6).map(cycle => `<li>${escapeHtml(cycle.start_date)} · ${cycle.length_days} days · ${escapeHtml(cycle.gap_status.replaceAll("_", " "))}</li>`).join("");
         const records = data.events.filter(event => event.type !== "note").slice(-10).reverse().map(event =>
           `<li>${escapeHtml(event.event_date)} · ${escapeHtml(types[event.type])} ${escapeHtml(describe(event))}</li>`).join("");
-        const { uri } = await printToFileAsync({ html: `<!doctype html><html><body style="font-family:sans-serif;color:#2E1A2F">
+        shareSummary(`<!doctype html><html><body style="font-family:sans-serif;color:#2E1A2F">
           <h1>Bearing · History summary</h1><p>Personal observations for education.</p>
-          ${cycles ? `<h2>Recent completed cycles</h2><ul>${cycles}</ul>` : ""}<h2>Recent observations</h2><ul>${records}</ul></body></html>` });
-        const file = new File(uri);
-        try {
-          if (mayReveal()) {
-            const directory = new Directory(Paths.cache, "bearing-pdf");
-            directory.create({ idempotent: true });
-            file.move(new File(directory, "bearing-" + Date.now() + ".pdf"));
-            await systemDialog(() => Sharing.shareAsync(file.uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf" }));
-          }
-        } finally { if (file.exists) file.delete(); }
-      }) }])} />;
+          ${cycles ? `<h2>Recent completed cycles</h2><ul>${cycles}</ul>` : ""}<h2>Recent observations</h2><ul>${records}</ul></body></html>`, run, systemDialog);
+    }} />;
 }

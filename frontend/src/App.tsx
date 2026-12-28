@@ -107,6 +107,7 @@ export default function App() {
     <header className="site-header">
       <div className="page-width header-inner">
         <Wordmark />
+        {runtime && !sampleOnly && <a className="text-link" href="/?mobile" target="_blank" rel="noopener">Try mobile screens</a>}
         {runtime && <Navigation route={sampleOnly ? route : localRoute} hasProfile={Boolean(profileId)} sampleOnly={sampleOnly} />}
         {runtime?.vault && <a className="text-link" href="/lock">Lock</a>}
       </div>

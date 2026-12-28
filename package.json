@@ -1,6 +1,7 @@
 {
   "name": "bearing-workspace",
   "private": true,
+  "scripts": { "web": "npm --prefix frontend ci && npm --prefix frontend run try" },
   "workspaces": ["mobile", "packages/bearing-core"],
   "engines": { "node": ">=22.13.0" }
 }

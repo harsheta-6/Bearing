@@ -1,0 +1,14 @@
+.trial { max-width: 740px; margin: auto; padding: 20px clamp(14px, 4vw, 32px); }
+.trial header, .trial nav { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.trial header strong { font: bold 32px var(--font-heading); margin-right:auto; }
+.trial header span, .trial footer, .trial p { color:var(--color-muted); font-size:15px; }
+.trial button { border:1px solid var(--color-ink); color:inherit; background:transparent; min-height:44px; padding:6px 12px; border-radius:8px; cursor:pointer; }
+.trial nav button { flex:1 0 auto; }
+.trial button[aria-current], .trial button:hover { background:var(--color-ink); color:var(--color-page); }
+.trial main { padding:24px 0; min-height:0; }
+.trial aside { margin-top:16px; padding:12px; border-radius:8px; background:var(--color-fog); }
+.trial aside button { margin:4px; }
+.trial footer { border-top:1px solid var(--line); padding-top:16px; }
+.trial main [style*="Figtree"] { font-family:var(--font-body) !important; }
+.trial main [style*="Fraunces"], .trial main [role="heading"], .trial main h1 { font-family:var(--font-heading) !important; }
+@media (max-width:420px) { .trial nav button { flex-basis:45%; } }

@@ -12,7 +12,9 @@ if (!root) {
   throw new Error("Bearing app root is missing");
 }
 
-createRoot(root).render(
+if (import.meta.env.MODE === "trial" || new URLSearchParams(location.search).has("mobile")) {
+  void import("./preview.jsx").then(({ Preview }) => createRoot(root).render(<Preview />));
+} else createRoot(root).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,

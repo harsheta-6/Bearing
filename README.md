@@ -15,13 +15,25 @@ An offline period and symptom tracker for Android and iOS, built with React Nati
 
 On-device rules match saved observations to 75 source-linked readings. Unlogged days stay unknown. Meal and movement plans are fictional previews. Source links open in your browser, and exported PDFs are unencrypted.
 
-## Run locally
+## Try Bearing in a browser
 
-Use Node.js 22.13+ and a native development build. Expo Go lacks the required vault modules.
+Install [Node.js 22.13+](https://nodejs.org/), then run these commands in a terminal. If you already have the repository, run just the last command from its root.
 
 ```sh
 git clone https://github.com/harsheta-6/Bearing.git
 cd Bearing
+npm run web
+```
+
+The browser opens automatically. On Windows, use `npm.cmd run web` if PowerShell blocks npm scripts. Enter a fictional birth month and year, choose **Skip the rest**, then **Create profile**. Save a period start and check **History**. Open **This week** to explore the reading and fictional planner previews.
+
+The preview keeps records in memory until you reload or close the tab. Stop the server with Ctrl+C. For saved profiles use the [local web workspace](docs/bearing-overview.md#web-setup-from-the-repository-root) or the native app. The two browser modes keep separate records.
+
+## Install the native app
+
+Use Node.js 22.13+ and a native development build. Expo Go lacks the required vault modules.
+
+```sh
 npm ci
 npm run android --workspace bearing-mobile
 ```
