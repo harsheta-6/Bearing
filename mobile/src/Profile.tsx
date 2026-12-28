@@ -6,16 +6,15 @@ import { useDraftField } from "./vault/drafts";
 import { ageMonthsFor, minimumAgeMonths, requireEligibleBirthDate } from "./birthDate";
 
 export function ProfileForm({ profile, today, busy, save }: {
-  profile?: Profile; today: string; busy: boolean; save: (value: Omit<Profile, "id">) => void;
+  profile: Profile; today: string; busy: boolean; save: (value: Omit<Profile, "id">) => void;
 }) {
-  const prefix = profile ? "profile" : "onboarding";
-  const [birthDraft, saveBirthDraft] = useDraftField<string>(`${prefix}.eligibleBirthDate`, profile?.dob ?? "");
+  const [birthDraft, saveBirthDraft] = useDraftField<string>("profile.eligibleBirthDate", profile.dob ?? "");
   const [dob, setDob] = useState(birthDraft);
-  const [periods, setPeriods] = useDraftField(`${prefix}.periods`, profile?.periods);
-  const [name, setName] = useDraftField<string>(`${prefix}.name`, profile?.name ?? "");
-  const [pregnancy, setPregnancy] = useDraftField(`${prefix}.pregnancy`, profile?.pregnancy);
-  const [restriction, setRestriction] = useDraftField(`${prefix}.restriction`, profile?.restriction);
-  const [eatingHistory, setEatingHistory] = useDraftField<boolean>(`${prefix}.eatingHistory`, profile?.setupContext?.eatingHistory === "declared");
+  const [periods, setPeriods] = useDraftField("profile.periods", profile.periods);
+  const [name, setName] = useDraftField<string>("profile.name", profile.name ?? "");
+  const [pregnancy, setPregnancy] = useDraftField("profile.pregnancy", profile.pregnancy);
+  const [restriction, setRestriction] = useDraftField("profile.restriction", profile.restriction);
+  const [eatingHistory, setEatingHistory] = useDraftField<boolean>("profile.eatingHistory", profile.setupContext?.eatingHistory === "declared");
   const [error, setError] = useState("");
   let months: number | undefined;
   try { months = ageMonthsFor(dob.trim(), today); } catch { months = undefined; }
@@ -23,7 +22,7 @@ export function ProfileForm({ profile, today, busy, save }: {
   const canShowPregnancy = months !== undefined && months >= 13 * 12;
   const canShowAdultFields = months !== undefined && months >= 18 * 12;
   return <View style={styles.panel}>
-    <Heading>{profile ? "Profile" : "Create a local profile"}</Heading>
+    <Heading>Profile</Heading>
     <Text style={styles.body}>Your birth month and year help Bearing choose age-appropriate reading. You can leave the day blank.</Text>
     <Field label="Birth date · YYYY-MM or YYYY-MM-DD" value={dob}
       onChangeText={value => {
@@ -33,7 +32,7 @@ export function ProfileForm({ profile, today, busy, save }: {
           requireEligibleBirthDate(value.trim(), today);
           saveBirthDraft(value.trim());
         } catch {
-          saveBirthDraft(profile?.dob ?? "");
+          saveBirthDraft(profile.dob ?? "");
         }
       }} maxLength={10} editable={!busy} />
     {underMinimum ? <View style={styles.card}>
@@ -65,19 +64,19 @@ export function ProfileForm({ profile, today, busy, save }: {
         </View>
       </>}
     </>}
-    {!underMinimum && <Action label={profile ? "Save profile" : "Create profile"} disabled={busy} run={() => {
+    {!underMinimum && <Action label="Save profile" disabled={busy} run={() => {
       try {
         const age = requireEligibleBirthDate(dob.trim(), today);
         setError("");
-        const setupContext = { ...profile?.setupContext };
+        const setupContext = { ...profile.setupContext };
         if (age >= 18 * 12) {
           if (eatingHistory) setupContext.eatingHistory = "declared";
           else delete setupContext.eatingHistory;
         }
         const next = { dob: dob.trim(), periods, name: name.trim() || undefined,
-          pregnancy: age >= 13 * 12 ? pregnancy : profile?.pregnancy,
-          restriction: age >= 18 * 12 ? restriction : profile?.restriction,
-          units: profile?.units, readingContext: profile?.readingContext, bodySettings: profile?.bodySettings,
+          pregnancy: age >= 13 * 12 ? pregnancy : profile.pregnancy,
+          restriction: age >= 18 * 12 ? restriction : profile.restriction,
+          units: profile.units, readingContext: profile.readingContext, bodySettings: profile.bodySettings,
           setupContext: Object.keys(setupContext).length ? setupContext : undefined };
         save(next);
       } catch (reason) { setError(reason instanceof Error ? reason.message : "Check the profile."); }

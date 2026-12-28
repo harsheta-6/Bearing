@@ -1,5 +1,27 @@
 # Architecture
 
+## Mobile app
+
+The React Native app runs independently of the web service. The phone and web workspace have separate databases. A user can import a web JSON export into the mobile vault once.
+
+```mermaid
+flowchart LR
+    Input[Today or import] --> Review[Review proposed entries]
+    Review --> Save[Check duplicates and conflicts]
+    Save --> Vault[(SQLCipher)]
+    Vault --> History[History]
+    History -->|Edit| Save
+    Vault --> Rules[On-device rules]
+    Catalog[Bundled education] --> Rules
+    Rules --> Week[This week]
+```
+
+[Mobile screens](../mobile/src/) collect observations and display results. The [shared core](../packages/bearing-core/) parses notes and matches saved observations to reading. Python generates reference fixtures and the education catalog during development. The app reads the bundled catalog offline.
+
+The [vault](../mobile/src/vault/) handles unlocking, encrypted drafts, and backups. Shared PDFs leave the vault as plaintext. See the [mobile threat model](mobile-threat-model.md) for the limits of these protections.
+
+## Local web app
+
 FastAPI serves a React interface and two separate data paths. The local workspace defaults to plaintext SQLite and can open a separate encrypted vault. The example viewer accepts only a scenario name and a point in the invented history. Local imports cannot change an example or enter the demonstration model.
 
 ```mermaid
@@ -23,7 +45,7 @@ flowchart TD
     Example --> PDF
 ```
 
-## Interface and storage
+### Interface and storage
 
 The backend owns canonical validation. Exported JSON Schema contracts keep ingestion, models and the interface aligned. Pydantic's runtime validators additionally enforce cross-field conditions that standard JSON Schema does not express here.
 
@@ -39,7 +61,7 @@ Unconfirmed proposals remain in process memory for up to 30 minutes, with a boun
 
 Raw events remain append-only at the API. Corrections create replacement events and preserve history. Cycle boundaries and intervals are computed on read from active events rather than stored as a materialized table. This rebuildable projection merges same-date starts across sources, recomputes flow-derived starts across imports and keeps unresolved gaps ineligible. Gap decisions are persisted by user and interval dates.
 
-## Assessment and outputs
+### Assessment and outputs
 
 The example viewer uses deterministic rules for simulated escalation. The intelligence prototype uses a fixed-offset logistic model with exact per-feature contributions. Its fitted artifact is trained on invented trajectories, and its age offsets describe the artificial training composition. It is available only to closed synthetic scenarios, not ordinary health records. Clinical prior calibration remains pending.
 
@@ -58,7 +80,7 @@ SQLite stores check-in receipts, in-app prompt preferences and delivery receipts
 One-page record summaries are generated in memory with ReportLab and bundled, licensed static brand-font instances. Local summaries evaluate the current record without storing an inference and preserve ordinary abstention. Separate closed demo summaries use the selected invented history. Reports omit free-text notes, birth dates and internal profile IDs; age and declared context are included. All report responses disable caching. A downloaded PDF is controlled by the user's browser/filesystem.
 
 
-## Data lifecycle
+### Data lifecycle
 
 Profile views load only the data needed by each route. Opening Overview computes a transient result. Only an explicit inference POST saves a replayable snapshot. The UI sends a generic import filename. The API still accepts caller-supplied filenames and mapping headers. Submitted notes and historical corrections may contain identifying details. Use invented records throughout.
 

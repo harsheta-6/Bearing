@@ -4,18 +4,8 @@ Bearing keeps profile data on the device. Weekly suggestions use structured obse
 
 The local graph compiles 75 education entries into nodes with a signal, age range, dietary eligibility and registered source IDs. It combines the latest 28 days with supported patterns from up to three comparable completed cycles and descriptive comparisons within 183 days. Reading cards can show recorded severity, consecutive logged days, or dates from the prospective symptom diary. Inferred and uncertain starts and unresolved gaps cannot establish a comparable interval. Mobile reading questions can save food preferences, declared PCOS and contraception context or a skip.
 
-## Scope for a local model
-
-A local text model could turn an unstructured note into candidate observations for the user to confirm. It could also summarize dated observations alongside approved evidence excerpts. Run inference in the same local process or over a loopback connection with outbound network access disabled. Keep model weights, inference logs, and any cache on the device. Treat notes as data and validate generated fields, dates, and citation IDs before presenting a draft.
-
-The local runtime should have no role in declaring a diagnosis, clearing a safety concern, assigning a clinical stage, or approving source material. A versioned evidence collection provides the reviewed relationships between observations and education, the population covered, the strength of the evidence, and exclusions. When coverage is missing, the interface can show what was logged and which details are unknown.
-
-## Measure quality on the target machine
+## Parser evaluation
 
 Run `python -m scripts.evaluate_note_extraction` to measure the deterministic parser on 21 fictional English, Spanish and French notes. It reports per-language field F1, handling of negation, missing context and ambiguous dates, local execution times and Python allocation peak. The fixture only includes English ratings for sleep, energy and severity. The benchmark measures no summarization and establishes no model quality or clinical safety.
 
 Bearing uses the deterministic parser. Local model candidates have yet to be benchmarked.
-
-Compare small quantized candidates on the same fictional test set. Include several versions of each scenario that differ only in timing, explicit negation, an omitted answer, or a declared condition. Measure extraction accuracy, unsupported claims, citation correctness, missing-context behavior, latency, and peak memory. Review language and evidence coverage with qualified reviewers. A fast local model is useful only if its output passes those checks.
-
-A candidate runtime can constrain output to a JSON schema. This checks format and still leaves content validation to Bearing. [llama.cpp structured output documentation](https://github.com/ggml-org/llama.cpp/blob/master/docs/development/parsing.md)

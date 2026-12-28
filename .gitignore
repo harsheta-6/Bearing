@@ -21,6 +21,8 @@ bearing-vault-backup*.json
 *.vault
 node_modules/
 .expo/
+.gradle/
+/mobile/modules/*/android/build/
 /mobile/android/
 /mobile/ios/
 dist/

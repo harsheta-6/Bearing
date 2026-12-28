@@ -4,7 +4,6 @@ from collections import Counter
 from html import escape
 from io import BytesIO
 from pathlib import Path
-from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request, Response

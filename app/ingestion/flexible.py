@@ -1,7 +1,7 @@
 """Interactive import preparation. Preserve unparsed observations as notes."""
 
 import re
-from datetime import date, timedelta
+from datetime import timedelta
 
 from app.ingestion.dates import infer_order, readings
 from app.ingestion.models import CandidateEvent, RecallRequest
