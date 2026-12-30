@@ -1,0 +1,11 @@
+npm.cmd test --workspace bearing-mobile
+
+✔ CSV preview rejects a non-leap date after a valid row and accepts the corrected batch (1.36ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10185.1389

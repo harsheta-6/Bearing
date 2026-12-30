@@ -109,6 +109,15 @@ test("CSV preview handles quoted fields, normalizes values and rejects invalid r
   assert.throws(() => previewCsv("date\n2026-02-31", "1900-01-01", today), /CSV row 2/);
 });
 
+test("CSV preview rejects a non-leap date after a valid row and accepts the corrected batch", () => {
+  const review = csv => previewCsv(csv, "1997-05-01", "2025-03-01").map(({ event }) =>
+    [event.event_date, event.payload_json.level]);
+  const valid = "date,flow\n2025-02-27,moderate\n";
+  assert.deepEqual(review(valid), [["2025-02-27", "medium"]]);
+  assert.throws(() => review(valid + "2025-02-29,light"), /CSV row 3\. Observation date/);
+  assert.deepEqual(review(valid + "2025-02-28,light"), [["2025-02-27", "medium"], ["2025-02-28", "light"]]);
+});
+
 test("Body measurements use canonical units and BMI stays hidden behind its gates", () => {
   const profile = { ...user, units: "imperial" };
   const item = measurement({ id: "m", date: today, height: "5", inches: "8", weight: "150", waist: "" }, profile, today);
