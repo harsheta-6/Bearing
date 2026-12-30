@@ -1,6 +1,8 @@
 # Bearing · Debugging a CSV preview
 
-One changed date decides whether Bearing offers two entries to save or blocks the whole preview. I ran the local React app in Chrome with a 390 × 844 touch viewport and a fictional adult profile. No observations were saved.
+[Watch the screen recording](Bearing-CSV.mp4) · 45 seconds, with captions
+
+One changed date decides whether Bearing offers two entries to save or blocks the whole preview. I used a fictional adult profile in local Chrome. The screenshots use a 390 × 844 touch viewport. No observations were saved.
 
 | 1 · Valid row | 2 · Invalid date | 3 · Corrected preview |
 | --- | --- | --- |

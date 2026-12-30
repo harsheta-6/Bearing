@@ -17,7 +17,9 @@ On-device rules match saved observations to 75 source-linked readings. Unlogged 
 
 ## Try Bearing in a browser
 
-[**Watch the CSV import walkthrough** (45 seconds, MP4)](docs/csv-walkthrough/Bearing-CSV.mp4) to see how Bearing displays `moderate` as **Medium**, flags an invalid date, and previews both rows after the correction. [Follow along with the sample CSV files and annotated screenshots](docs/csv-walkthrough/README.md).
+[**Watch the CSV walkthrough** · 45 seconds, captioned MP4](docs/csv-walkthrough/Bearing-CSV.mp4)
+
+See how Bearing turns `moderate` into **Medium**, rejects February 29 in a non-leap year, and previews both rows after a one-day correction. [Try the same CSV files](docs/csv-walkthrough/README.md).
 
 Install [Node.js 22.13+](https://nodejs.org/), then run these commands in a terminal. If you already have the repository, run just the last command from its root.
 
